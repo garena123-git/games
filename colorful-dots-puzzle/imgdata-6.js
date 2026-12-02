@@ -1,1 +1,0 @@
-window.__EMBEDDED_ASSETS=Object.assign(window.__EMBEDDED_ASSETS||{},{"sprites/fairy_carry_up.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAFoCAYAAACWkATDAAEAAElEQVR4nOz9d5xkyXXfiX4j7r1pK7NsV7X343r8DLzh9NAAIACCIAY9FA0okdSCK+nDFaldfXb3fXa3p3elNU9ap7d6b4nV6j1KlCEGJCTRW0yDIiGCGAKYwfRgTE/7Lm/ ... [truncated for this example, full content would be here in real call]
