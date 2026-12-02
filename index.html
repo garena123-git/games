@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ゲーム置き場</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: linear-gradient(160deg, #1b1035 0%, #2d1b4e 55%, #3b1155 100%);
+    color: #f5f0ff;
+    min-height: 100vh;
+    padding: 32px 16px 48px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 {
+    font-size: 1.7rem;
+    letter-spacing: 0.08em;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .lead {
+    text-align: center;
+    color: #cdbcf2;
+    font-size: 0.92rem;
+    margin-bottom: 32px;
+  }
+  .card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 22px 20px;
+    margin-bottom: 16px;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .card:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.12); }
+  .card h2 { font-size: 1.25rem; margin-bottom: 8px; }
+  .card p { color: #d9cdf5; font-size: 0.9rem; line-height: 1.6; }
+  .play {
+    display: inline-block;
+    margin-top: 14px;
+    background: #ff5c8a;
+    color: #fff;
+    font-weight: bold;
+    font-size: 0.95rem;
+    padding: 9px 28px;
+    border-radius: 999px;
+  }
+  footer {
+    margin-top: 40px;
+    text-align: center;
+    color: #a68fd6;
+    font-size: 0.82rem;
+  }
+  footer a { color: #cdbcf2; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🎮 ゲーム置き場</h1>
+    <p class="lead">がれな の自作ゲームを置いている場所です。</p>
+
+    <a class="card" href="カラフルドット集めパズル/index.html">
+      <h2>🧩 カラフルドット集めパズル</h2>
+      <p>ドット絵のピクセルを妖精たちが集めてくる、カラフルなドット集めパズル。全34ステージ（うちスペシャルステージ14面）。</p>
+      <span class="play">▶ 遊ぶ</span>
+    </a>
+
+    <footer>作者：がれな　X：<a href="https://x.com/GARENA123">@GARENA123</a></footer>
+  </div>
+</body>
+</html>
