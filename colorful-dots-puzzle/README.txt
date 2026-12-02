@@ -1,0 +1,1 @@
+This will be the English-named directory for the colorful dots puzzle.
