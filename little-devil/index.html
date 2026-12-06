@@ -164,38 +164,40 @@ function act(action){
  if(action==='shy')setLine('な、なによその顔。別に照れてなんかないし……！');
  showToast(({smile:'SMUG',surprise:'SURPRISED',shy:'EMBARRASSED'})[action]||'REACTION');
 }
-function onPointerDown(e){
- pointerStart={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,moved:false};
- canvas.setPointerCapture(e.pointerId);
-}
-function pick(e){
+function updatePointer(e){
  const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
- raycaster.setFromCamera(pointer,camera);
- return raycaster.intersectObjects(interactables,true)[0]||null;
+}
+function pick(e){updatePointer(e);raycaster.setFromCamera(pointer,camera);return raycaster.intersectObjects(interactables,true)[0]||null}
+function findTarget(hit){let obj=hit?.object;while(obj&&!obj.userData.targetType)obj=obj.parent;return obj}
+function onPointerDown(e){
+ pointerStart={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);
+ const hit=pick(e),target=findTarget(hit);
+ if(target?.userData.targetType==='crystal'&&crystal){
+  const plane=new THREE.Plane(new THREE.Vector3(0,0,1),-.2),p=new THREE.Vector3();raycaster.ray.intersectPlane(plane,p);
+  if(p){dragOffset.set(crystal.position.x-p.x,crystal.position.y-p.y,0);draggingObject=true;}
+ }
 }
 function onPointerMove(e){
  if(!pointerStart)return;
  const dx=e.clientX-pointerStart.px,dy=e.clientY-pointerStart.py;
  if(Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y)>7)pointerStart.moved=true;
+ updatePointer(e);
  if(draggingObject&&crystal){
-  const plane=new THREE.Plane(new THREE.Vector3(0,0,1),-.2),p=new THREE.Vector3();
-  raycaster.setFromCamera(pointer,camera);raycaster.ray.intersectPlane(plane,p);
+  const plane=new THREE.Plane(new THREE.Vector3(0,0,1),-.2),p=new THREE.Vector3();raycaster.setFromCamera(pointer,camera);raycaster.ray.intersectPlane(plane,p);
   if(p){crystal.position.x=clamp(p.x+dragOffset.x,-1.9,1.9);crystal.position.y=clamp(p.y+dragOffset.y,.55,2.6)}
  }else if(pointerStart.moved){targetYaw=clamp(targetYaw+dx*.008,-.72,.72);targetPitch=clamp(targetPitch+dy*.003,-.18,.18)}
  pointerStart.px=e.clientX;pointerStart.py=e.clientY;
 }
 function onPointerUp(e){
  if(!pointerStart)return;
- const moved=pointerStart.moved;pointerStart=null;
+ const moved=pointerStart.moved,wasDragging=draggingObject;pointerStart=null;draggingObject=false;
+ if(wasDragging){setLine('ちょっと！ それ、私の大事なクリスタルなんだけど！');showToast('CRYSTAL MOVED');return}
  if(!moved){
-  const hit=pick(e);
-  if(hit){
-   let obj=hit.object;while(obj&&!obj.userData.targetType)obj=obj.parent;
-   if(obj?.userData.targetType==='crystal'){draggingObject=false;setLine('それ、私の大事なクリスタルなんだけど！');showToast('MAGIC CRYSTAL');}
-   else{lookTarget.set(0,2.1,0);expression='surprise';setLine('えっ、私をタップしたの？ ……ふふ、大胆ね。');showToast('LILIA NOTICED YOU');}
-  }else{setLine('ん？ そっちを見てるの？');}
- }else{setLine('そんなに周りを見回して、何か探してるの？');}
- draggingObject=false;
+  const hit=pick(e),target=findTarget(hit);
+  if(target?.userData.targetType==='character'){expression='surprise';setLine('えっ、私をタップしたの？ ……ふふ、大胆ね。');showToast('LILIA NOTICED YOU')}
+  else if(target?.userData.targetType==='crystal'){setLine('それ、私の大事なクリスタルなんだけど！');showToast('MAGIC CRYSTAL')}
+  else{setLine('ん？ そっちを見てるの？')}
+ }else{setLine('そんなに周りを見回して、何か探してるの？')}
 }
 function animate(now=performance.now()){
  requestAnimationFrame(animate);
