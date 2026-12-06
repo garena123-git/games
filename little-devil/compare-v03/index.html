@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171322"><title>LILIA // Interaction Lab v0.3</title>
+<style>
+:root{color-scheme:dark;--bg:#100d18;--panel:#21192d;--line:#715a84;--ink:#f7efff;--muted:#c7b8d4;--violet:#bd91ed;--pink:#efa5d1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#49345d,var(--bg) 60%);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+header,main{max-width:980px;margin:auto}header{padding:15px 2px 12px}h1{font:700 18px Georgia,serif;letter-spacing:.08em;margin:0}header p{font-size:11px;color:var(--muted);margin:5px 0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px}button{font:inherit;color:var(--ink);border:1px solid var(--line);background:#21192d;border-radius:11px;padding:11px 5px;font-size:12px;font-weight:700;min-height:43px;touch-action:manipulation}.tabs button.active{background:linear-gradient(135deg,#a75fc5,#513665);border-color:#e1b5f8;box-shadow:0 0 18px #bd91ed55}
+.stage{height:min(68vh,720px);min-height:420px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:#241a31;box-shadow:0 18px 45px #0007}.view{position:absolute;inset:0}.view[hidden]{display:none}
+.twoD{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#80618f,#30253f 65%,#15111e)}.hero{height:98%;width:98%;object-fit:contain;filter:drop-shadow(0 14px 25px #0009);transition:transform .25s}
+.tag{position:absolute;z-index:4;top:10px;left:10px;border:1px solid #a987bd;border-radius:99px;padding:5px 10px;background:#170f22d9;font-size:10px;letter-spacing:.1em}
+.hint{position:absolute;z-index:4;bottom:9px;left:10px;right:10px;text-align:center;font-size:11px;text-shadow:0 2px 6px #000}
+.room{overflow:hidden;background:linear-gradient(#655477 0%,#403149 58%,#211827 100%);perspective:900px}
+.window{position:absolute;left:8%;top:7%;width:84%;height:44%;background:linear-gradient(140deg,#c4a6dc,#555078 70%,#27304f);border:9px solid #30243c;box-shadow:0 10px 30px #10091899}.window:before{content:"";position:absolute;left:50%;height:100%;width:7px;background:#30243c}.window:after{content:"";position:absolute;top:50%;height:7px;width:100%;background:#30243c}
+.shelf{position:absolute;left:0;right:0;bottom:25%;height:8%;background:#382941;box-shadow:0 10px 0 #211827}.sofa{position:absolute;bottom:8%;left:7%;width:86%;height:25%;border-radius:28px 28px 9px 9px;background:linear-gradient(120deg,#44334f,#80678c);box-shadow:0 18px 25px #0e0918aa}
+.lamp{position:absolute;left:12%;top:25%;width:12%;height:23%;border-radius:50% 50% 8px 8px;background:radial-gradient(ellipse,#ffe3bb,#c18dc8 60%,#5a3c69);box-shadow:0 0 50px #f4c4ff88}
+.roomChar{position:absolute;z-index:2;left:50%;bottom:-1%;height:94%;width:90%;display:grid;place-items:end center;transform:translateX(-50%);filter:drop-shadow(0 18px 24px #100918aa);transition:transform .2s}.roomChar img{height:100%;max-width:100%;object-fit:contain}
+#threeHost{background:radial-gradient(ellipse at 50% 35%,#69547c,#231a31 70%,#15111d)}#threeHost canvas{width:100%;height:100%;display:block;touch-action:none}
+.dialog,.details{border:1px solid var(--line);border-radius:14px;background:#21192deb;padding:12px 14px;margin:9px auto 0}.name{font-size:10px;color:var(--pink);letter-spacing:.14em;font-weight:800}.line{font-size:14px;margin-top:4px;line-height:1.6}.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px auto}.actions button{font-size:11px;padding:9px 3px}.details{margin-bottom:20px}.details b{font-size:12px}.details p{font-size:11px;line-height:1.6;color:var(--muted);margin:5px 0}.metrics{display:flex;gap:7px;margin-top:8px}.metrics span{flex:1;text-align:center;background:#30243d;border-radius:8px;padding:7px 3px;font-size:10px;color:#e4cff5}
+@media(min-width:700px){body{padding-left:22px;padding-right:22px}.stage{height:700px}.hero{height:99%}.roomChar{height:99%}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><h1>♥ LILIA INTERACTION LAB <small>v0.3</small></h1><p>同じヒロイン・同じリアクションを、2D / 2.5D / 3Dで比較する実験室</p></header>
+<main>
+<nav class="tabs"><button class="active" data-mode="2d">2D 立ち絵</button><button data-mode="25d">2.5D 空間</button><button data-mode="3d">3D ローポリ</button></nav>
+<section class="stage" id="stage"><div class="tag" id="tag">01 / ILLUSTRATION</div>
+<div class="view twoD" id="v2d"><img class="hero" src="../assets/lilia/lilia-fullbody-v02.png" alt="リリアの全身立ち絵"></div>
+<div class="view room" id="v25" hidden><div class="window"></div><div class="lamp"></div><div class="shelf"></div><div class="sofa"></div><div class="roomChar" id="roomChar"><img src="../assets/lilia/lilia-fullbody-v02.png" alt="リリア"></div></div>
+<div class="view" id="threeHost" hidden></div><div class="hint" id="hint">画面をタップしてリリアの反応を見る</div></section>
+<div class="dialog"><div class="name">LILIA</div><div class="line" id="line">「あら、来たんだ。ちょうど退屈してたところなの」</div></div>
+<div class="actions"><button data-line="「ふふっ、そんなに見つめてどうしたの？」">見つめる</button><button data-line="「もう、ちょっとだけなら触ってもいいよ？」">タッチ</button><button data-line="「えへへ、今日は機嫌がいいんだ♪」">褒める</button><button data-line="「なによー！ からかってるでしょ！」">からかう</button></div>
+<div class="details"><b id="title">2D：イラストの魅力をそのまま活かす</b><p id="desc">顔・衣装・塗りの完成度を優先。表情差分とイベントCGに強く、自由な視点移動には制約がある。</p><div class="metrics"><span id="visual">ビジュアル ◎</span><span id="motion">空間操作 △</span><span id="effort">制作負荷 低</span></div></div>
+</main>
+<script type="module">
+import * as THREE from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';
+const $=s=>document.querySelector(s);let mode='2d',renderer,scene,camera,model,drag=false,lastX=0,lastY=0,yaw=0,pitch=0;
+const cfg={2d:['01 / ILLUSTRATION','2D：イラストの魅力をそのまま活かす','顔・衣装・塗りの完成度を優先。表情差分とイベントCGに強く、自由な視点移動には制約がある。','ビジュアル ◎','空間操作 △','制作負荷 低','タップして反応を見る'],25d:['02 / 2.5D HYBRID','2.5D：イラストと空間のいいとこ取り','同じ2D立ち絵を奥行きのある部屋に配置。背景とキャラクターの視差で、空間にいる感覚を演出する。現段階はパーツ分割なしの擬似2.5D。','ビジュアル ◎','空間操作 ○','制作負荷 中','ポインターを動かして視差を見る'],3d:['03 / LOW-POLY 3D','3D：立体モデルを直接操作','既存のTripo GLBを表示。カメラ回転・ズームに対応。現モデルは静的メッシュで、表情やリグは未実装。','ビジュアル △','空間操作 ◎','制作負荷 高','ドラッグで回転、ホイールでズーム']};
+function setMode(m){mode=m;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('#v2d').hidden=m!=='2d';$('#v25').hidden=m!=='25d';$('#threeHost').hidden=m!=='3d';let c=cfg[m];$('#tag').textContent=c[0];$('#title').textContent=c[1];$('#desc').textContent=c[2];$('#visual').textContent=c[3];$('#motion').textContent=c[4];$('#effort').textContent=c[5];$('#hint').textContent=c[6];if(m==='3d')init3d()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+function say(t){$('#line').textContent=t}function pulse(){let e=mode==='2d'?$('#v2d img'):mode==='25d'?$('#roomChar'):$('#threeHost');e.animate([{filter:'brightness(1)'},{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:450})}
+document.querySelectorAll('.actions button').forEach(b=>b.onclick=()=>{say(b.dataset.line);pulse()});
+$('#stage').addEventListener('click',e=>{if(e.target.closest('button'))return;say(['「ふふ、あたしのこと気になっちゃった？」','「えへへ、ちゃんと見ててね！」','「もっと近くにおいでよ」'][Math.floor(Math.random()*3)]);pulse()});
+$('#v25').addEventListener('pointermove',e=>{if(mode!=='25d')return;let r=$('#v25').getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;$('#roomChar').style.transform='translateX(calc(-50% + '+x*22+'px)) rotateY('+x*10+'deg) rotateX('+(-y*4)+'deg)'});
+function init3d(){if(renderer)return;const host=$('#threeHost');scene=new THREE.Scene();scene.background=new THREE.Color(0x30243d);camera=new THREE.PerspectiveCamera(36,host.clientWidth/host.clientHeight,.1,80);camera.position.set(0,2.2,7.5);renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xe6d6ff,0x302038,2));let key=new THREE.DirectionalLight(0xffe7fa,2.6);key.position.set(-3,5,5);scene.add(key);let floor=new THREE.Mesh(new THREE.CircleGeometry(4,48),new THREE.MeshStandardMaterial({color:0x51405e,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
+new GLTFLoader().load('../assets/lilia/LILIA_Tripo_H25_v01.glb',g=>{model=g.scene;let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);model.scale.setScalar(3.7/Math.max(size.y,.01));model.position.y=1.85;scene.add(model)},undefined,()=>say('3Dモデルの読み込みに失敗しました。GLBの配置を確認してください。'));
+let c=renderer.domElement;c.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lastX)*.008;pitch=Math.max(-.25,Math.min(.25,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});c.addEventListener('pointerup',()=>drag=false);c.addEventListener('pointercancel',()=>drag=false);c.addEventListener('wheel',e=>{camera.position.z=Math.max(4,Math.min(12,camera.position.z+e.deltaY*.008))});new ResizeObserver(()=>{let w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}).observe(host);function tick(){requestAnimationFrame(tick);if(model&&!drag)model.rotation.y+=.0015;camera.position.x=Math.sin(yaw)*7.5;camera.position.y=2.2+pitch*2;camera.position.z=Math.cos(yaw)*7.5;camera.lookAt(0,1.6,0);renderer.render(scene,camera)}tick()}
+setMode('2d');
+</script></body></html>
