@@ -1,7 +1,7 @@
 # LILIA — Production Character Specification
 
 Version: 0.1
-Status: Design direction approved; production asset not yet generated.
+Status: Tripo H2.5 static GLB candidate exported; rigging and runtime validation pending.
 
 ## 1. Character identity
 
