@@ -31,13 +31,26 @@ GitHub Pages公開後：
 - WebGL 2
 - 外部モデル・画像・音声アセットなし
 
+## 本番モデル制作の進捗
+
+- アニメ調5〜6頭身（約5.5頭身）を採用
+- クリーンな正面・側面・背面の基準ターンアラウンドを作成
+- 3D生成用の個別ビュー画像を準備
+- デザイン固定事項と画像→3D生成手順を docs に記録
+- 現在は画像→3D候補生成前。既存の仮モデルは維持する
+
+関連資料：
+- [LILIA_MODEL_SPEC.md](docs/LILIA_MODEL_SPEC.md)
+- [LILIA_VISUAL_REFERENCE.md](docs/LILIA_VISUAL_REFERENCE.md)
+- [IMAGE_TO_3D_WORKFLOW.md](docs/IMAGE_TO_3D_WORKFLOW.md)
+
 ## 次の予定
 
-1. タッチ操作の誤判定とカメラ操作感を実機確認
-2. 仮モデルをVRM/GLB差し替え可能なローダー構造へ分離
-3. リリアのキャラクターシートと本番モデル制作
-4. 視線・表情・モーションの連動
-5. 短編シナリオとエンディング実装
+1. 画像→3Dで候補モデルを生成
+2. 顔・髪・衣装・背面形状・トポロジーを比較
+3. Humanoidリグと表情モーフを検証
+4. GLBをThree.jsへ組み込み、Android Chromeで確認
+5. 短編シナリオとイベント演出を実装
 
 ## 操作
 
