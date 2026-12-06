@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#171322"><title>LILIA // Visual Comparison v0.2</title>
+<style>
+:root{--ink:#f7efff;--muted:#c3b3d3;--line:#735987;--panel:#21192deF;--pink:#f1a4d0;--violet:#bd91ed}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#100d18;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}body{background:radial-gradient(ellipse at 50% 0,#3a294d,#100d18 65%);padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+header{max-width:920px;margin:auto;padding:16px 4px 12px}h1{font-size:17px;letter-spacing:.12em;margin:0}header p{font-size:11px;color:var(--muted);margin:5px 0 0}
+main{max-width:920px;margin:auto}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}button{font:inherit;color:var(--ink);border:1px solid var(--line);background:#21192d;border-radius:12px;padding:10px 5px;font-size:12px;font-weight:700;min-height:42px}.tabs button.active{background:linear-gradient(135deg,#8154a5,#49315e);border-color:#d3a6ef}
+.stage{height:min(66vh,690px);min-height:420px;position:relative;overflow:hidden;border:1px solid #715a84;border-radius:18px;background:#21192e;touch-action:none;box-shadow:0 18px 50px #0006}
+.modeTag{position:absolute;z-index:5;top:10px;left:10px;padding:5px 9px;border:1px solid #9b7caf;border-radius:99px;background:#160f20c9;font-size:10px;letter-spacing:.08em}
+.hint{position:absolute;z-index:5;bottom:10px;left:10px;right:10px;text-align:center;font-size:11px;text-shadow:0 2px 6px #000}
+.view{position:absolute;inset:0}.view[hidden]{display:none!important}
+.twoD{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 36%,#80618f,#30253f 60%,#15111e)}.twoD img{height:96%;width:96%;object-fit:contain;filter:drop-shadow(0 15px 22px #0008);transition:transform .25s}
+.room{background:linear-gradient(#69567d 0%,#453653 50%,#241c30 100%);perspective:850px;overflow:hidden}
+.window{position:absolute;left:8%;top:7%;width:84%;height:43%;background:linear-gradient(135deg,#d6b6e5,#66547d);border:9px solid #30243c;box-shadow:0 10px 30px #130d1c88}
+.window:before{content:"";position:absolute;left:50%;height:100%;width:7px;background:#30243c}.window:after{content:"";position:absolute;top:50%;height:7px;width:100%;background:#30243c}
+.shelf{position:absolute;left:0;right:0;bottom:24%;height:9%;background:#382941;box-shadow:0 10px 0 #211827}
+.sofa{position:absolute;bottom:10%;left:8%;width:84%;height:24%;border-radius:28px 28px 10px 10px;background:linear-gradient(120deg,#44334f,#80678c);box-shadow:0 18px 25px #0e0918aa}
+.plant{position:absolute;right:7%;bottom:30%;width:16%;height:27%;border-bottom:15px solid #34233d}
+.plant:before{content:"";position:absolute;bottom:10px;left:20%;width:60%;height:85%;background:radial-gradient(ellipse at 50% 20%,#8d9b82 0 18%,transparent 19%),radial-gradient(ellipse at 20% 50%,#687f70 0 22%,transparent 23%),radial-gradient(ellipse at 80% 55%,#87977b 0 22%,transparent 23%)}
+.roomChar{position:absolute;z-index:2;left:50%;bottom:0;height:92%;max-width:94%;transform:translateX(-50%);filter:drop-shadow(0 18px 24px #100918aa);transition:transform .18s}
+.roomChar img{height:100%;max-width:100%;object-fit:contain}
+#threeHost{background:radial-gradient(ellipse at 50% 35%,#69547c,#231a31 70%,#15111d)}#threeHost canvas{width:100%;height:100%;display:block;touch-action:none}
+.dialog{max-width:920px;margin:10px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-height:66px}
+.name{font-size:10px;letter-spacing:.13em;color:var(--pink);font-weight:800}.line{font-size:14px;margin-top:3px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-width:920px;margin:8px auto}.actions button{font-size:11px;padding:9px 4px}
+.details{max-width:920px;margin:8px auto 22px;padding:12px;border:1px solid #584568;border-radius:13px;background:#191421}.details b{font-size:12px}.details p{font-size:11px;color:var(--muted);margin:5px 0 0}.metrics{display:flex;gap:7px;margin-top:9px}.metrics span{flex:1;text-align:center;background:#281f35;border-radius:8px;padding:7px;font-size:10px;color:#dfc9f2}
+@media(min-width:700px){body{padding-left:20px;padding-right:20px}.stage{height:680px}.twoD img{height:98%}.roomChar{height:98%}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script></head>
+<body><header><h1>LILIA // VISUAL COMPARISON LAB</h1><p>同じヒロイン・同じリアクションを、2D / 2.5D / 3Dで比較</p></header>
+<main><nav class="tabs"><button class="active" data-mode="2d">01 · 2D</button><button data-mode="25d">02 · 2.5D</button><button data-mode="3d">03 · 3D</button></nav>
+<section class="stage" id="stage"><div class="modeTag" id="tag">2D ILLUSTRATION</div>
+<div class="view twoD" id="v2d"><img src="./lilia-2d.svg" alt="リリア 2Dイラスト"></div>
+<div class="view room" id="v25" hidden><div class="window"></div><div class="shelf"></div><div class="sofa"></div><div class="plant"></div><div class="roomChar" id="roomChar"><img src="./lilia-2d.svg" alt="リリア"></div></div>
+<div class="view" id="threeHost" hidden></div><div class="hint" id="hint">リリアをタップして話しかける</div></section>
+<div class="dialog"><div class="name">LILIA</div><div class="line" id="line">「あら、来たんだ。ちょうど退屈してたところなの」</div></div>
+<div class="actions"><button data-line="「ふふっ、そんなに見つめてどうしたの？」">見つめる</button><button data-line="「もう、ちょっとだけなら触ってもいいよ？」">タッチ</button><button data-line="「えへへ、今日は機嫌がいいんだ♪」">褒める</button><button data-line="「なによー！ からかってるでしょ！」">からかう</button></div>
+<div class="details"><b id="title">2D：イラストの魅力をそのまま活かす</b><p id="desc">顔・衣装・塗りの完成度を優先。表情差分とイベントCGに強く、自由な視点移動には制約がある。</p><div class="metrics"><span id="visual">ビジュアル ◎</span><span id="motion">空間操作 △</span><span id="effort">制作負荷 低</span></div></div>
+</main>
+<script type="module">
+import * as THREE from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';
+const $=s=>document.querySelector(s);let mode='2d',renderer,scene,camera,model,raf,drag=false,lastX=0,lastY=0,yaw=0,pitch=0;
+const cfg={2d:['2D ILLUSTRATION','2D：イラストの魅力をそのまま活かす','顔・衣装・塗りの完成度を優先。表情差分とイベントCGに強く、自由な視点移動には制約がある。','ビジュアル ◎','空間操作 △','制作負荷 低','キャラクターをタップして反応を見る'],25d:['2.5D HYBRID','2.5D：イラストと空間のいいとこ取り','2Dキャラクターを奥行きのある部屋に配置。背景とキャラクターに視差を付け、空間にいる感覚を演出する。','ビジュアル ◎','空間操作 ○','制作負荷 中','キャラクターをタップ。ポインターを動かして視差を見る'],3d:['LOW-POLY 3D','3D：立体モデルを直接操作','既存のTripo GLBを表示。カメラ回転・ズームに対応。現モデルは静的メッシュで表情やリグは未実装。','ビジュアル △','空間操作 ◎','制作負荷 高','ドラッグで回転、ホイールでズーム、タップで反応']};
+function setMode(m){mode=m;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('#v2d').hidden=m!=='2d';$('#v25').hidden=m!=='25d';$('#threeHost').hidden=m!=='3d';let c=cfg[m];$('#tag').textContent=c[0];$('#title').textContent=c[1];$('#desc').textContent=c[2];$('#visual').textContent=c[3];$('#motion').textContent=c[4];$('#effort').textContent=c[5];$('#hint').textContent=c[6];if(m==='3d')init3d()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+function say(t){$('#line').textContent=t}
+document.querySelectorAll('.actions button').forEach(b=>b.onclick=()=>{say(b.dataset.line);pulse()});
+function pulse(){let e=mode==='2d'?$('#v2d img'):mode==='25d'?$('#roomChar'):$('#threeHost');e.animate([{filter:'brightness(1)'},{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:450})}
+$('#stage').addEventListener('click',e=>{if(e.target.closest('button'))return;say(['「ふふ、あたしのこと気になっちゃった？」','「えへへ、ちゃんと見ててね！」','「もっと近くにおいでよ」'][Math.floor(Math.random()*3)]);pulse()});
+$('#v25').addEventListener('pointermove',e=>{if(mode!=='25d')return;let r=$('#v25').getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;$('#roomChar').style.transform='translateX(calc(-50% + '+x*20+'px)) rotateY('+x*12+'deg) rotateX('+(-y*5)+'deg)'});
+function init3d(){if(renderer)return;const host=$('#threeHost');scene=new THREE.Scene();scene.background=new THREE.Color(0x30243d);camera=new THREE.PerspectiveCamera(36,host.clientWidth/host.clientHeight,.1,80);camera.position.set(0,2.2,7.5);camera.lookAt(0,1.6,0);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xe6d6ff,0x302038,2));let key=new THREE.DirectionalLight(0xffe7fa,2.6);key.position.set(-3,5,5);scene.add(key);let floor=new THREE.Mesh(new THREE.CircleGeometry(4,48),new THREE.MeshStandardMaterial({color:0x51405e,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);let grid=new THREE.GridHelper(8,16,0x9676ac,0x554364);grid.position.y=-.03;scene.add(grid);
+new GLTFLoader().load('../assets/lilia/LILIA_Tripo_H25_v01.glb',g=>{model=g.scene;let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);model.scale.setScalar(3.7/Math.max(size.y,.01));model.position.y=1.85;scene.add(model)},undefined,e=>{console.error(e);say('3Dモデルを読み込めませんでした。GLBの配置を確認してください。')});
+const c=renderer.domElement;c.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lastX)*.008;pitch=Math.max(-.25,Math.min(.25,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});c.addEventListener('pointerup',()=>drag=false);c.addEventListener('pointercancel',()=>drag=false);c.addEventListener('wheel',e=>{camera.position.z=Math.max(4,Math.min(12,camera.position.z+e.deltaY*.008))});new ResizeObserver(()=>{let w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}).observe(host);const tick=()=>{raf=requestAnimationFrame(tick);if(model&&!drag)model.rotation.y+=.0015;camera.position.x=Math.sin(yaw)*7.5;camera.position.y=2.2+pitch*2;camera.position.z=Math.cos(yaw)*7.5;camera.lookAt(0,1.6,0);renderer.render(scene,camera)};tick()}
+setMode('2d');
+</script></body></html>
