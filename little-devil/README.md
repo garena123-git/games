@@ -15,7 +15,7 @@
 - Android Chrome向けレスポンシブUI
 - FPS表示
 
-> GLBファイル little-devil/assets/lilia/LILIA_Tripo_H25_v01.glb は別途配置が必要です。未配置時は従来のブロックアウトを表示します。Tripo H2.5候補は静的メッシュで、リグ・表情・アニメーションは未実装です。
+> GLBファイル `assets/lilia/LILIA_Tripo_H25_v01.glb` はブランチに配置済みです。読み込みに失敗した場合は従来のブロックアウトへ自動で戻ります。Tripo H2.5候補は静的メッシュで、リグ・表情・アニメーションは未実装です。
 
 ## 起動
 
@@ -50,10 +50,10 @@ GitHub Pages公開後：
 
 ## 次の予定
 
-1. GLBを little-devil/assets/lilia/LILIA_Tripo_H25_v01.glb に配置
-2. Android Chromeで実モデル読み込み・画角・FPSを確認
+1. Android Chromeで実モデル読み込み・画角・FPSを確認
+2. Tripo版とMeshy版の品質・容量・ライセンスを比較
 3. Humanoidリグと表情モーフを検証
-4. 必要に応じてMeshy版と比較し、本番候補を決定
+4. モバイル向け描画負荷を調整
 5. 短編シナリオとイベント演出を実装
 
 ## 操作
