@@ -35,7 +35,7 @@ button.primary{background:linear-gradient(135deg,#a75bba,#7146a9);border-color:#
 <body>
 <div id="app">
 <canvas id="scene" aria-label="3D character interaction playground"></canvas>
-<div class="topbar"><div class="brand">LITTLE DEVIL <span style="color:#c5a4ff">/ LAB 001</span></div><div class="pill">3D BLOCKOUT</div></div>
+<div class="topbar"><div class="brand">LITTLE DEVIL <span style="color:#c5a4ff">/ LAB 001</span></div><div class="pill" id="modelBadge">3D CHARACTER</div></div>
 <div class="hint" id="hint">リリアをタップ / 背景をドラッグして視点を変更</div>
 <div class="status" id="status">FPS -- · MODEL PROXY</div>
 <div id="toast"></div>
@@ -130,10 +130,12 @@ async function loadProductionCharacter(){
   const wrapper=new THREE.Group();model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
   wrapper.add(model);wrapper.traverse(obj=>{if(obj.isMesh){obj.castShadow=false;obj.receiveShadow=false;}});
-  scene.add(wrapper);if(root)scene.remove(root);root=wrapper;
-  root.userData.targetType='character';interactables.push(root);head=null;
+  scene.add(wrapper);if(root)scene.remove(root);
+  if(head){const staleIndex=interactables.indexOf(head);if(staleIndex>=0)interactables.splice(staleIndex,1);}
+  root=wrapper;root.userData.targetType='character';interactables.push(root);head=null;
+  const badge=document.querySelector('#modelBadge');if(badge)badge.textContent='LILIA GLB';
   modelStatus='LILIA GLB';setLine('ふふ、ちゃんと見つけてくれたんだ。');showToast('LILIA MODEL LOADED');
- }catch(err){console.warn('Lilia GLB unavailable; keeping procedural fallback.',err);modelStatus='BLOCKOUT FALLBACK';}
+ }catch(err){console.warn('Lilia GLB unavailable; keeping procedural fallback.',err);modelStatus='BLOCKOUT FALLBACK';const badge=document.querySelector('#modelBadge');if(badge)badge.textContent='BLOCKOUT FALLBACK';}
 }
 function makeEnvironment(){
  const floor=mesh(new THREE.CircleGeometry(5,64),mat('#21182f'),scene,[0,-.01,0]);floor.rotation.x=-Math.PI/2;
