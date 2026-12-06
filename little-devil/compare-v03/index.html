@@ -35,18 +35,62 @@ header,main{max-width:980px;margin:auto}header{padding:15px 2px 12px}h1{font:700
 <div class="actions"><button data-line="「ふふっ、そんなに見つめてどうしたの？」">見つめる</button><button data-line="「もう、ちょっとだけなら触ってもいいよ？」">タッチ</button><button data-line="「えへへ、今日は機嫌がいいんだ♪」">褒める</button><button data-line="「なによー！ からかってるでしょ！」">からかう</button></div>
 <div class="details"><b id="title">2D：イラストの魅力をそのまま活かす</b><p id="desc">顔・衣装・塗りの完成度を優先。表情差分とイベントCGに強く、自由な視点移動には制約がある。</p><div class="metrics"><span id="visual">ビジュアル ◎</span><span id="motion">空間操作 △</span><span id="effort">制作負荷 低</span></div></div>
 </main>
-<script type="module">
-import * as THREE from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';
-const $=s=>document.querySelector(s);let mode='2d',renderer,scene,camera,model,drag=false,lastX=0,lastY=0,yaw=0,pitch=0;
-const cfg={2d:['01 / ILLUSTRATION','2D：イラストの魅力をそのまま活かす','顔・衣装・塗りの完成度を優先。表情差分とイベントCGに強く、自由な視点移動には制約がある。','ビジュアル ◎','空間操作 △','制作負荷 低','タップして反応を見る'],25d:['02 / 2.5D HYBRID','2.5D：イラストと空間のいいとこ取り','同じ2D立ち絵を奥行きのある部屋に配置。背景とキャラクターの視差で、空間にいる感覚を演出する。現段階はパーツ分割なしの擬似2.5D。','ビジュアル ◎','空間操作 ○','制作負荷 中','ポインターを動かして視差を見る'],3d:['03 / LOW-POLY 3D','3D：立体モデルを直接操作','既存のTripo GLBを表示。カメラ回転・ズームに対応。現モデルは静的メッシュで、表情やリグは未実装。','ビジュアル △','空間操作 ◎','制作負荷 高','ドラッグで回転、ホイールでズーム']};
-function setMode(m){mode=m;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('#v2d').hidden=m!=='2d';$('#v25').hidden=m!=='25d';$('#threeHost').hidden=m!=='3d';let c=cfg[m];$('#tag').textContent=c[0];$('#title').textContent=c[1];$('#desc').textContent=c[2];$('#visual').textContent=c[3];$('#motion').textContent=c[4];$('#effort').textContent=c[5];$('#hint').textContent=c[6];if(m==='3d')init3d()}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-function say(t){$('#line').textContent=t}function pulse(){let e=mode==='2d'?$('#v2d img'):mode==='25d'?$('#roomChar'):$('#threeHost');e.animate([{filter:'brightness(1)'},{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:450})}
-document.querySelectorAll('.actions button').forEach(b=>b.onclick=()=>{say(b.dataset.line);pulse()});
-$('#stage').addEventListener('click',e=>{if(e.target.closest('button'))return;say(['「ふふ、あたしのこと気になっちゃった？」','「えへへ、ちゃんと見ててね！」','「もっと近くにおいでよ」'][Math.floor(Math.random()*3)]);pulse()});
-$('#v25').addEventListener('pointermove',e=>{if(mode!=='25d')return;let r=$('#v25').getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;$('#roomChar').style.transform='translateX(calc(-50% + '+x*22+'px)) rotateY('+x*10+'deg) rotateX('+(-y*4)+'deg)'});
-function init3d(){if(renderer)return;const host=$('#threeHost');scene=new THREE.Scene();scene.background=new THREE.Color(0x30243d);camera=new THREE.PerspectiveCamera(36,host.clientWidth/host.clientHeight,.1,80);camera.position.set(0,2.2,7.5);renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xe6d6ff,0x302038,2));let key=new THREE.DirectionalLight(0xffe7fa,2.6);key.position.set(-3,5,5);scene.add(key);let floor=new THREE.Mesh(new THREE.CircleGeometry(4,48),new THREE.MeshStandardMaterial({color:0x51405e,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
-new GLTFLoader().load('../assets/lilia/LILIA_Tripo_H25_v01.glb',g=>{model=g.scene;let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);model.scale.setScalar(3.7/Math.max(size.y,.01));model.position.y=1.85;scene.add(model)},undefined,()=>say('3Dモデルの読み込みに失敗しました。GLBの配置を確認してください。'));
-let c=renderer.domElement;c.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lastX)*.008;pitch=Math.max(-.25,Math.min(.25,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});c.addEventListener('pointerup',()=>drag=false);c.addEventListener('pointercancel',()=>drag=false);c.addEventListener('wheel',e=>{camera.position.z=Math.max(4,Math.min(12,camera.position.z+e.deltaY*.008))});new ResizeObserver(()=>{let w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}).observe(host);function tick(){requestAnimationFrame(tick);if(model&&!drag)model.rotation.y+=.0015;camera.position.x=Math.sin(yaw)*7.5;camera.position.y=2.2+pitch*2;camera.position.z=Math.cos(yaw)*7.5;camera.lookAt(0,1.6,0);renderer.render(scene,camera)}tick()}
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+let mode='2d',renderer=null,scene=null,camera=null,model=null,drag=false,lastX=0,lastY=0,yaw=0,pitch=0,threeReady=false,threeLoading=false;
+const cfg={
+'2d':['01 / ILLUSTRATION','2D：イラストの魅力をそのまま活かす','顔・衣装・塗りの完成度を優先。表情差分とイベントCGに強く、自由な視点移動には制約がある。','ビジュアル ◎','空間操作 △','制作負荷 低','立ち絵画像を表示'],
+'25d':['02 / 2.5D HYBRID','2.5D：イラストと空間のいいとこ取り','同じ2D立ち絵を奥行きのある部屋に配置。背景とキャラクターの視差で、空間にいる感覚を演出する。現段階はパーツ分割なしの擬似2.5D。','ビジュアル ◎','空間操作 ○','制作負荷 中','ポインターを動かして視差を見る'],
+'3d':['03 / LOW-POLY 3D','3D：立体モデルを直接操作','既存のTripo GLBを表示。カメラ回転・ズームに対応。現モデルは静的メッシュで、表情やリグは未実装。','ビジュアル △','空間操作 ◎','制作負荷 高','ドラッグで回転、ホイールでズーム']
+};
+function setMode(m){
+ mode=m;
+ document.querySelectorAll('.tabs button').forEach(b=>{const active=b.dataset.mode===m;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+ $('#v2d').hidden=m!=='2d';$('#v25').hidden=m!=='25d';$('#threeHost').hidden=m!=='3d';
+ const c=cfg[m];$('#tag').textContent=c[0];$('#title').textContent=c[1];$('#desc').textContent=c[2];$('#visual').textContent=c[3];$('#motion').textContent=c[4];$('#effort').textContent=c[5];$('#hint').textContent=c[6];
+ if(m==='3d')init3d();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+function say(t){$('#line').textContent=t}
+function pulse(){
+ const e=mode==='2d'?$('#v2d'):mode==='25d'?$('#roomChar'):$('#threeHost');
+ if(e&&e.animate)e.animate([{filter:'brightness(1)'},{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:450});
+}
+document.querySelectorAll('.actions button').forEach(b=>b.addEventListener('click',()=>{say(b.dataset.line);pulse()}));
+$('#stage').addEventListener('click',e=>{if(e.target.closest('button')||mode==='3d')return;say(['「ふふ、あたしのこと気になっちゃった？」','「えへへ、ちゃんと見ててね！」','「もっと近くにおいでよ」'][Math.floor(Math.random()*3)]);pulse()});
+$('#v25').addEventListener('pointermove',e=>{if(mode!=='25d')return;const r=$('#v25').getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;$('#roomChar').style.transform='translateX(calc(-50% + '+x*22+'px)) rotateY('+x*10+'deg) rotateX('+(-y*4)+'deg)'});
+async function init3d(){
+ if(threeReady||threeLoading)return;threeLoading=true;say('3Dエンジンを読み込んでいます…');
+ const host=$('#threeHost');
+ try{
+  const THREE=await import('three');
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x30243d);
+  const w=Math.max(host.clientWidth,1),h=Math.max(host.clientHeight,1);
+  camera=new THREE.PerspectiveCamera(36,w/h,.1,80);camera.position.set(0,2.2,7.5);
+  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xe6d6ff,0x302038,2));
+  const key=new THREE.DirectionalLight(0xffe7fa,2.6);key.position.set(-3,5,5);scene.add(key);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(4,48),new THREE.MeshStandardMaterial({color:0x51405e,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
+  new GLTFLoader().load('../assets/lilia/LILIA_Tripo_H25_v01.glb',g=>{
+   model=g.scene;const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+   model.position.sub(center);model.scale.setScalar(3.7/Math.max(size.y,.01));model.position.y=1.85;scene.add(model);say('3Dモデルを読み込みました。ドラッグで視点を動かせます。');
+  },undefined,err=>{console.error(err);say('3Dモデルを読み込めません。GLBファイルの公開状態を確認してください。');});
+  const c=renderer.domElement;
+  c.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lastX)*.008;pitch=Math.max(-.25,Math.min(.25,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
+  c.addEventListener('pointerup',()=>drag=false);c.addEventListener('pointercancel',()=>drag=false);
+  c.addEventListener('wheel',e=>{e.preventDefault();camera.position.z=Math.max(4,Math.min(12,camera.position.z+e.deltaY*.008))},{passive:false});
+  const resize=()=>{const w=Math.max(host.clientWidth,1),h=Math.max(host.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize);
+  function tick(){if(!renderer)return;requestAnimationFrame(tick);if(model&&!drag)model.rotation.y+=.0015;camera.position.x=Math.sin(yaw)*7.5;camera.position.y=2.2+pitch*2;camera.position.z=Math.cos(yaw)*7.5;camera.lookAt(0,1.6,0);renderer.render(scene,camera)}tick();
+  threeReady=true;
+ }catch(err){console.error(err);say('3Dエンジンを読み込めませんでした。2D・2.5Dは引き続き利用できます。');}
+ finally{threeLoading=false;}
+}
 setMode('2d');
+})();
 </script></body></html>
