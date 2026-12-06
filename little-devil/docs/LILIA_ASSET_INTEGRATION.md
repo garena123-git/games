@@ -23,13 +23,9 @@ The model is scaled to approximately the existing blockout height (2.55 world un
 
 ## Binary asset commit verified
 
-The GLB is now present in the feature branch at the exact runtime path. GitHub reports a file size of 3,927,896 bytes.
+The GLB is committed at the exact runtime path in the feature branch. GitHub reports a file size of 3,927,896 bytes.
 
-1. Open repository garena123-git/games and branch feat/lilia-glb-integration.
-2. Open little-devil/assets/lilia/ (create the folders if needed).
-3. Choose Add file → Upload files.
-4. Upload the downloaded GLB and rename it exactly to LILIA_Tripo_H25_v01.glb.
-5. Commit the upload to feat/lilia-glb-integration.
+The upload is committed and verified on `feat/lilia-glb-integration`; no further manual upload is required.
 
 The playground can now attempt to load the real GLB. The procedural blockout remains as a fallback if loading fails.
 
