@@ -70,7 +70,7 @@ async function init3d(){
   const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
   scene=new THREE.Scene();scene.background=new THREE.Color(0x30243d);
   const w=Math.max(host.clientWidth,1),h=Math.max(host.clientHeight,1);
-  camera=new THREE.PerspectiveCamera(36,w/h,.1,80);camera.position.set(0,2.2,7.5);
+  camera=new THREE.PerspectiveCamera(36,w/h,.1,80);camera.position.set(0,2.0,8.5);
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight(0xe6d6ff,0x302038,2));
@@ -78,7 +78,7 @@ async function init3d(){
   const floor=new THREE.Mesh(new THREE.CircleGeometry(4,48),new THREE.MeshStandardMaterial({color:0x51405e,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
   new GLTFLoader().load('../assets/lilia/LILIA_Tripo_H25_v01.glb',g=>{
    model=g.scene;const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
-   model.position.sub(center);model.scale.setScalar(3.7/Math.max(size.y,.01));model.position.y=1.85;scene.add(model);say('3Dモデルを読み込みました。ドラッグで視点を動かせます。');
+   model.position.sub(center);const modelHeight=3.0;model.scale.setScalar(modelHeight/Math.max(size.y,.01));model.position.y=modelHeight/2;scene.add(model);say('3Dモデルを読み込みました。ドラッグで視点を動かせます。');
   },undefined,err=>{console.error(err);say('3Dモデルを読み込めません。GLBファイルの公開状態を確認してください。');});
   const c=renderer.domElement;
   c.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;c.setPointerCapture(e.pointerId)});
@@ -87,7 +87,7 @@ async function init3d(){
   c.addEventListener('wheel',e=>{e.preventDefault();camera.position.z=Math.max(4,Math.min(12,camera.position.z+e.deltaY*.008))},{passive:false});
   const resize=()=>{const w=Math.max(host.clientWidth,1),h=Math.max(host.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};
   if(window.ResizeObserver)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize);
-  function tick(){if(!renderer)return;requestAnimationFrame(tick);if(model&&!drag)model.rotation.y+=.0015;camera.position.x=Math.sin(yaw)*7.5;camera.position.y=2.2+pitch*2;camera.position.z=Math.cos(yaw)*7.5;camera.lookAt(0,1.6,0);renderer.render(scene,camera)}tick();
+  function tick(){if(!renderer)return;requestAnimationFrame(tick);if(model&&!drag)model.rotation.y+=.0015;camera.position.x=Math.sin(yaw)*8.5;camera.position.y=2.0+pitch*2;camera.position.z=Math.cos(yaw)*8.5;camera.lookAt(0,1.5,0);renderer.render(scene,camera)}tick();
   threeReady=true;
  }catch(err){console.error(err);say('3Dエンジンを読み込めませんでした。2D・2.5Dは引き続き利用できます。');}
  finally{threeLoading=false;}
