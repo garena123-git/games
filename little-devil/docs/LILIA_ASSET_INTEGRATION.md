@@ -1,7 +1,7 @@
 # LILIA — Tripo H2.5 Asset Integration
 
 Date: 2026-12-06
-Status: runtime loader prepared; binary asset upload pending.
+Status: GLB committed to the feature branch; runtime visual validation pending.
 
 ## Source asset
 
@@ -21,9 +21,9 @@ The playground attempts to load the model from ./assets/lilia/LILIA_Tripo_H25_v0
 
 The model is scaled to approximately the existing blockout height (2.55 world units), centered horizontally, and grounded at Y=0. If the file is absent or fails to load, the procedural blockout remains visible. The status label reports either LILIA GLB or BLOCKOUT FALLBACK.
 
-## Manual binary upload still required
+## Binary asset commit verified
 
-The GitHub text-file connector cannot transfer this binary attachment directly. From GitHub on the phone:
+The GLB is now present in the feature branch at the exact runtime path. GitHub reports a file size of 3,927,896 bytes.
 
 1. Open repository garena123-git/games and branch feat/lilia-glb-integration.
 2. Open little-devil/assets/lilia/ (create the folders if needed).
@@ -31,7 +31,7 @@ The GitHub text-file connector cannot transfer this binary attachment directly. 
 4. Upload the downloaded GLB and rename it exactly to LILIA_Tripo_H25_v01.glb.
 5. Commit the upload to feat/lilia-glb-integration.
 
-Until this binary upload is complete, the web playground deliberately falls back to the original blockout.
+The playground can now attempt to load the real GLB. The procedural blockout remains as a fallback if loading fails.
 
 ## Known limitations
 
