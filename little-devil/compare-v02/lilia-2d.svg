@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1000">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#59416f"/><stop offset="1" stop-color="#171322"/></linearGradient><linearGradient id="hair" x2="1" y2="1"><stop stop-color="#eee3ff"/><stop offset=".55" stop-color="#b8a0d7"/><stop offset="1" stop-color="#80639f"/></linearGradient><linearGradient id="dress" x2="0" y2="1"><stop stop-color="#44304f"/><stop offset="1" stop-color="#171320"/></linearGradient></defs>
+<rect width="600" height="1000" fill="url(#bg)"/><ellipse cx="300" cy="910" rx="190" ry="30" fill="#0d0914" opacity=".5"/>
+<!-- legs --> <path d="M245 690 Q220 790 235 895 L275 895 Q285 790 295 700Z M315 700 Q325 800 325 895 L365 895 Q380 790 355 690Z" fill="#e7d8e8"/><path d="M226 865h56l-5 75h-57z M320 865h55l9 75h-59z" fill="#292034" stroke="#a987ca" stroke-width="5"/>
+<!-- skirt --> <path d="M210 555 Q300 525 390 555 L430 710 Q300 760 170 710Z" fill="url(#dress)" stroke="#9b76bf" stroke-width="6"/><path d="M210 565l45 145 35-155 20 165 40-165 35 155 40-145" fill="none" stroke="#85639f" stroke-width="8"/>
+<!-- torso/jacket --> <path d="M235 380 Q300 350 365 380 L390 590 Q300 630 210 590Z" fill="#251d32" stroke="#a77bc7" stroke-width="7"/><path d="M255 400 Q300 380 345 400 L355 545 Q300 565 245 545Z" fill="#4a3457"/><path d="M220 390 Q180 420 185 555 L225 610 260 570 250 420Z M380 390 Q420 420 415 555 L375 610 340 570 350 420Z" fill="#201a2c" stroke="#9d79bd" stroke-width="6"/>
+<!-- neck --> <rect x="270" y="330" width="60" height="80" rx="20" fill="#f3d8dd"/>
+<!-- hair back --> <path d="M175 230 Q160 70 300 65 Q455 60 430 250 L415 410 370 450 350 300 250 315 225 445 180 400Z" fill="url(#hair)" stroke="#735a8e" stroke-width="8"/>
+<!-- face --> <ellipse cx="300" cy="245" rx="115" ry="145" fill="#f7dfe2"/><path d="M185 230 Q175 100 300 90 Q430 90 415 240 Q380 185 345 180 Q280 160 220 220Z" fill="url(#hair)" stroke="#735a8e" stroke-width="7"/>
+<!-- horns --> <path d="M220 145 Q175 80 205 45 Q245 90 250 130 M370 135 Q390 70 430 60 Q430 120 390 160" fill="#2a2037" stroke="#b28bd0" stroke-width="7"/>
+<!-- bangs --> <path d="M190 205 Q230 125 285 145 Q270 200 250 235 Q300 175 325 155 Q320 220 310 240 Q370 170 400 185 Q385 270 350 290 Q280 250 220 285Z" fill="url(#hair)" stroke="#80639f" stroke-width="6"/>
+<!-- eyes --> <ellipse cx="255" cy="260" rx="23" ry="34" fill="#fff"/><ellipse cx="345" cy="260" rx="23" ry="34" fill="#fff"/><ellipse cx="260" cy="265" rx="15" ry="25" fill="#9b5bd2"/><ellipse cx="350" cy="265" rx="15" ry="25" fill="#9b5bd2"/><ellipse cx="263" cy="270" rx="7" ry="15" fill="#24172f"/><ellipse cx="353" cy="270" rx="7" ry="15" fill="#24172f"/><circle cx="267" cy="250" r="7" fill="#fff"/><circle cx="357" cy="250" r="7" fill="#fff"/>
+<!-- blush + mouth --> <ellipse cx="220" cy="310" rx="24" ry="10" fill="#ef9fae" opacity=".55"/><ellipse cx="380" cy="310" rx="24" ry="10" fill="#ef9fae" opacity=".55"/><path d="M280 330 Q300 350 322 326" fill="none" stroke="#a34e70" stroke-width="7" stroke-linecap="round"/>
+<!-- choker and pendant --> <path d="M250 385 Q300 400 350 385" fill="none" stroke="#171320" stroke-width="16"/><path d="M300 390l-15 25 15 25 15-25Z" fill="#bd8af0" stroke="#f2d9ff" stroke-width="4"/>
+<!-- ribbons/belts --> <path d="M210 520h180 M220 555h160" stroke="#bd8af0" stroke-width="8"/><path d="M300 520l-18 18 18 18 18-18Z" fill="#d9b5fa"/>
+<!-- hands --> <circle cx="190" cy="605" r="23" fill="#f4d7dc"/><circle cx="410" cy="605" r="23" fill="#f4d7dc"/>
+</svg>
