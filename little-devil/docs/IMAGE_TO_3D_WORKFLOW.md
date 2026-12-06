@@ -67,6 +67,16 @@ These are targets, not hard limits. Reduce small details before sacrificing faci
 
 Meshy documentation currently states that its Free plan outputs use CC BY 4.0 and require attribution, while paid plans provide a private license and commercial-use rights. Confirm the terms shown at generation time, especially if the game may later be monetized. Check the current credit quote before every generation; pricing and features can change.
 
+## Tripo H2.5 first candidate (2026-12-06)
+
+- Exported file: LILIA_Tripo_H25_v01.glb (3.93 MB)
+- Generator: Tripo H2.5 legacy model
+- Geometry setting: 50,000 triangle target; inspected GLB reports 49,961 triangles
+- Texture: 2K, PBR enabled
+- Initial GLB inspection: 1 mesh, 1 material, 3 embedded texture maps, no skins, no animations
+- Visual review: full-body silhouette and outfit are recognizable; face/hair and shoulder geometry are softer/less clean than the Meshy 7 candidate. Keep as a runtime integration candidate, not yet the locked production model.
+- License checkpoint: Free-plan export is public; review attribution and commercial-use restrictions before shipping or monetizing.
+
 ## Exit criteria
 
 A candidate becomes the production model only after it:

@@ -4,17 +4,18 @@
 
 ## 現在の状態
 
-**M1 / 3D Interaction Playground（プロトタイプ）**
+**M2 / Production GLB integration（進行中）**
 
 - Three.jsによるブラウザ内3D描画
-- 仮キャラクター（プリミティブ形状によるブロックアウト）
+- 本番候補GLBの非同期読み込みに対応（未配置時はブロックアウトへ自動フォールバック）
+- GLTFLoaderによるGLB表示、モデル高を基準にした自動スケーリング・接地
 - タップによるリアクション
 - 背景ドラッグによるカメラ操作
 - 表情リアクションのテストボタン
 - Android Chrome向けレスポンシブUI
 - FPS表示
 
-> 現在のキャラクターは操作・描画検証用の仮モデルです。本番用リリアのデザインや3Dモデルではありません。
+> GLBファイル `assets/lilia/LILIA_Tripo_H25_v01.glb` はブランチに配置済みです。読み込みに失敗した場合は従来のブロックアウトへ自動で戻ります。Tripo H2.5候補は静的メッシュで、リグ・表情・アニメーションは未実装です。
 
 ## 起動
 
@@ -29,7 +30,8 @@ GitHub Pages公開後：
 - HTML / CSS / JavaScript Modules
 - Three.js 0.180.0（CDN）
 - WebGL 2
-- 外部モデル・画像・音声アセットなし
+- Three.js 0.180.0 + GLTFLoader（CDN）
+- 本番候補モデル：Tripo H2.5 GLB（3.93 MB、約49,961 triangles、2K PBR）
 
 ## 本番モデル制作の進捗
 
@@ -37,7 +39,9 @@ GitHub Pages公開後：
 - クリーンな正面・側面・背面の基準ターンアラウンドを作成
 - 3D生成用の個別ビュー画像を準備
 - デザイン固定事項と画像→3D生成手順を docs に記録
-- 現在は画像→3D候補生成前。既存の仮モデルは維持する
+- Tripo H2.5候補を生成・GLBエクスポート済み
+- GLBローダーを追加。所定のassetsパスに配置後、自動で本番候補を表示
+- 候補モデルは静的メッシュ。Humanoidリグ・表情・アニメーションは未実装
 
 関連資料：
 - [LILIA_MODEL_SPEC.md](docs/LILIA_MODEL_SPEC.md)
@@ -46,10 +50,10 @@ GitHub Pages公開後：
 
 ## 次の予定
 
-1. 画像→3Dで候補モデルを生成
-2. 顔・髪・衣装・背面形状・トポロジーを比較
+1. Android Chromeで実モデル読み込み・画角・FPSを確認
+2. Tripo版とMeshy版の品質・容量・ライセンスを比較
 3. Humanoidリグと表情モーフを検証
-4. GLBをThree.jsへ組み込み、Android Chromeで確認
+4. モバイル向け描画負荷を調整
 5. 短編シナリオとイベント演出を実装
 
 ## 操作
