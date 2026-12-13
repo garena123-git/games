@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#170b1d">
+<title>矢印触手はがし</title>
+<style>
+html,body{margin:0;min-height:100%;background:#170b1d;color:#fff0f6;font-family:system-ui,sans-serif}
+body{display:grid;place-items:center;min-height:100vh}
+#status{padding:24px;text-align:center;color:#ffe3a1}
+</style>
+</head>
+<body><div id="status">ゲームを読み込んでいます…</div>
+<script>
+(async()=>{
+ const status=document.getElementById("status");
+ try{
+  const names=["source-001.txt","source-002.txt","source-003.txt","source-004.txt","source-005.txt","source-006.txt","source-007.txt","source-008.txt","source-009.txt","source-010.txt"];
+  const responses=await Promise.all(names.map(async name=>{
+   const r=await fetch(name);
+   if(!r.ok) throw new Error(name+" の読み込みに失敗しました");
+   return r.text();
+  }));
+  const source=responses.join("");
+  document.open();document.write(source);document.close();
+ }catch(e){status.textContent="読み込みに失敗しました: "+e.message;}
+})();
+</script>
+</body>
+</html>
