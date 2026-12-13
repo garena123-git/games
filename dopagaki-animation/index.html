@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>ドパガキ向けアニメーション</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<canvas id="stage" tabindex="0" role="button"
+  aria-label="3D幾何学アニメーション。タップまたはEnterキーでカメラとエフェクトが切り替わります"></canvas>
+<div id="err" role="alert"></div>
+
+<div id="hud">
+  <span id="sceneCard" aria-hidden="true">
+    <span class="cardTop">
+      <span id="sectionName">INTRO</span>
+      <span id="beatDots"><i></i><i></i><i></i><i></i></span>
+    </span>
+    <span id="sceneName">正多面体</span>
+    <span id="entryProgress"><i></i></span>
+    <span id="camFx">CAM ワイド · FX グレード</span>
+  </span>
+  <span id="hudRight">
+    <button class="cbtn" id="fsBtn" aria-label="全画面">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+    <span id="miniEq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </span>
+</div>
+
+<div id="sectionFlash" aria-hidden="true">
+  <div class="flashInner">
+    <span class="flashSym">★</span>
+    <span class="flashWord">DROP</span>
+  </div>
+</div>
+
+<div id="wakeZone" aria-hidden="true"></div>
+
+<div id="controls">
+  <div class="transport">
+    <button class="cbtn" id="playBtn" aria-label="一時停止"></button>
+    <button class="cbtn alt" id="soundBtn" aria-label="音のオン・オフ"></button>
+  </div>
+  <div class="sliders">
+    <div class="eff viz">
+      <label for="vizRange" title="ダブルクリックで初期値に戻す">VIZ EFF</label>
+      <input type="range" id="vizRange" min="0" max="100" step="1" value="75"
+        aria-label="映像エフェクトの強さ" title="ダブルクリックで初期値に戻す" />
+      <output id="vizVal" for="vizRange">75</output>
+    </div>
+    <div class="eff snd">
+      <label for="sndRange" title="ダブルクリックで初期値に戻す">SND EFF</label>
+      <input type="range" id="sndRange" min="0" max="100" step="1" value="70"
+        aria-label="サウンドエフェクトのかかり具合" title="ダブルクリックで初期値に戻す" />
+      <output id="sndVal" for="sndRange">70</output>
+    </div>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="card">
+    <p class="big">タップで<br>スタート！</p>
+    <p class="sub">♪ 音が出ます ♪　ずっと眺めててね<br><span style="font-size:12px;opacity:.9">画面タップでカメラ＆エフェクト切替</span></p>
+    <p class="sub" style="margin-top:-14px;font-size:11px;letter-spacing:.32em;opacity:.85">DROP → GROOVE → CHOP → TRAP → DROP 3</p>
+    <p class="chips">
+      <span class="chip"><b class="viz">VIZ EFF</b> 映像の激しさ</span>
+      <span class="chip"><b class="snd">SND EFF</b> 音のかかり具合</span>
+    </p>
+    <button id="startBtn">▶ スタート</button>
+    <button id="silentBtn">音なしで見る</button>
+  </div>
+</div>
+
+<script src="./vendor/three.bundle.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
