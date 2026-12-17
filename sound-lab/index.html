@@ -118,6 +118,19 @@ input[type=range]{flex:1;min-width:0;height:36px;accent-color:var(--amber);curso
 .chip.on{opacity:1;color:var(--cyan);border-color:var(--cyan);background:var(--cyan-bg)}
 .int-note{font-size:12px;color:var(--sub);margin-top:9px}
 
+/* ---------- vocal lyrics ---------- */
+.vocal-panel{margin-top:14px;padding:14px;border:1.5px solid var(--pink);border-radius:16px;background:var(--panel2)}
+.vocal-panel[hidden]{display:none}
+.vocal-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.vocal-head b{font-size:14.5px}
+.vocal-head span{font-size:11.5px;color:var(--sub);text-align:right}
+.lyrics{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.lyric-line{font-size:17px;font-weight:700;line-height:1.55;letter-spacing:.02em}
+.lyric-line .mora{padding:1px 1px;border-radius:5px;color:var(--sub);transition:background .08s,color .08s}
+.lyric-line .mora.sung{color:var(--ink)}
+.lyric-line .mora.cur{background:var(--pink);color:#fff}
+.vocal-note{font-size:12px;color:var(--sub);line-height:1.6;margin-top:8px}
+
 /* ---------- SE bank ---------- */
 .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:4px;gap:4px;margin-bottom:12px}
 .seg button{flex:1;min-height:42px;border:none;border-radius:10px;background:transparent;font-weight:900;font-size:13.5px;color:var(--sub)}
@@ -203,8 +216,8 @@ footer{
 
 <main>
   <section class="lead">
-    <h1>第3版：レトロ音源に<br>現代的な作り込みを重ねる</h1>
-    <p>第2版の判定「音源当時の中期ぐらいに発売したっぽい音色」を土台に、近年のレトロ音源系作品の作り込み（サブとパンチ層、ポンピング、ステレオの広がり、ライザー／ブレイク／ハモリ）を「現代的作り込み」トグルで足せるようにしました。OFFにすれば第2版の純粋レトロと聴き比べられます。BGMにはアートコアDnB／デトロイトテクノ／音ゲーEDMの3種を追加し、全7プリセットになりました。</p>
+    <h1>第4版：日本語ボーカルシンセを<br>フォルマント合成で歌わせる</h1>
+    <p>外部音源もTTSも使わず、声帯音源＋母音フォルマント（F1/F2/F3）＋子音ノイズの組み立てで、日本語のモーラを歌うトラックを追加しました。歌声のしょぼさはボカロっぽい薄さとして味に寄せています。既存7プリセットと「現代的作り込み」トグルはそのままで、全8プリセットになりました。実機での聴感はまだ未確認です。</p>
     <span class="unlock" id="unlockBadge">最初のタップで音声を有効化します</span>
   </section>
 
@@ -217,7 +230,7 @@ footer{
 
   <section id="bgmSection">
     <div class="sec-head"><span class="sec-num">02</span><h2>BGMプリセット × 音源 × 作り込み</h2></div>
-    <p class="sec-desc">全7種、16小節の作曲ループ。再生中に別のプリセットを押すと次の小節頭で切り替わり、音源キャラクターと作り込みは再生中でもその場で切り替えられます。プリセットを選ぶと、その曲の既定音源に戻ります。ダンス系3種はリズムとプロダクションの骨格を保ったまま、リード／ベース／スタブの音色だけ音源で差し替わります。</p>
+    <p class="sec-desc">全8種、16小節の作曲ループ。再生中に別のプリセットを押すと次の小節頭で切り替わり、音源キャラクターと作り込みは再生中でもその場で切り替えられます。プリセットを選ぶと、その曲の既定音源に戻ります。ダンス系3種とボーカル曲は骨格を保ったまま伴奏の音色だけ音源で差し替わり、歌声自体は維持されます。</p>
     <div class="chip-head"><b>現代的作り込み</b><span>既定ON・再生中切替可</span></div>
     <div class="seg chip-seg" id="polishSeg" role="group" aria-label="現代的作り込み">
       <button type="button" data-polish="on">ON：今っぽく</button>
@@ -234,6 +247,15 @@ footer{
     <p class="chip-desc" id="chipDesc"></p>
     <div class="preset-grid" id="presetGrid"></div>
     <div class="bar-dots" id="barDots" aria-hidden="true"></div>
+    <div class="vocal-panel" id="vocalPanel" hidden>
+      <div class="vocal-head"><b>歌詞（カラオケ表示）</b><span>モーラが光ります</span></div>
+      <div class="lyrics" id="lyrics"></div>
+      <div class="seg chip-seg" id="vocalSeg" role="group" aria-label="ボーカルだけ切替" style="margin-bottom:0">
+        <button type="button" data-vocal="full">伴奏あり</button>
+        <button type="button" data-vocal="only">ボーカルだけ</button>
+      </div>
+      <p class="vocal-note">歌詞を見ながら聞くと聞き取りの助けになります。「ボーカルだけ」は伴奏を止めて歌声だけを評価するための切替で、再生中でも切り替えられます。強度を上げるとハモリと伴奏レイヤーが増えます。</p>
+    </div>
     <div class="intensity">
       <div class="slider-row">
         <label for="intensity">強度</label>
@@ -268,7 +290,7 @@ footer{
     <div class="mix-row"><label for="volBgm">BGM</label><input type="range" id="volBgm" min="0" max="100" value="75"><output id="volBgmOut">75%</output></div>
     <div class="mix-row"><label for="volSe">SE／UI</label><input type="range" id="volSe" min="0" max="100" value="90"><output id="volSeOut">90%</output></div>
     <p class="mix-note">信号経路：BGM／SE／UIバス → リバーブ・ディレイのセンド → グルーコンプ → リミッター → 天井ゲイン。ブースト系のメイクアップは入れず、ヘッドルームを確保しています。</p>
-    <button class="wide-btn" id="measureBtn" type="button">オフライン測定を実行（全7プリセット・既定音源・作り込みON／旧4種はOFF比較つき）</button>
+    <button class="wide-btn" id="measureBtn" type="button">オフライン測定を実行（全8プリセット・既定音源・作り込みON／旧4種はOFF比較つき）</button>
     <div id="measureResult"></div>
   </section>
 
@@ -276,14 +298,14 @@ footer{
     <div class="sec-head"><span class="sec-num">05</span><h2>実機で確認してほしいこと</h2></div>
     <p class="sec-desc">測定で分かるのは音割れの有無まで。良し悪しは実機の耳でしか決められないので、聴いた感想をそのまま教えてください。</p>
     <ul class="check-list">
-      <li><span class="box"></span><div><b>作り込みON/OFFの差と好み</b><span>再生しながらトグルを切り替えて、ONが「近年のレトロ音源系の今っぽさ」に寄ったか。逆にチップ感が薄まっていないか、うるさくなっていないかも。</span></div></li>
-      <li><span class="box"></span><div><b>アートコアDnBのジャンルらしさ</b><span>ピアノ／ストリングスの静かな部分と、アーメン風ブレイクビーツ＋リースベースのドロップの対比。刻みとシャッフルの気持ちよさも。</span></div></li>
-      <li><span class="box"></span><div><b>デトロイトテクノのジャンルらしさ</b><span>四つ打ちと裏拍ハット、深いコードスタブのディレイ、転がるサブベース。音数の少なさが退屈でなく「深さ」になっているか。</span></div></li>
-      <li><span class="box"></span><div><b>音ゲーEDMのジャンルらしさ</b><span>ビルドアップ（ライザー＋スネアロール＋無音のタメ）からドロップへの落差、スーパーソウとポンピングの圧、リードモチーフのキャッチーさ。</span></div></li>
-      <li><span class="box"></span><div><b>強度スライダーの効き</b><span>特に音ゲーEDMで、弱→強がビルド→ドロップのレイヤー増減として体感できるか。アートコアのドロップ感の増減も。</span></div></li>
-      <li><span class="box"></span><div><b>ダンス系×音源キャラクター</b><span>新3種をNES／SNES／FMに切り替えて、骨格を保ったまま音色差し替えとして成立しているか。無理のある組み合わせがあれば。</span></div></li>
+      <li><span class="box"></span><div><b>歌詞がそれっぽく聞こえるか</b><span>カラオケ表示を見ながら「ほしぞらを わたって ゆくよ」がモーラのリズムと母音の違いで追えるか。歌詞なしでも何となく日本語に聞こえるかも。</span></div></li>
+      <li><span class="box"></span><div><b>歌声のしょぼさが味として許容範囲か</b><span>ボカロっぽい薄さとして楽しめるか、耳障りな成分（キンキン・ブツブツ・鼻にかかりすぎ）がないか。「ボーカルだけ」で素の歌声も確認を。</span></div></li>
+      <li><span class="box"></span><div><b>伴奏とのバランス</b><span>歌が伴奏に埋もれていないか、逆に浮きすぎていないか。強度を上げたときのハモリの量と、スマホスピーカーでも歌が聞き取れるかも。</span></div></li>
+      <li><span class="box"></span><div><b>ボーカル曲×音源キャラクター</b><span>NES／SNES／FMに切り替えて、歌声を維持したまま伴奏の音色差し替えとして成立しているか。</span></div></li>
+      <li><span class="box"></span><div><b>作り込みON/OFFの差と好み</b><span>再生しながらトグルを切り替えて、ONが「近年のレトロ音源系の今っぽさ」に寄ったか。チップ感が薄まっていないかも。</span></div></li>
+      <li><span class="box"></span><div><b>ダンス系3種のジャンルらしさ</b><span>アートコアDnBのブレイク→ドロップ、デトロイトテクノの深さ、音ゲーEDMのビルド→ドロップがそれぞれ成立しているか。</span></div></li>
       <li><span class="box"></span><div><b>スマホスピーカーでの低音</b><span>リースベース、デトロイトのサブ、EDMのオフビートベースがスピーカーでも「聞こえる」か。イヤホンとの印象差も。</span></div></li>
-      <li><span class="box"></span><div><b>連打時の音割れ・SEとの共存</b><span>作り込みONのBGM中に爆発やヒットを連打して、歪み・ブツブツ・埋もれがないか。エラー／ジャンプの聞き取りやすさが維持されているかも。</span></div></li>
+      <li><span class="box"></span><div><b>連打時の音割れ・SEとの共存</b><span>作り込みONのBGM（ボーカル曲含む）中に爆発やヒットを連打して、歪み・ブツブツ・埋もれがないか。</span></div></li>
     </ul>
   </section>
 
@@ -300,6 +322,7 @@ footer{
         <li>作曲は2小節モチーフの反復・変奏、コール＆レスポンス、メロディの隙間の対旋律、オクターブ／5度／アプローチノートで動くベース、フレーズ末フィルで組み直しました。</li>
         <li>現代的作り込み（既定ON）：サブサイン＋パンチ層、サイドチェイン風ポンピング、短い左右ディレイのワイドニング＋緩いコーラス、フレーズ末のディレイ・スロー、セクションのフィルタ開閉、ライザー／インパクト／ブレイク（12小節目末尾で音を抜く）／フィル変化、オクターブハモリ、±6msとベロシティのヒューマナイズ、BGMバスのみの軽いサチュレーション＋ビットクラッシュ味付け。OFFで第2版の純粋レトロに戻ります。マスター前ブーストは入れず、天井ゲインは維持しています。</li>
         <li>ダンス系3種：アートコアDnB（BPM174、アーメン風チョップ＋ゴーストスネア＋シャッフルハット、リースベース、ピアノ／ストリングス、ボーカルチョップ風フォルマント）、デトロイトテクノ（BPM128、四つ打ち＋裏拍オープンハット＋ライド、マイナー9thスタブ＋ディレイ、転がるサブ、緩いフィルタ開閉）、音ゲーEDM（BPM150、スーパーソウ、ポンピング、ライザー＋スネアロール＋無音のタメ→ドロップ）。音源切替ではリズムとプロダクションの骨格を保ち、リード／ベース／スタブの音色だけ差し替えます。</li>
+        <li>日本語ボーカルシンセ（第4版）：声帯音源（ノコギリ波＋軽いローパス、デチューン重ねの薄いコーラス）→母音ごとの並列バンドパス3基（F1/F2/F3、女性寄りに約1.15倍、遷移は滑らかに補間）→エンベロープ。子音はさ行・しのハイパスノイズ、た・か行の破裂バースト＋無音のタメ、ま・な行の鼻音モーフ、ら行のタップ、は行の息ノイズで簡易表現し、促音「っ」は無音。遅れてかかるビブラート、音程間のポルタメント、フレーズ末の息継ぎ、リバーブ＋付点8分ディレイで薄さを味にしています。歌詞はオリジナルをモーラ単位で音符に割り当て、カラオケ表示と「ボーカルだけ」切替つき。強度で3度上のハモリと伴奏レイヤーが増えます。実機の聴感は未確認です。</li>
         <li>タブが非表示になると自動で止まり、戻ると再開します。</li>
       </ul>
     </details>
@@ -334,6 +357,31 @@ const mf = m => 440 * Math.pow(2, (m - 69) / 12);          // MIDI -> Hz
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (v, a, b) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 
+/* 日本語ボーカルシンセ用テーブル。
+   母音フォルマント F1/F2/F3（Hz）は女性寄りに全体を約1.15倍して使う。 */
+const VOWEL_FORMANTS = {
+  a: [730, 1090, 2440], i: [270, 2290, 3010], u: [300, 870, 2240],
+  e: [530, 1840, 2480], o: [570, 840, 2410],
+};
+const KANA_MAP = {   // かな -> [子音, 母音]
+  "あ":["","a"],"い":["","i"],"う":["","u"],"え":["","e"],"お":["","o"],
+  "か":["k","a"],"き":["k","i"],"く":["k","u"],"け":["k","e"],"こ":["k","o"],
+  "さ":["s","a"],"し":["sh","i"],"す":["s","u"],"せ":["s","e"],"そ":["s","o"],
+  "た":["t","a"],"ち":["ch","i"],"つ":["ts","u"],"て":["t","e"],"と":["t","o"],
+  "な":["n","a"],"に":["n","i"],"ぬ":["n","u"],"ね":["n","e"],"の":["n","o"],
+  "は":["h","a"],"ひ":["h","i"],"ふ":["h","u"],"へ":["","e"],"ほ":["h","o"],
+  "ま":["m","a"],"み":["m","i"],"む":["m","u"],"め":["m","e"],"も":["m","o"],
+  "や":["y","a"],"ゆ":["y","u"],"よ":["y","o"],
+  "ら":["r","a"],"り":["r","i"],"る":["r","u"],"れ":["r","e"],"ろ":["r","o"],
+  "わ":["w","a"],"を":["","o"],"ん":["N","u"],"っ":["Q","u"],"ー":["","a"],
+  "が":["g","a"],"ぎ":["g","i"],"ぐ":["g","u"],"げ":["g","e"],"ご":["g","o"],
+  "ざ":["z","a"],"じ":["z","i"],"ず":["z","u"],"ぜ":["z","e"],"ぞ":["z","o"],
+  "だ":["d","a"],"ぢ":["z","i"],"づ":["z","u"],"で":["d","e"],"ど":["d","o"],
+  "ば":["b","a"],"び":["b","i"],"ぶ":["b","u"],"べ":["b","e"],"ぼ":["b","o"],
+  "ぱ":["p","a"],"ぴ":["p","i"],"ぷ":["p","u"],"ぺ":["p","e"],"ぽ":["p","o"],
+  "リ":["r","i"],"ズ":["z","u"],"ム":["m","u"],
+};
+
 class SoundEngine {
   constructor(ctx, opts) {
     opts = opts || {};
@@ -341,6 +389,7 @@ class SoundEngine {
     this.volumes = { master: .8, bgm: .75, se: .9 };
     this.keyPc = 0;                 // BGMのキー（SEの追従用）
     this.bgmPlaying = false;
+    this.vocalOnly = false;         // ボーカル曲で伴奏を止める
     this.activeSe = 0;
     this.lastSeAt = {};             // クールダウン管理
 
@@ -532,6 +581,113 @@ class SoundEngine {
     osc.connect(dry); dry.connect(g);
     this.route(g, this.dest.bgmWet, (midi % 2 ? .25 : -.25));
     osc.start(t); osc.stop(t + dur + .1);
+  }
+
+  /* フレーズ末の息継ぎ */
+  breath(t, vel) {
+    this.noise({ t, dur: .2, gain: .028 * vel, dest: this.dest.bgmWet,
+      filterType: "bandpass", freq: 1700, Q: .7, attack: .05, sustain: .5, decayTau: .07 });
+  }
+
+  /* 日本語ボーカルシンセ：1モーラを歌うフォルマント合成。
+     声帯音源（ノコギリ波＋軽いローパス、デチューン重ねで薄いコーラス感）
+     → 母音ごとの並列バンドパス3基（F1/F2/F3、遷移は滑らかに補間）
+     → ゲインエンベロープ。子音はノイズ／バースト／鼻音モーフ／タップで簡易表現。
+     opts: { prevMidi, prevVowel, harmony } */
+  singMora(t, midi, dur, kana, vel, opts) {
+    opts = opts || {};
+    const [cons, vowel] = KANA_MAP[kana] || ["", "a"];
+    if (cons === "Q") return;                    // 促音「っ」：無音のタメ
+    const ctx = this.ctx, f = mf(midi);
+    const dest = this.dest.bgmWet;               // リバーブ＋付点8分ディレイで薄く広げる
+    /* 子音の長さと母音開始位置 */
+    const consDur = { s: .075, sh: .085, ch: .07, z: .05, ts: .06, t: .055, k: .06, p: .055,
+      h: .065, m: .075, n: .07, N: .09, r: .045, w: .04, y: .04, b: .04, d: .04, g: .045 }[cons] || 0;
+    const voicedEarly = ["z", "b", "d", "g", "m", "n", "N", "w", "y", "r"].includes(cons);
+    const tv = t + (voicedEarly ? consDur * .45 : consDur);   // 母音の立ち上がり
+    const end = t + Math.max(dur, consDur + .09);
+    /* --- 子音の簡易表現 --- */
+    if (cons === "s" || cons === "sh" || cons === "ch" || cons === "ts") {
+      this.noise({ t, dur: consDur + .03, gain: .055 * vel, dest, filterType: "highpass",
+        freq: cons === "sh" || cons === "ch" ? 3400 : 5200, attack: .012, sustain: .6, decayTau: .03 });
+      if (cons === "sh" || cons === "ch")
+        this.noise({ t, dur: consDur + .02, gain: .03 * vel, dest, filterType: "bandpass", freq: 2600, Q: 1.2, attack: .01 });
+    } else if (cons === "z") {
+      this.noise({ t, dur: consDur + .04, gain: .026 * vel, dest, filterType: "bandpass", freq: 4800, Q: .9, attack: .01 });
+    } else if (cons === "t" || cons === "k" || cons === "p") {
+      // 破裂バースト（直前は無音のタメ）
+      this.noise({ t: tv - .012, dur: .035, gain: .06 * vel, dest, filterType: "bandpass",
+        freq: cons === "k" ? 2300 : cons === "p" ? 1100 : 3800, Q: 1.1, attack: .002 });
+    } else if (cons === "h") {
+      this.noise({ t, dur: consDur + .05, gain: .034 * vel, dest, filterType: "bandpass",
+        freq: 1500, Q: .8, attack: .02, sustain: .5, decayTau: .04 });
+    } else if (cons === "m" || cons === "n" || cons === "N") {
+      // 鼻音モーフ：低域だけのうなりから母音へ
+      this.tone({ t, type: "triangle", freq: f, dur: consDur + .05, gain: .075 * vel, dest,
+        attack: .015, filterFreq: 520, sustain: .8, decayTau: .05, release: .04 });
+      this.tone({ t, type: "sine", freq: 250, dur: consDur + .04, gain: .03 * vel, dest, attack: .015, sustain: .7, release: .04 });
+    } else if (cons === "r") {
+      this.noise({ t: t + .01, dur: .025, gain: .02 * vel, dest, filterType: "bandpass", freq: 2400, Q: 1.4 });
+    } else if (cons === "b" || cons === "d" || cons === "g") {
+      this.tone({ t, type: "sine", freq: f, dur: consDur + .03, gain: .045 * vel, dest,
+        attack: .01, filterFreq: 700, sustain: .7, release: .03 });
+      this.noise({ t: tv - .01, dur: .025, gain: .03 * vel, dest, filterType: "bandpass", freq: 2600, Q: 1.2 });
+    }
+    /* --- 声帯音源 --- */
+    const srcGain = ctx.createGain(); srcGain.gain.value = .85;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5400; lp.Q.value = .4;
+    srcGain.connect(lp);
+    const oscs = [];
+    const mkOsc = (type, detune, gain) => {
+      const osc = ctx.createOscillator(); osc.type = type;
+      // ポルタメント：直前の音程から滑らかに移動。フレーズ頭は軽くしゃくり上げる
+      const fromF = opts.prevMidi != null ? mf(opts.prevMidi) : f * .978;
+      osc.frequency.setValueAtTime(fromF, tv);
+      osc.frequency.exponentialRampToValueAtTime(f, tv + Math.min(.09, dur * .35));
+      if (cons === "r") {   // ら行のタップ：音程が一瞬沈む
+        osc.frequency.setValueAtTime(f * .93, tv);
+        osc.frequency.exponentialRampToValueAtTime(f, tv + .05);
+      }
+      osc.detune.value = detune;
+      const g = ctx.createGain(); g.gain.value = gain;
+      osc.connect(g); g.connect(srcGain);
+      oscs.push(osc);
+      return osc;
+    };
+    const main = mkOsc("sawtooth", 0, .72);
+    if (!opts.harmony) mkOsc("sawtooth", 7, .34);        // 薄いコーラス層
+    mkOsc("triangle", 0, .30);                            // 基音の芯（スマホでも聞こえる）
+    /* 遅れてかかるビブラート */
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 5.4;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.setValueAtTime(0, tv);
+    lfoGain.gain.linearRampToValueAtTime(dur > .45 ? 20 : 9, tv + .34);
+    lfo.connect(lfoGain);
+    for (const osc of oscs) lfoGain.connect(osc.detune);
+    /* --- 母音フォルマント（並列バンドパス3基） --- */
+    const out = ctx.createGain();
+    const peak = (opts.harmony ? .105 : .17) * vel;
+    const atk = vowel === "i" || vowel === "u" ? .02 : .03;
+    out.gain.setValueAtTime(0, tv);
+    out.gain.linearRampToValueAtTime(peak, tv + atk);
+    out.gain.setTargetAtTime(peak * .84, tv + atk, .09);
+    out.gain.setTargetAtTime(0, Math.max(tv + atk, end - .055), .018);
+    const formants = VOWEL_FORMANTS[vowel].map(x => x * 1.15);
+    const prevFormants = (VOWEL_FORMANTS[opts.prevVowel] ||
+      (cons === "w" ? VOWEL_FORMANTS.u : cons === "y" ? VOWEL_FORMANTS.i : VOWEL_FORMANTS[vowel]))
+      .map(x => x * 1.15);
+    const amps = [1, .52, .26], qs = [5.5, 8, 11];
+    formants.forEach((freq, i) => {
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = qs[i];
+      bp.frequency.setValueAtTime(prevFormants[i], tv);
+      bp.frequency.exponentialRampToValueAtTime(freq, tv + .065);   // 母音遷移
+      const g = ctx.createGain(); g.gain.value = amps[i];
+      lp.connect(bp); bp.connect(g); g.connect(out);
+    });
+    this.route(out, dest, opts.harmony ? .28 : 0);
+    for (const osc of oscs) { osc.start(tv); osc.stop(end + .12); }
+    lfo.start(tv); lfo.stop(end + .12);
+    return main;
   }
 
   /* リースベース：デチューンしたノコギリ波＋ローパスのうねり＋サブ */
@@ -1430,7 +1586,49 @@ const PRESETS = [
       [[0,83,3],[4,80,3],[8,88,4],[12,84,4]],
     ],
   },
+  {
+    id: "vocal", name: "日本語ボーカルシンセ", color: "#d94f7a", bpm: 132, keyPc: 0, chipDefault: "modern",
+    genre: "vocal", group: "ボーカル（第4版で追加）",
+    desc: "フォルマント合成の歌声がオリジナル歌詞をモーラ単位で歌う明るいポップス。歌詞のカラオケ表示と「ボーカルだけ」切替つき。音源切替は伴奏だけに効き、歌声は維持されます。既定音源はモダン。",
+    meta: "BPM 132 ・ Cメジャー ・ フォルマント歌声＋ポップス伴奏 ・ 既定 モダン",
+    icon: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm7 8a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.9V22h2v-2.1A9 9 0 0 0 21 11z",
+    style: { drums: "cute", bass: "bounce", arp: "pluck", lead: "piano" },
+    layers: ["歌声＋コード", "ハット", "ベース", "ドラム", "ハモリ／アルペジオ"],
+    chords: [
+      CH("C",0,48,"maj"), CH("G",7,43,"dom7"), CH("Am",9,45,"min"), CH("F",5,41,"maj"),
+      CH("C",0,48,"maj"), CH("F",5,41,"maj"), CH("Am",9,45,"min"), CH("G",7,43,"dom7"),
+      CH("F",5,41,"maj"), CH("C",0,48,"maj"), CH("Am",9,45,"min"), CH("G",7,43,"dom7"),
+      CH("C",0,48,"maj"), CH("G",7,43,"dom7"), CH("F",5,41,"maj"), CH("C",0,48,"maj"),
+    ],
+    /* 歌詞：[ステップ, MIDI, 長さ(ステップ), かな, 語の切れ目]。オリジナル歌詞。
+       ほしぞらを わたって ゆくよ／きみのこえが ひびくよるに
+       あさのひかり そっと ほどけて／ゆめのつづき うたいだすよ
+       そらへとべる きがするよ／こころはずむ リズムにのって
+       ほしぞらを わたって ゆくよ／きみとあしたへ あるいていこう */
+    vocal: [
+      [[0,76,2,"ほ"],[2,79,2,"し"],[4,81,2,"ぞ"],[6,79,2,"ら"],[8,76,2,"を",1],[10,74,2,"わ"],[12,76,2,"た"],[14,76,2,"っ"]],
+      [[0,79,2,"て",1],[2,81,2,"ゆ"],[4,79,2,"く"],[6,76,6,"よ"]],
+      [[0,76,2,"き"],[2,74,2,"み"],[4,72,2,"の"],[6,74,2,"こ"],[8,76,2,"え"],[10,79,6,"が",1]],
+      [[0,81,2,"ひ"],[2,79,2,"び"],[4,77,2,"く"],[6,76,2,"よ"],[8,74,2,"る"],[10,72,6,"に"]],
+      [[0,79,2,"あ"],[2,81,2,"さ"],[4,79,2,"の"],[6,76,2,"ひ"],[8,74,2,"か"],[10,76,2,"り",1],[12,79,2,"そ"],[14,79,2,"っ"]],
+      [[0,81,2,"と",1],[2,79,2,"ほ"],[4,77,2,"ど"],[6,76,2,"け"],[8,74,6,"て"]],
+      [[0,74,2,"ゆ"],[2,76,2,"め"],[4,79,2,"の"],[6,81,2,"つ"],[8,79,2,"づ"],[10,76,2,"き",1],[12,74,2,"う"],[14,76,2,"た"]],
+      [[0,79,2,"い"],[2,81,2,"だ"],[4,79,2,"す"],[6,83,6,"よ"]],
+      [[0,77,2,"そ"],[2,81,2,"ら"],[4,79,2,"へ"],[6,81,2,"と"],[8,84,2,"べ"],[10,81,2,"る",1],[12,79,2,"き"],[14,77,2,"が"]],
+      [[0,76,2,"す"],[2,79,2,"る"],[4,81,8,"よ"]],
+      [[0,76,2,"こ"],[2,79,2,"こ"],[4,81,2,"ろ",1],[6,79,2,"は"],[8,76,2,"ず"],[10,74,2,"む",1],[12,76,2,"リ"],[14,79,2,"ズ"]],
+      [[0,81,2,"ム",1],[2,79,2,"に"],[4,76,2,"の"],[6,76,2,"っ"],[8,79,6,"て"]],
+      [[0,76,2,"ほ"],[2,79,2,"し"],[4,81,2,"ぞ"],[6,79,2,"ら"],[8,76,2,"を",1],[10,74,2,"わ"],[12,76,2,"た"],[14,76,2,"っ"]],
+      [[0,79,2,"て",1],[2,81,2,"ゆ"],[4,79,2,"く"],[6,79,6,"よ"]],
+      [[0,76,2,"き"],[2,79,2,"み"],[4,81,2,"と"],[6,79,2,"あ"],[8,76,2,"し"],[10,74,2,"た"],[12,76,2,"へ",1],[14,79,2,"あ"]],
+      [[0,81,2,"る"],[2,79,2,"い"],[4,76,2,"て"],[6,74,2,"い"],[8,74,2,"こ"],[10,72,6,"う"]],
+    ],
+    lyricLines: [[0,1],[2,3],[4,5],[6,7],[8,9],[10,11],[12,13],[14,15]],
+  },
 ];
+/* ボーカル曲の melody は vocal から導出（他プリセットと同じ形に揃える） */
+for (const p of PRESETS) if (p.vocal)
+  p.melody = p.vocal.map(bar => bar.map(([s, m, d]) => [s, m, d]));
 
 /* 決定的な疑似乱数（ヒューマナイズ用。測定でも再現する） */
 function hash01(a, b, c) {
@@ -1632,6 +1830,99 @@ function scheduleGenreStep(engine, preset, bar, step, t, intensity, mode, polish
     engine.throwEcho(t, pad[3 % pad.length] + 19, sec, .8);
 }
 
+/* 日本語ボーカルシンセ曲の編曲。歌声は音源キャラクターによらず維持し、
+   伴奏（コード／ベース／ドラム／アルペジオ）の音色だけ音源で差し替える。
+   強度：弱=歌中心で伴奏薄め、強=ハモリとレイヤー追加。 */
+function scheduleVocalStep(engine, preset, bar, step, t, intensity, mode, polish) {
+  const sec = 60 / preset.bpm / 4;
+  const chord = preset.chords[bar];
+  const nextChord = preset.chords[(bar + 1) % 16];
+  const pad = padMidis(chord);
+  const hatG = smooth(intensity, .08, .35);
+  const bassG = smooth(intensity, .22, .5);
+  const drumG = smooth(intensity, .35, .65);
+  const arpG = smooth(intensity, .5, .85);
+  const harmonyG = smooth(intensity, .4, .75);
+  const D = (kind, vel, big, midi, dt) => engine.chipDrum(kind, t + (dt || 0), vel, mode, big, midi);
+  const human = polish ? (hash01(bar, step, preset.bpm) - .5) * .01 : 0;
+  const velJ = polish ? .9 + hash01(step, bar, 11) * .2 : 1;
+  const capBass = m => { while (m > 55) m -= 12; return m; };
+  const approach = capBass(nextChord.bass - 1);
+  const solo = engine.vocalOnly;
+
+  /* --- 歌声（モーラ単位） --- */
+  const notes = preset.vocal[bar];
+  const idx = notes.findIndex(n => n[0] === step);
+  if (idx >= 0) {
+    const [, midi, durSteps, kana] = notes[idx];
+    // 直前のモーラ（ポルタメントと母音遷移の起点）。小節をまたいでも拾う
+    let prev = idx > 0 ? notes[idx - 1] : null;
+    if (!prev && bar > 0) {
+      const prevBar = preset.vocal[bar - 1];
+      prev = prevBar[prevBar.length - 1];
+    }
+    const prevKana = prev ? prev[3] : null;
+    const legato = prev && prevKana !== "っ";
+    const opts = {
+      prevMidi: legato ? prev[1] : null,
+      prevVowel: legato && KANA_MAP[prevKana] ? KANA_MAP[prevKana][1] : null,
+    };
+    const dur = durSteps * sec * .98;
+    engine.singMora(t, midi, dur, kana, .95, opts);
+    /* ハモリ：Cメジャースケールで3度上。強度とBセクションで増える */
+    const harmAmt = Math.max(harmonyG, bar >= 8 && bar < 12 ? .45 : 0);
+    if (harmAmt > 0 && kana !== "っ") {
+      const scale = [0, 2, 4, 5, 7, 9, 11];
+      let hm = midi + 4;
+      while (!scale.includes(((hm % 12) + 12) % 12)) hm--;
+      engine.singMora(t, hm, dur, kana, .5 * harmAmt, { ...opts, harmony: true,
+        prevMidi: opts.prevMidi != null ? opts.prevMidi + (hm - midi) : null });
+    }
+  }
+  /* フレーズ末の息継ぎ（奇数小節の末尾、最終小節を除く） */
+  if (bar % 2 === 1 && bar < 15 && step === 14) engine.breath(t, .9);
+
+  if (solo) return;   // ボーカルだけ：伴奏を止める
+
+  /* --- 伴奏 --- */
+  if (step === 0) {
+    engine.setBgmFilter(polish ? [7000, 8500, 11500, 9500][Math.floor(bar / 4)] : 18000, t);
+    engine.chipPad(t, pad, sec * 16 * 1.05, .32 + .38 * intensity, mode, bar >= 8);
+    if (polish && bar === 8 && intensity > .35) engine.impact(t, .55);
+  }
+  if (polish && bar === 7 && step === 8 && intensity > .35) engine.riser(t, sec * 8, .55);
+  if (polish && (step === 0 || step === 8) && drumG > 0) engine.pump(t, .13, sec * 3);
+  /* ピアノ／シンセコードの刻み（歌の隙間を埋めすぎない音量で） */
+  if ([0, 6, 8, 14].includes(step) && mode !== "nes") {
+    const v = (.3 + .45 * intensity) * velJ;
+    for (const m of pad.slice(0, 3))
+      engine.chipArp(t + human, m + 12, v * .8, mode, "pluck", step);
+  }
+  /* ドラム：明るいポップス */
+  if (drumG > 0 && (step === 0 || step === 8 || step === 10)) D("kick", (step === 10 ? .6 : .85) * drumG, false);
+  if (drumG > 0 && (step === 4 || step === 12)) D("clap", .8 * drumG, false);
+  if (hatG > 0 && step % 2 === 0) D("hat", (step % 4 === 2 ? .85 : .5) * hatG * velJ, step === 14 && bar % 2 === 1, null, human);
+  if (arpG > 0) D("shaker", (step % 2 ? .7 : .4) * arpG * velJ, false, null, human);
+  if (bar === 8 && step === 0 && drumG > .3) D("crash", .45 * drumG, false);
+  if (bar === 15 && drumG > 0 && step >= 12) D("tom", .8 * drumG, false, [55, 52, 50, 47][step - 12]);
+  /* ベース：跳ねるルート＋アプローチ */
+  if (bassG > 0) {
+    const pat = { 0: 0, 4: 0, 8: 7, 12: 12 };
+    if (step in pat) engine.chipBass(t, capBass(chord.bass + pat[step]), sec * 3.4, .9 * bassG, mode, false);
+    if (step === 14) engine.chipBass(t, approach, sec * 1.8, .65 * bassG, mode, false);
+  } else if (step === 0) {
+    engine.chipBass(t, capBass(chord.bass), sec * 10, .4, mode, true);   // 弱強度でも土台だけ
+  }
+  /* アルペジオ装飾（NESは和音暗示として常時） */
+  if (mode === "nes") {
+    const ai = [0, 1, 2, 3, 2, 1, 2, 3][step % 8];
+    engine.chipArp(t + human, pad[ai] + 12, (.2 + .6 * arpG) * velJ, mode, "pluck", step);
+  } else if (arpG > 0 && step % 2 === 0) {
+    const ai = [0, 1, 2, 3, 2, 1, 2, 3][step / 2];
+    engine.chipArp(t + human, pad[ai] + 12, .75 * arpG * velJ, mode, "pluck", step);
+  }
+}
+
 /* 1ステップ（16分音符）分の編曲をスケジュールする。
    強度でレイヤーが増減し、音源キャラクター（modern/nes/snes/fm）で
    音色と編曲ルールが切り替わる。作曲面は全モード共通：
@@ -1639,6 +1930,7 @@ function scheduleGenreStep(engine, preset, bar, step, t, intensity, mode, polish
 function scheduleBgmStep(engine, preset, bar, step, t, intensity, mode, polish) {
   mode = mode || "modern";
   polish = polish !== false;
+  if (preset.genre === "vocal") { scheduleVocalStep(engine, preset, bar, step, t, intensity, mode, polish); return; }
   if (preset.genre) { scheduleGenreStep(engine, preset, bar, step, t, intensity, mode, polish); return; }
   const sec = 60 / preset.bpm / 4;
   const chord = preset.chords[bar];
@@ -1830,7 +2122,7 @@ const AB_ITEMS = [
 const $ = id => document.getElementById(id);
 const state = {
   ctx: null, engine: null, playing: false,
-  preset: PRESETS[0], pending: null, intensity: .7, seMode: "new", polish: true,
+  preset: PRESETS[0], pending: null, intensity: .7, seMode: "new", polish: true, vocalOnly: false,
   chip: PRESETS[0].chipDefault,
   volumes: { master: .8, bgm: .75, se: .9 },
   step: 0, nextStepTime: 0, timer: null,
@@ -1848,6 +2140,7 @@ function ensureAudio() {
     state.engine = new SoundEngine(state.ctx);
     state.engine.volumes = { ...state.volumes };
     state.engine.keyPc = state.preset.keyPc;
+    state.engine.vocalOnly = state.vocalOnly;
     state.engine.setPolish(state.polish);
     state.engine.applyVolumes();
     startMeter();
@@ -1881,7 +2174,7 @@ function buildAb() {
 function buildPresets() {
   let groupSeen = "";
   $("presetGrid").innerHTML = PRESETS.map(p => {
-    const group = p.genre ? "ダンス系（第3版で追加）" : "定番プリセット";
+    const group = p.group || (p.genre ? "ダンス系（第3版で追加）" : "定番プリセット");
     const head = group !== groupSeen ? `<div class="preset-group">${group}</div>` : "";
     groupSeen = group;
     return head + `
@@ -1903,6 +2196,51 @@ function buildPresets() {
     else { state.pending = p; refreshTransport(); }
   }));
   $("barDots").innerHTML = Array.from({ length: 16 }, () => "<i></i>").join("");
+}
+/* 歌詞カラオケ表示と「ボーカルだけ」トグル */
+function buildLyrics() {
+  const p = PRESETS.find(x => x.vocal);
+  let order = 0;
+  $("lyrics").innerHTML = p.lyricLines.map(([b0, b1]) => {
+    let line = "";
+    for (let bar = b0; bar <= b1; bar++)
+      for (const [step, , , kana, space] of p.vocal[bar]) {
+        line += `<span class="mora" data-mora="${bar}-${step}" data-order="${order++}">${kana}</span>`;
+        if (space) line += " ";
+      }
+    return `<div class="lyric-line">${line}</div>`;
+  }).join("");
+}
+function highlightMora(bar, step) {
+  const spans = document.querySelectorAll("#lyrics .mora");
+  const cur = document.querySelector(`#lyrics .mora[data-mora="${bar}-${step}"]`);
+  if (!cur) return;
+  const curOrder = +cur.dataset.order;
+  spans.forEach(s => {
+    s.classList.toggle("cur", s === cur);
+    s.classList.toggle("sung", +s.dataset.order < curOrder);
+  });
+}
+function clearMoraHighlight() {
+  document.querySelectorAll("#lyrics .mora").forEach(s => s.classList.remove("cur", "sung"));
+}
+function refreshVocalPanel() {
+  const p = state.pending || state.preset;
+  $("vocalPanel").hidden = !p.vocal;
+}
+function setVocalOnlyUI(only) {
+  state.vocalOnly = only;
+  document.querySelectorAll("[data-vocal]").forEach(btn => {
+    const sel = (btn.dataset.vocal === "only") === only;
+    btn.classList.toggle("sel", sel);
+    btn.classList.toggle("new-sel", sel && only);
+  });
+  if (state.engine) state.engine.vocalOnly = only;
+}
+function buildVocalSeg() {
+  document.querySelectorAll("[data-vocal]").forEach(btn =>
+    btn.addEventListener("click", () => { ensureAudio(); setVocalOnlyUI(btn.dataset.vocal === "only"); }));
+  setVocalOnlyUI(state.vocalOnly);
 }
 function setChip(mode, forPreset) {
   state.chip = mode;
@@ -1961,6 +2299,7 @@ function buildSeBank() {
 /* ---------- トランスポート表示 ---------- */
 const SECTION = bar => bar < 4 ? "A" : bar < 8 ? "A2" : bar < 12 ? "B" : "A′";
 function refreshTransport() {
+  refreshVocalPanel();
   $("playIcon").innerHTML = state.playing
     ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>'
     : '<path d="M8 5.5v13l11-6.5z"/>';
@@ -1993,6 +2332,7 @@ function showBar(preset, bar) {
   refreshCardsOnly();
 }
 function refreshCardsOnly() {
+  refreshVocalPanel();
   document.querySelectorAll("[data-preset]").forEach(card => {
     const id = card.dataset.preset;
     card.classList.toggle("sel", id === (state.pending || state.preset).id);
@@ -2019,6 +2359,9 @@ function schedulerTick() {
     if (t >= ctx.currentTime - .05) {          // 遅れたステップは飛ばす（一斉発音防止）
       scheduleBgmStep(state.engine, preset, bar, s, Math.max(t, ctx.currentTime + .01), state.intensity, state.chip, state.polish);
       if (s === 0) setTimeout(() => showBar(preset, bar), Math.max(0, (t - ctx.currentTime) * 1000));
+      if (preset.vocal && preset.vocal[bar].some(n => n[0] === s))
+        setTimeout(() => { if (state.playing && state.preset === preset) highlightMora(bar, s); },
+          Math.max(0, (t - ctx.currentTime) * 1000));
     }
     state.nextStepTime += 60 / preset.bpm / 4;
     state.step = (step + 1) % 256;
@@ -2042,6 +2385,7 @@ function stopBgm() {
   if (!state.playing) return;
   state.playing = false;
   state.pending = null;
+  clearMoraHighlight();
   clearInterval(state.timer); state.timer = null;
   if (state.engine) {
     state.engine.bgmPlaying = false;
@@ -2152,7 +2496,7 @@ async function measurePreset(preset, bars, volumes, mode, polish) {
   };
 }
 async function measureAll(bars, volumes, onProgress) {
-  // 全7プリセット（既定音源・作り込みON）＋旧4プリセットの作り込みOFF比較
+  // 全8プリセット（既定音源・作り込みON）＋旧4プリセットの作り込みOFF比較
   const jobs = PRESETS.map(p => ({ preset: p, polish: true }))
     .concat(PRESETS.slice(0, 4).map(p => ({ preset: p, polish: false })));
   const out = [];
@@ -2181,16 +2525,16 @@ $("measureBtn").addEventListener("click", async () => {
         <td>${r.maxDelta.toFixed(3)}</td>
         <td class="${r.peak < .995 ? "ok" : "ng"}">${r.peak < .995 ? "割れなし" : "要確認"}</td></tr>`).join("")}
       </tbody></table>
-      <p class="measure-note">全7プリセット（既定音源・作り込みON）と旧4プリセットの作り込みOFF、計11通り。現在の音量設定・強度100%で、盛り上がる区間のBGMにSE連打（0.22秒間隔、爆発・エラー含む）を重ねた最悪ケースの測定です。最悪ピークは ${worst.toFixed(2)}dBFS。旧4種のON/OFF行を見比べれば、作り込みでピークが悪化していないか確認できます。段差は1kHzローパス後のサンプル間最大変化量で、キックや爆発の立ち上がり自体でも0.1〜0.2程度出るため、無音時のブツッというクリックとは区別して実機でも確認してください。</p>`;
+      <p class="measure-note">全8プリセット（既定音源・作り込みON、ボーカル曲は伴奏あり・強度最大）と旧4プリセットの作り込みOFF、計12通り。現在の音量設定・強度100%で、盛り上がる区間のBGMにSE連打（0.22秒間隔、爆発・エラー含む）を重ねた最悪ケースの測定です。最悪ピークは ${worst.toFixed(2)}dBFS。旧4種のON/OFF行を見比べれば、作り込みでピークが悪化していないか確認できます。段差は1kHzローパス後のサンプル間最大変化量で、キックや爆発の立ち上がり自体でも0.1〜0.2程度出るため、無音時のブツッというクリックとは区別して実機でも確認してください。</p>`;
   } catch (e) {
     $("measureResult").innerHTML = '<p class="measure-note">測定に失敗しました: ' + e.message + "</p>";
   }
-  btn.disabled = false; btn.textContent = "オフライン測定を実行（全7プリセット・既定音源・作り込みON／旧4種はOFF比較つき）";
+  btn.disabled = false; btn.textContent = "オフライン測定を実行（全8プリセット・既定音源・作り込みON／旧4種はOFF比較つき）";
 });
 
 /* ---------- 初期化 ---------- */
-buildAb(); buildPresets(); buildPolishSeg(); buildChipSeg(); buildSeBank(); bindVolumes(); refreshChips(); refreshTransport();
-window.__lab = { measureAll, measurePreset, PRESETS, CHIP_MODES, CHIP_ORDER, state, ensureAudio, startBgm, stopBgm, setChip, setPolishUI, scheduleBgmStep };
+buildAb(); buildPresets(); buildLyrics(); buildVocalSeg(); buildPolishSeg(); buildChipSeg(); buildSeBank(); bindVolumes(); refreshChips(); refreshTransport();
+window.__lab = { measureAll, measurePreset, PRESETS, CHIP_MODES, CHIP_ORDER, state, ensureAudio, startBgm, stopBgm, setChip, setPolishUI, setVocalOnlyUI, scheduleBgmStep };
 </script>
 </body>
 </html>
