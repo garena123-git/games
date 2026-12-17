@@ -1,0 +1,2196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>サウンド試聴ラボ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef1f5; --panel:#ffffff; --panel2:#f4f7fa; --ink:#17202c; --sub:#5d6b7c;
+  --line:#d8e0e9; --amber:#e07f13; --amber-bg:#fff1de; --cyan:#0a8f7d; --cyan-bg:#e0f5f0;
+  --pink:#d94f7a; --violet:#6c5ce7; --header:#ffffffee; --footer:#ffffffF2;
+  --shadow:0 10px 30px rgba(23,32,44,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1117; --panel:#171d27; --panel2:#1d2532; --ink:#eef3f8; --sub:#9fb0c3;
+    --line:#2a3546; --amber:#ffb454; --amber-bg:#33240f; --cyan:#57d9c5; --cyan-bg:#0f2e2a;
+    --pink:#ff7a9e; --violet:#a79bff; --header:#121822ee; --footer:#121822f2;
+    --shadow:0 12px 32px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:"M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif;margin:0}
+p{margin:0;line-height:1.65}
+
+/* ---------- fixed header : now playing + meter ---------- */
+header{
+  position:fixed;inset:0 0 auto 0;z-index:30;background:var(--header);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+}
+.header-in{max-width:780px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:12px;min-height:60px}
+.status-dot{width:10px;height:10px;border-radius:50%;background:var(--sub);flex:none;opacity:.55}
+.status-dot.on{background:var(--cyan);opacity:1;box-shadow:0 0 0 4px var(--cyan-bg)}
+.now{flex:1;min-width:0}
+.now-title{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now-meta{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.meter-wrap{flex:none;text-align:right}
+#meter{display:block;width:104px;height:26px;border-radius:7px;background:var(--panel2);border:1px solid var(--line)}
+#peakLabel{font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums;line-height:1.3}
+#peakLabel.clip{color:var(--pink);font-weight:900}
+
+/* ---------- layout ---------- */
+main{max-width:780px;margin:0 auto;padding:76px 14px 118px;display:flex;flex-direction:column;gap:18px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 16px;box-shadow:var(--shadow)}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.sec-num{font-family:"M PLUS Rounded 1c";font-weight:800;color:var(--amber);font-size:14px}
+.sec-head h2{font-size:19px}
+.sec-desc{font-size:13.5px;color:var(--sub);margin-bottom:14px}
+.lead{background:linear-gradient(135deg,var(--amber-bg),var(--cyan-bg));border-color:transparent}
+.lead h1{font-size:22px;line-height:1.35;margin-bottom:8px}
+.lead p{font-size:14px}
+.lead .hint{margin-top:10px;font-size:12.5px;color:var(--sub)}
+.unlock{display:inline-block;margin-top:12px;padding:7px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;font-weight:700}
+.unlock.ok{color:var(--cyan)}
+
+/* ---------- A/B ---------- */
+.ab-row{display:grid;grid-template-columns:1fr 74px 74px;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ab-row:first-of-type{border-top:none}
+.ab-name{font-weight:900;font-size:15px}
+.ab-note{font-size:11.5px;color:var(--sub);line-height:1.45}
+.ab-btn{min-height:46px;border-radius:13px;border:1.5px solid var(--line);background:var(--panel2);font-weight:900;font-size:14px;transition:transform .06s}
+.ab-btn:active{transform:scale(.95)}
+.ab-btn.old{color:var(--sub)}
+.ab-btn.new{border-color:var(--cyan);background:var(--cyan-bg);color:var(--cyan)}
+.ab-btn.flash{outline:3px solid var(--amber);outline-offset:1px}
+.ab-legend{display:grid;grid-template-columns:1fr 74px 74px;gap:8px;font-size:10.5px;white-space:nowrap;color:var(--sub);text-align:center;padding-bottom:4px}
+.ab-legend span:first-child{text-align:left}
+
+/* ---------- BGM presets ---------- */
+.preset-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.preset-group{grid-column:1/-1;font-size:12px;font-weight:900;color:var(--sub);letter-spacing:.04em;margin-top:6px}
+.preset-group:first-child{margin-top:0}
+@media(min-width:620px){.preset-grid{grid-template-columns:1fr 1fr}}
+.preset{
+  text-align:left;border:1.5px solid var(--line);background:var(--panel2);border-radius:16px;
+  padding:14px;min-height:104px;position:relative;overflow:hidden;transition:border-color .15s,transform .06s;width:100%;
+}
+.preset:active{transform:scale(.985)}
+.preset::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--pc,var(--amber))}
+.preset.sel{border-color:var(--pc,var(--amber));background:var(--panel)}
+.preset .p-top{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.preset .p-icon{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--pc,var(--amber));color:#fff}
+.preset .p-icon svg{width:19px;height:19px}
+.preset h3{font-size:16.5px;flex:1}
+.preset .p-state{font-size:11px;font-weight:900;color:var(--pc,var(--amber));white-space:nowrap}
+.preset p{font-size:12.5px;color:var(--sub)}
+.preset .p-meta{margin-top:8px;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums;line-height:1.55}
+.bar-dots{display:flex;gap:3px;margin:14px 0 4px}
+.bar-dots i{flex:1;height:7px;border-radius:4px;background:var(--line)}
+.bar-dots i.done{background:var(--cyan);opacity:.45}
+.bar-dots i.cur{background:var(--amber)}
+.intensity{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.slider-row{display:flex;align-items:center;gap:12px}
+.slider-row label{font-weight:900;font-size:14px;white-space:nowrap}
+.slider-row output{font-weight:900;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+input[type=range]{flex:1;min-width:0;height:36px;accent-color:var(--amber);cursor:pointer}
+.chip-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.chip-head b{font-size:14px}
+.chip-head span{font-size:11.5px;color:var(--sub);text-align:right}
+.chip-seg button{font-size:13px;min-height:44px;padding:4px 2px}
+.chip-desc{font-size:12.5px;color:var(--sub);margin:-4px 0 14px;line-height:1.65}
+.chip-desc b{color:var(--ink)}
+.layer-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--sub);opacity:.5;transition:all .2s}
+.chip.on{opacity:1;color:var(--cyan);border-color:var(--cyan);background:var(--cyan-bg)}
+.int-note{font-size:12px;color:var(--sub);margin-top:9px}
+
+/* ---------- SE bank ---------- */
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;min-height:42px;border:none;border-radius:10px;background:transparent;font-weight:900;font-size:13.5px;color:var(--sub)}
+.seg button.sel{background:var(--panel);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.seg button.sel.new-sel{color:var(--cyan)}
+.se-cat{font-size:12px;font-weight:900;color:var(--sub);margin:14px 0 7px;letter-spacing:.04em}
+.se-cat:first-of-type{margin-top:2px}
+.se-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:620px){.se-grid{grid-template-columns:repeat(4,1fr)}}
+.se-btn{
+  min-height:58px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);
+  font-weight:900;font-size:14px;padding:8px 4px;transition:transform .06s,border-color .1s;line-height:1.3;
+}
+.se-btn small{display:block;font-size:10px;font-weight:700;color:var(--sub);margin-top:2px}
+.se-btn:active{transform:scale(.94);border-color:var(--amber)}
+.se-btn.hit{border-color:var(--amber);background:var(--amber-bg)}
+
+/* ---------- mixer / measure / checklist ---------- */
+.mix-row{display:grid;grid-template-columns:86px 1fr 52px;align-items:center;gap:10px;padding:5px 0}
+.mix-row label{font-weight:900;font-size:14px}
+.mix-row output{font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.mix-note{font-size:12px;color:var(--sub);margin-top:8px}
+.wide-btn{
+  width:100%;min-height:50px;border-radius:14px;border:1.5px solid var(--violet);
+  background:transparent;color:var(--violet);font-weight:900;font-size:15px;margin-top:6px;
+}
+.wide-btn:disabled{opacity:.45;cursor:wait}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 3px;border-top:1px solid var(--line);text-align:right}
+td small{display:block;color:var(--sub);font-size:10.5px;font-weight:700}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-size:11.5px;border-top:none}
+td.ok{color:var(--cyan);font-weight:900}
+td.ng{color:var(--pink);font-weight:900}
+.measure-note{font-size:12px;color:var(--sub);margin-top:10px}
+.check-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.check-list li{display:flex;gap:10px;font-size:14px;line-height:1.6}
+.check-list .box{flex:none;width:20px;height:20px;margin-top:2px;border:2px solid var(--amber);border-radius:6px}
+.check-list b{display:block}
+.check-list span{color:var(--sub);font-size:12.5px}
+details{font-size:13.5px}
+summary{font-weight:900;cursor:pointer;min-height:36px;display:flex;align-items:center}
+details p,details li{color:var(--sub);line-height:1.7}
+details ul{margin:8px 0;padding-left:20px}
+
+/* ---------- fixed footer transport ---------- */
+footer{
+  position:fixed;inset:auto 0 0 0;z-index:30;background:var(--footer);
+  backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.footer-in{max-width:780px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:12px}
+#playBtn{
+  flex:none;width:58px;height:58px;border-radius:50%;border:none;background:var(--amber);color:#fff;
+  display:grid;place-items:center;box-shadow:0 8px 20px rgba(224,127,19,.35);transition:transform .06s;
+}
+#playBtn:active{transform:scale(.93)}
+#playBtn svg{width:26px;height:26px}
+.foot-preset{flex:none;max-width:118px;min-width:0}
+.foot-preset .fp-name{font-weight:900;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot-preset .fp-state{font-size:11px;color:var(--sub);white-space:nowrap}
+.foot-vol{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.foot-vol label{font-size:11.5px;font-weight:900;color:var(--sub);white-space:nowrap}
+.foot-vol output{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+@media(max-width:400px){.foot-preset{display:none}#meter{width:82px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-in">
+    <div class="status-dot" id="statusDot"></div>
+    <div class="now">
+      <div class="now-title" id="nowTitle">BGM停止中</div>
+      <div class="now-meta" id="nowMeta">プリセットか再生ボタンを押してください</div>
+    </div>
+    <div class="meter-wrap">
+      <canvas id="meter" width="208" height="52" aria-label="レベルメーター"></canvas>
+      <div id="peakLabel">peak — dBFS</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="lead">
+    <h1>第3版：レトロ音源に<br>現代的な作り込みを重ねる</h1>
+    <p>第2版の判定「音源当時の中期ぐらいに発売したっぽい音色」を土台に、近年のレトロ音源系作品の作り込み（サブとパンチ層、ポンピング、ステレオの広がり、ライザー／ブレイク／ハモリ）を「現代的作り込み」トグルで足せるようにしました。OFFにすれば第2版の純粋レトロと聴き比べられます。BGMにはアートコアDnB／デトロイトテクノ／音ゲーEDMの3種を追加し、全7プリセットになりました。</p>
+    <span class="unlock" id="unlockBadge">最初のタップで音声を有効化します</span>
+  </section>
+
+  <section id="abSection">
+    <div class="sec-head"><span class="sec-num">01</span><h2>旧方式 vs 新方式</h2></div>
+    <p class="sec-desc">同じ音を左右のボタンで交互に。体感音量は揃えてあるので、差は音色と余韻だけです。</p>
+    <div class="ab-legend"><span>SE</span><span>旧：単発ビープ</span><span>新：多層合成</span></div>
+    <div id="abList"></div>
+  </section>
+
+  <section id="bgmSection">
+    <div class="sec-head"><span class="sec-num">02</span><h2>BGMプリセット × 音源 × 作り込み</h2></div>
+    <p class="sec-desc">全7種、16小節の作曲ループ。再生中に別のプリセットを押すと次の小節頭で切り替わり、音源キャラクターと作り込みは再生中でもその場で切り替えられます。プリセットを選ぶと、その曲の既定音源に戻ります。ダンス系3種はリズムとプロダクションの骨格を保ったまま、リード／ベース／スタブの音色だけ音源で差し替わります。</p>
+    <div class="chip-head"><b>現代的作り込み</b><span>既定ON・再生中切替可</span></div>
+    <div class="seg chip-seg" id="polishSeg" role="group" aria-label="現代的作り込み">
+      <button type="button" data-polish="on">ON：今っぽく</button>
+      <button type="button" data-polish="off">OFF：第2版の純粋レトロ</button>
+    </div>
+    <p class="chip-desc" id="polishDesc"><b>ONで足されるもの</b>：チップ音色の下のサブサインとパンチのあるキック／クラップ層、キックで呼吸するサイドチェイン風ポンピング、短い左右ディレイのステレオワイドニング、フレーズ末だけ深くなるディレイ・スロー、セクションで開閉するフィルタ、ライザー／インパクト／ブレイク／フィル変化、オクターブハモリ、ベロシティとタイミングのヒューマナイズ、味付け程度のサチュレーション＋ビットクラッシュ。再生しながらON/OFFを切り替えて差を聞いてください。</p>
+    <div class="chip-head"><b>音源キャラクター</b><span id="chipDefaultNote"></span></div>
+    <div class="seg chip-seg" id="chipSeg" role="group" aria-label="音源キャラクター">
+      <button type="button" data-chip="modern">モダン</button>
+      <button type="button" data-chip="nes">NES</button>
+      <button type="button" data-chip="snes">SNES</button>
+      <button type="button" data-chip="fm">FM</button>
+    </div>
+    <p class="chip-desc" id="chipDesc"></p>
+    <div class="preset-grid" id="presetGrid"></div>
+    <div class="bar-dots" id="barDots" aria-hidden="true"></div>
+    <div class="intensity">
+      <div class="slider-row">
+        <label for="intensity">強度</label>
+        <input type="range" id="intensity" min="0" max="100" value="70" step="1">
+        <output id="intensityOut">70%</output>
+      </div>
+      <div class="layer-chips" id="layerChips">
+        <span class="chip" data-layer="pad">パッド＋メロディ</span>
+        <span class="chip" data-layer="hat">ハット</span>
+        <span class="chip" data-layer="bass">ベース</span>
+        <span class="chip" data-layer="drums">ドラム</span>
+        <span class="chip" data-layer="arp">アルペジオ／装飾</span>
+      </div>
+      <p class="int-note">適応型BGMのデモです。探索中は弱く、戦闘突入で強く、というレイヤーの増減をスライダーで再現できます。再生中に動かしてください。</p>
+    </div>
+  </section>
+
+  <section id="seSection">
+    <div class="sec-head"><span class="sec-num">03</span><h2>SEバンク</h2></div>
+    <p class="sec-desc">BGM再生中でも鳴らせます。コインやジングルはBGMのキーに追従し、大きなSEではBGMが一瞬だけ引っ込んで埋もれません。連打しても割れないよう同時発音数と間隔を制御しています。</p>
+    <div class="seg" role="group" aria-label="SE方式">
+      <button id="seModeOld" type="button">旧方式で鳴らす</button>
+      <button id="seModeNew" type="button" class="sel new-sel">新方式で鳴らす</button>
+    </div>
+    <div id="seBank"></div>
+  </section>
+
+  <section id="mixSection">
+    <div class="sec-head"><span class="sec-num">04</span><h2>ミキサーと測定</h2></div>
+    <p class="sec-desc">音量はこの端末に保存されます。マスターは下のバーからも操作できます。</p>
+    <div class="mix-row"><label for="volMaster">マスター</label><input type="range" id="volMaster" min="0" max="100" value="80"><output id="volMasterOut">80%</output></div>
+    <div class="mix-row"><label for="volBgm">BGM</label><input type="range" id="volBgm" min="0" max="100" value="75"><output id="volBgmOut">75%</output></div>
+    <div class="mix-row"><label for="volSe">SE／UI</label><input type="range" id="volSe" min="0" max="100" value="90"><output id="volSeOut">90%</output></div>
+    <p class="mix-note">信号経路：BGM／SE／UIバス → リバーブ・ディレイのセンド → グルーコンプ → リミッター → 天井ゲイン。ブースト系のメイクアップは入れず、ヘッドルームを確保しています。</p>
+    <button class="wide-btn" id="measureBtn" type="button">オフライン測定を実行（全7プリセット・既定音源・作り込みON／旧4種はOFF比較つき）</button>
+    <div id="measureResult"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>実機で確認してほしいこと</h2></div>
+    <p class="sec-desc">測定で分かるのは音割れの有無まで。良し悪しは実機の耳でしか決められないので、聴いた感想をそのまま教えてください。</p>
+    <ul class="check-list">
+      <li><span class="box"></span><div><b>作り込みON/OFFの差と好み</b><span>再生しながらトグルを切り替えて、ONが「近年のレトロ音源系の今っぽさ」に寄ったか。逆にチップ感が薄まっていないか、うるさくなっていないかも。</span></div></li>
+      <li><span class="box"></span><div><b>アートコアDnBのジャンルらしさ</b><span>ピアノ／ストリングスの静かな部分と、アーメン風ブレイクビーツ＋リースベースのドロップの対比。刻みとシャッフルの気持ちよさも。</span></div></li>
+      <li><span class="box"></span><div><b>デトロイトテクノのジャンルらしさ</b><span>四つ打ちと裏拍ハット、深いコードスタブのディレイ、転がるサブベース。音数の少なさが退屈でなく「深さ」になっているか。</span></div></li>
+      <li><span class="box"></span><div><b>音ゲーEDMのジャンルらしさ</b><span>ビルドアップ（ライザー＋スネアロール＋無音のタメ）からドロップへの落差、スーパーソウとポンピングの圧、リードモチーフのキャッチーさ。</span></div></li>
+      <li><span class="box"></span><div><b>強度スライダーの効き</b><span>特に音ゲーEDMで、弱→強がビルド→ドロップのレイヤー増減として体感できるか。アートコアのドロップ感の増減も。</span></div></li>
+      <li><span class="box"></span><div><b>ダンス系×音源キャラクター</b><span>新3種をNES／SNES／FMに切り替えて、骨格を保ったまま音色差し替えとして成立しているか。無理のある組み合わせがあれば。</span></div></li>
+      <li><span class="box"></span><div><b>スマホスピーカーでの低音</b><span>リースベース、デトロイトのサブ、EDMのオフビートベースがスピーカーでも「聞こえる」か。イヤホンとの印象差も。</span></div></li>
+      <li><span class="box"></span><div><b>連打時の音割れ・SEとの共存</b><span>作り込みONのBGM中に爆発やヒットを連打して、歪み・ブツブツ・埋もれがないか。エラー／ジャンプの聞き取りやすさが維持されているかも。</span></div></li>
+    </ul>
+  </section>
+
+  <section>
+    <details>
+      <summary>仕組みメモ（移植用）</summary>
+      <ul>
+        <li>外部音源なし、全てWeb Audio合成。エンジンは <b>SoundEngine</b> クラスに分離してあり、そのままゲームへ移植できます。</li>
+        <li>楽器は多層合成：キック＝クリック＋胴鳴り＋サブ、スネア＝ノイズ＋トーン、ベース＝ノコギリ＋サブ＋フィルタ、パッド＝デチューンしたノコギリ、プラック／リード＝FM合成。</li>
+        <li>スケジューラは描画ループ外で約0.3秒先読み、絶対時刻基準。遅れたステップは一斉発音せず飛ばします。</li>
+        <li>リバーブは生成インパルス応答（帯域制限つき）、ディレイはフィードバック付き。どちらもセンド方式です。</li>
+        <li>SEは同時発音数上限・クールダウン・ピッチ微揺らぎで連打時の機械っぽさと音割れを抑えます。エラー／ジャンプ／ダメージ／爆発には1.2〜2.5kHzのプレゼンス層を足し、低音に頼らず聞き取れるようにしています。</li>
+        <li>音源キャラクター：NES＝デューティ比を切り替えるパルス波＋三角波ベース＋ノイズドラム＋高速アルペジオ＋疑似エコー（チャンネル経済で音数を絞る）。SNES＝マリンバ／ストリングス／クワイア風のサンプル楽器＋テンポ同期エコー＋軽いローパスの丸み。FM＝4オペレータ風FMのスラップベース・メタリックベル・ブラススタブ＋左右パン。</li>
+        <li>作曲は2小節モチーフの反復・変奏、コール＆レスポンス、メロディの隙間の対旋律、オクターブ／5度／アプローチノートで動くベース、フレーズ末フィルで組み直しました。</li>
+        <li>現代的作り込み（既定ON）：サブサイン＋パンチ層、サイドチェイン風ポンピング、短い左右ディレイのワイドニング＋緩いコーラス、フレーズ末のディレイ・スロー、セクションのフィルタ開閉、ライザー／インパクト／ブレイク（12小節目末尾で音を抜く）／フィル変化、オクターブハモリ、±6msとベロシティのヒューマナイズ、BGMバスのみの軽いサチュレーション＋ビットクラッシュ味付け。OFFで第2版の純粋レトロに戻ります。マスター前ブーストは入れず、天井ゲインは維持しています。</li>
+        <li>ダンス系3種：アートコアDnB（BPM174、アーメン風チョップ＋ゴーストスネア＋シャッフルハット、リースベース、ピアノ／ストリングス、ボーカルチョップ風フォルマント）、デトロイトテクノ（BPM128、四つ打ち＋裏拍オープンハット＋ライド、マイナー9thスタブ＋ディレイ、転がるサブ、緩いフィルタ開閉）、音ゲーEDM（BPM150、スーパーソウ、ポンピング、ライザー＋スネアロール＋無音のタメ→ドロップ）。音源切替ではリズムとプロダクションの骨格を保ち、リード／ベース／スタブの音色だけ差し替えます。</li>
+        <li>タブが非表示になると自動で止まり、戻ると再開します。</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-in">
+    <button id="playBtn" type="button" aria-label="BGMを再生／停止">
+      <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+    </button>
+    <div class="foot-preset">
+      <div class="fp-name" id="footPreset">かわいい日常</div>
+      <div class="fp-state" id="footState">停止中</div>
+    </div>
+    <div class="foot-vol">
+      <label for="volMasterFoot">音量</label>
+      <input type="range" id="volMasterFoot" min="0" max="100" value="80">
+      <output id="volMasterFootOut">80%</output>
+    </div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   SoundEngine — ゲームへ移植できる共通サウンドエンジン
+   バス分け / リバーブ・ディレイ センド / コンプ→リミッター→天井
+   楽器・SEは全て多層合成。外部音源なし。
+   ============================================================ */
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);          // MIDI -> Hz
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (v, a, b) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+
+class SoundEngine {
+  constructor(ctx, opts) {
+    opts = opts || {};
+    this.ctx = ctx;
+    this.volumes = { master: .8, bgm: .75, se: .9 };
+    this.keyPc = 0;                 // BGMのキー（SEの追従用）
+    this.bgmPlaying = false;
+    this.activeSe = 0;
+    this.lastSeAt = {};             // クールダウン管理
+
+    // --- マスターチェーン: グルーコンプ -> リミッター -> 天井 -> アナライザ -> 出力
+    this.master = ctx.createGain();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 3;
+    comp.attack.value = .01; comp.release.value = .22;
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20;
+    limiter.attack.value = .002; limiter.release.value = .12;
+    const ceiling = ctx.createGain(); ceiling.gain.value = .89;   // -1dBFS 天井
+    this.analyser = ctx.createAnalyser(); this.analyser.fftSize = 2048;
+    this.master.connect(comp); comp.connect(limiter); limiter.connect(ceiling);
+    ceiling.connect(this.analyser); this.analyser.connect(ctx.destination);
+
+    // --- リバーブ（生成IR・帯域制限つき）
+    const revIn = ctx.createBiquadFilter(); revIn.type = "lowpass"; revIn.frequency.value = 3800;
+    const revHp = ctx.createBiquadFilter(); revHp.type = "highpass"; revHp.frequency.value = 280;
+    const convolver = ctx.createConvolver(); convolver.buffer = this.makeIR(opts.reverbDur || 1.9, 2.6);
+    const revReturn = ctx.createGain(); revReturn.gain.value = .9;
+    revIn.connect(revHp); revHp.connect(convolver); convolver.connect(revReturn); revReturn.connect(this.master);
+    this.reverbIn = revIn;
+
+    // --- ディレイ（フィードバック＋ローパス）
+    const delay = ctx.createDelay(1); delay.delayTime.value = .27;
+    const fb = ctx.createGain(); fb.gain.value = .32;
+    const fbFilter = ctx.createBiquadFilter(); fbFilter.type = "lowpass"; fbFilter.frequency.value = 2600;
+    const delayReturn = ctx.createGain(); delayReturn.gain.value = .55;
+    delay.connect(fbFilter); fbFilter.connect(fb); fb.connect(delay);
+    delay.connect(delayReturn); delayReturn.connect(this.master);
+    this.delayIn = delay;
+    this.delayNode = delay;   // テンポ同期エコー用に保持
+
+    // --- バス: BGM(dry/wet) / SE(dry/wet) / UI
+    this.duck = ctx.createGain();                       // SE時にBGMを引っ込める
+    this.pumpGain = ctx.createGain();                   // サイドチェイン風ポンピング
+    this.bgmFilter = ctx.createBiquadFilter();          // セクションのフィルタ開閉
+    this.bgmFilter.type = "lowpass"; this.bgmFilter.frequency.value = 18000; this.bgmFilter.Q.value = .5;
+    this.shaper = ctx.createWaveShaper();               // 軽いサチュレーション＋ビットクラッシュ味付け
+    this.bgmVol = ctx.createGain();
+    this.duck.connect(this.pumpGain); this.pumpGain.connect(this.bgmFilter);
+    this.bgmFilter.connect(this.shaper); this.shaper.connect(this.bgmVol);
+    this.bgmVol.connect(this.master);
+    this.seVol = ctx.createGain(); this.seVol.connect(this.master);
+    const mkBus = (to, revAmt, delAmt) => {
+      const g = ctx.createGain(); g.connect(to);
+      if (revAmt > 0) { const s = ctx.createGain(); s.gain.value = revAmt; g.connect(s); s.connect(this.reverbIn); }
+      if (delAmt > 0) { const s = ctx.createGain(); s.gain.value = delAmt; g.connect(s); s.connect(this.delayIn); }
+      return g;
+    };
+    this.dest = {
+      bgmDry: mkBus(this.duck, 0, 0),
+      bgmWet: mkBus(this.duck, .20, .10),
+      chipWet: mkBus(this.duck, .32, .24),   // SNES/FM: エコー＋リバーブ多め
+      fmWet: mkBus(this.duck, .16, .12),     // FM: 乾いた定位を残す
+      seDry:  mkBus(this.seVol, 0, 0),
+      seWet:  mkBus(this.seVol, .26, .10),
+      ui:     mkBus(this.seVol, .18, .06),
+    };
+
+    // --- ステレオワイドニング（短い左右ディレイ＋緩いコーラス。モノラルでも崩れない低レベル）
+    this.wideIn = ctx.createGain(); this.wideIn.gain.value = 0;
+    for (const bus of [this.dest.bgmWet, this.dest.chipWet, this.dest.fmWet]) {
+      const send = ctx.createGain(); send.gain.value = .4;
+      bus.connect(send); send.connect(this.wideIn);
+    }
+    const mkWideSide = (delaySec, pan) => {
+      const dly = ctx.createDelay(.05); dly.delayTime.value = delaySec;
+      const g = ctx.createGain(); g.gain.value = .5;
+      this.wideIn.connect(dly); dly.connect(g); this.route(g, this.duck, pan);
+      return dly;
+    };
+    const wideL = mkWideSide(.009, -.65), wideR = mkWideSide(.015, .65);
+    const chorusLfo = ctx.createOscillator(); chorusLfo.frequency.value = .13;
+    const chorusDepth = ctx.createGain(); chorusDepth.gain.value = .0022;
+    const chorusInv = ctx.createGain(); chorusInv.gain.value = -1;
+    chorusLfo.connect(chorusDepth); chorusDepth.connect(wideL.delayTime);
+    chorusDepth.connect(chorusInv); chorusInv.connect(wideR.delayTime);
+    chorusLfo.start();
+
+    this.polish = true;
+    this.setPolish(true);
+    this.applyVolumes();
+
+    // --- ノイズバッファ（共有）
+    const len = ctx.sampleRate * 2;
+    this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = this.noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+
+  makeIR(dur, decay) {
+    const rate = this.ctx.sampleRate, len = Math.floor(rate * dur);
+    const buf = this.ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+    return buf;
+  }
+
+  applyVolumes() {
+    const t = this.ctx.currentTime;
+    this.master.gain.setTargetAtTime(this.volumes.master, t, .03);
+    this.bgmVol.gain.setTargetAtTime(this.volumes.bgm, t, .03);
+    this.seVol.gain.setTargetAtTime(this.volumes.se, t, .03);
+  }
+
+  /* テンポ同期エコー（付点8分など） */
+  setDelay(sec) {
+    this.delayNode.delayTime.setTargetAtTime(clamp(sec, .05, .9), this.ctx.currentTime, .05);
+  }
+
+  /* ---------- 現代的作り込み（チップ×現代プロダクション） ----------
+     ON: サブ／パンチ層、ポンピング、ワイドニング、フィルタ開閉、
+         ライザー／インパクト／ブレイク、ハモリ、スロー、ヒューマナイズ、
+         軽いサチュレーション＋ビットクラッシュ味付け。
+     OFF: 第2版の純粋レトロ。マスター前ブーストは入れず天井は維持。 */
+  setPolish(on) {
+    this.polish = !!on;
+    const N = 1024, curve = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const x = i / (N - 1) * 2 - 1;
+      if (!on) { curve[i] = x; continue; }
+      const soft = Math.tanh(1.35 * x) / Math.tanh(1.35) * .87;   // 層が増える分を引いてピークと音量を揃える
+      const crushed = Math.round(soft * 24) / 24;      // 味付け程度の量子化
+      curve[i] = soft * .84 + crushed * .16;
+    }
+    this.shaper.curve = curve;
+    this.wideIn.gain.setTargetAtTime(on ? .55 : 0, this.ctx.currentTime, .08);
+    if (!on) this.bgmFilter.frequency.setTargetAtTime(18000, this.ctx.currentTime, .1);
+  }
+
+  /* サイドチェイン風ポンピング：キックでBGM全体が呼吸する */
+  pump(t, depth, release) {
+    const g = this.pumpGain.gain;
+    g.setTargetAtTime(1 - depth, t, .008);
+    g.setTargetAtTime(1, t + .035, Math.max(.03, (release || .3) / 3));
+  }
+
+  /* セクションごとのフィルタ開閉（絶対時刻で予約） */
+  setBgmFilter(freq, t) {
+    this.bgmFilter.frequency.setTargetAtTime(freq, t != null ? t : this.ctx.currentTime, .4);
+  }
+
+  /* ライザー：ノイズスイープ＋ピッチ上昇 */
+  riser(t, dur, vel) {
+    this.noise({ t, dur, gain: .11 * vel, dest: this.dest.bgmWet, filterType: "bandpass",
+      freq: 420, freqEnd: 6200, Q: 1.4, attack: dur * .72, sustain: .95, decayTau: dur * .4 });
+    this.tone({ t, type: "sawtooth", freq: 220, freqEnd: 880, slideDur: dur, dur,
+      gain: .035 * vel, dest: this.dest.bgmWet, attack: dur * .6, filterFreq: 2400,
+      sustain: .9, decayTau: dur * .4, release: .05 });
+  }
+
+  /* インパクト：ドロップ頭のサブドロップ＋破裂 */
+  impact(t, vel) {
+    this.tone({ t, type: "sine", freq: 165, freqEnd: 38, slideDur: .55, dur: .75,
+      gain: .42 * vel, dest: this.dest.bgmDry });
+    this.tone({ t, type: "triangle", freq: 330, freqEnd: 95, slideDur: .18, dur: .25,
+      gain: .14 * vel, dest: this.dest.bgmDry });
+    this.noise({ t, dur: .5, gain: .09 * vel, dest: this.dest.bgmWet,
+      filterType: "highpass", freq: 5200, sustain: .3, decayTau: .18 });
+  }
+
+  /* ディレイ・スロー：フレーズ末だけ深く反復させる */
+  throwEcho(t, midi, sec, vel) {
+    this.fmPluck(t + sec * 3, midi, .5, .07 * vel, this.dest.chipWet, 2.2, -.4);
+    this.fmPluck(t + sec * 6, midi, .6, .045 * vel, this.dest.chipWet, 2.4, .4);
+  }
+
+  /* ボーカルチョップ風フォルマントシンセ（母音フォルマント2基） */
+  vocalChop(t, midi, dur, vel, vowel) {
+    const formants = { a: [730, 1090], e: [530, 1840], i: [270, 2290], o: [570, 840] };
+    const [f1, f2] = formants[vowel] || formants.a;
+    const ctx = this.ctx;
+    const osc = ctx.createOscillator(); osc.type = "sawtooth"; osc.frequency.value = mf(midi);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(.16 * vel, t + .012);
+    g.gain.setTargetAtTime(.16 * vel * .55, t + .012, .05);
+    g.gain.setTargetAtTime(0, t + Math.max(.03, dur - .04), .015);
+    for (const [freq, amt] of [[f1, 1], [f2, .55]]) {
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = 5;
+      const bg = ctx.createGain(); bg.gain.value = amt;
+      osc.connect(bp); bp.connect(bg); bg.connect(g);
+    }
+    const dry = ctx.createGain(); dry.gain.value = .12;   // 芯の基音（スマホでも聞こえる）
+    osc.connect(dry); dry.connect(g);
+    this.route(g, this.dest.bgmWet, (midi % 2 ? .25 : -.25));
+    osc.start(t); osc.stop(t + dur + .1);
+  }
+
+  /* リースベース：デチューンしたノコギリ波＋ローパスのうねり＋サブ */
+  reeseBass(t, midi, dur, vel) {
+    const f = mf(midi), d = this.dest.bgmDry;
+    for (const det of [-19, 0, 19]) {
+      const ctx = this.ctx;
+      const osc = ctx.createOscillator(); osc.type = "sawtooth";
+      osc.frequency.value = f; osc.detune.value = det;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 4;
+      lp.frequency.setValueAtTime(320, t);
+      lp.frequency.exponentialRampToValueAtTime(980, t + dur * .45);
+      lp.frequency.exponentialRampToValueAtTime(380, t + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(.075 * vel, t + .02);
+      g.gain.setTargetAtTime(.075 * vel * .8, t + .02, .2);
+      g.gain.setTargetAtTime(0, t + Math.max(.03, dur - .06), .02);
+      osc.connect(lp); lp.connect(g); g.connect(d);
+      osc.start(t); osc.stop(t + dur + .1);
+    }
+    this.tone({ t, type: "sine", freq: f, dur, gain: .20 * vel, dest: d, attack: .015,
+      sustain: .85, decayTau: .25, release: .06 });
+    this.tone({ t, type: "triangle", freq: f * 2, dur: Math.min(dur, .3), gain: .05 * vel, dest: d, attack: .01 });
+  }
+
+  /* スーパーソウコード：多重デチューン＋ローパス */
+  supersawChord(t, midis, dur, vel, cutoff) {
+    const pans = [-.55, -.28, 0, .28, .55];
+    for (const m of midis.slice(0, 4))
+      for (let i = 0; i < 5; i++)
+        this.tone({ t, type: "sawtooth", freq: mf(m), detune: (i - 2) * 11, dur,
+          gain: .021 * vel, dest: this.dest.bgmWet, attack: .03,
+          filterFreq: cutoff || 3200, sustain: .85, decayTau: .3,
+          release: Math.min(.25, dur * .2), pan: pans[i] });
+  }
+
+  /* コードスタブ（デトロイト系）：短い和音＋ディレイに投げる。音源で音色差し替え */
+  chordStab(t, midis, vel, mode, cutoff) {
+    if (mode === "nes") {
+      for (const m of midis)
+        this.tone({ t, type: "pulse", duty: .25, freq: mf(m), dur: .22, gain: .05 * vel,
+          dest: this.dest.bgmDry, attack: .004, sustain: .5, decayTau: .05, release: .05 });
+    } else if (mode === "fm") {
+      for (const m of midis)
+        this.fmVoice(t, m, .3, .07 * vel, this.dest.fmWet,
+          { ratio: 1.0, ratio2: 2.0, index: 2.6, decay: .14, sustain: .4, decayTau: .08, release: .08 });
+    } else {
+      for (const m of midis)
+        for (const det of [-6, 6])
+          this.tone({ t, type: "sawtooth", freq: mf(m), detune: det, dur: .34, gain: .032 * vel,
+            dest: this.dest.chipWet, attack: .008, filterFreq: cutoff || 1400,
+            filterEnd: 500, sustain: .45, decayTau: .09, release: .1 });
+    }
+  }
+
+  /* ライドシンバル：金属的なピン＋ノイズ */
+  ride(t, vel) {
+    this.noise({ t, dur: .32, gain: .05 * vel, dest: this.dest.bgmDry,
+      filterType: "highpass", freq: 8200, sustain: .3, decayTau: .12 });
+    this.tone({ t, type: "sine", freq: 8450, dur: .18, gain: .018 * vel, dest: this.dest.bgmDry });
+    this.tone({ t, type: "sine", freq: 6120, dur: .12, gain: .012 * vel, dest: this.dest.bgmDry });
+  }
+
+  /* NESパルス波（デューティ比つき・PeriodicWave） */
+  pulseWave(duty) {
+    this._pulseCache = this._pulseCache || {};
+    if (!this._pulseCache[duty]) {
+      const N = 32, real = new Float32Array(N + 1), imag = new Float32Array(N + 1);
+      for (let n = 1; n <= N; n++) imag[n] = (2 / (n * Math.PI)) * Math.sin(Math.PI * n * duty);
+      this._pulseCache[duty] = this.ctx.createPeriodicWave(real, imag);
+    }
+    return this._pulseCache[duty];
+  }
+
+  /* ゲイン出力をパンして dest へ */
+  route(g, dest, pan) {
+    if (pan && this.ctx.createStereoPanner) {
+      const p = this.ctx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1);
+      g.connect(p); p.connect(dest);
+    } else g.connect(dest);
+  }
+
+  duckBgm(amount, hold) {
+    if (!this.bgmPlaying) return;
+    const t = this.ctx.currentTime, g = this.duck.gain;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(amount, t, .012);
+    g.setTargetAtTime(1, t + hold, .14);
+  }
+
+  /* ---------- 基本プリミティブ ---------- */
+  tone(o) {
+    const ctx = this.ctx, t = o.t;
+    const osc = ctx.createOscillator();
+    if (o.type === "pulse") osc.setPeriodicWave(this.pulseWave(o.duty || .25));
+    else osc.type = o.type || "sine";
+    osc.frequency.setValueAtTime(Math.max(20, o.freq), t);
+    if (o.freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.freqEnd), t + (o.slideDur || o.dur));
+    if (o.detune) osc.detune.value = o.detune;
+    const g = ctx.createGain();
+    const atk = o.attack != null ? o.attack : .004;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(o.gain, t + atk);
+    if (o.sustain != null) {
+      g.gain.setTargetAtTime(o.gain * o.sustain, t + atk, (o.decayTau || .08));
+      g.gain.setTargetAtTime(0, t + Math.max(atk, o.dur - (o.release || .05)), (o.release || .05) / 3);
+    } else {
+      g.gain.exponentialRampToValueAtTime(.0008, t + o.dur);
+    }
+    let head = osc;
+    if (o.filterFreq) {
+      const f = ctx.createBiquadFilter(); f.type = o.filterType || "lowpass";
+      f.frequency.setValueAtTime(o.filterFreq, t);
+      if (o.filterEnd) f.frequency.exponentialRampToValueAtTime(Math.max(40, o.filterEnd), t + o.dur);
+      f.Q.value = o.Q || .7;
+      osc.connect(f); head = f;
+    }
+    head.connect(g); this.route(g, o.dest, o.pan);
+    if (o.vibrato) {
+      const lfo = ctx.createOscillator(); lfo.frequency.value = o.vibrato.rate || 5.2;
+      const lg = ctx.createGain(); lg.gain.setValueAtTime(0, t);
+      lg.gain.linearRampToValueAtTime(o.vibrato.depth, t + (o.vibrato.delay || .18) + .15);
+      lfo.connect(lg); lg.connect(osc.detune);
+      lfo.start(t); lfo.stop(t + o.dur + .1);
+    }
+    osc.start(t); osc.stop(t + o.dur + .15);
+    return osc;
+  }
+
+  noise(o) {
+    const ctx = this.ctx, t = o.t;
+    const src = ctx.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
+    src.playbackRate.value = o.rate || 1;
+    const f = ctx.createBiquadFilter(); f.type = o.filterType || "bandpass";
+    f.frequency.setValueAtTime(o.freq || 1000, t);
+    if (o.freqEnd) f.frequency.exponentialRampToValueAtTime(Math.max(30, o.freqEnd), t + o.dur);
+    f.Q.value = o.Q != null ? o.Q : .8;
+    const g = ctx.createGain();
+    const atk = o.attack != null ? o.attack : .003;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(o.gain, t + atk);
+    if (o.sustain != null) {
+      g.gain.setTargetAtTime(o.gain * o.sustain, t + atk, o.decayTau || .1);
+      g.gain.setTargetAtTime(0, t + Math.max(atk, o.dur - .06), .02);
+    } else {
+      g.gain.exponentialRampToValueAtTime(.0008, t + o.dur);
+    }
+    src.connect(f); f.connect(g); this.route(g, o.dest, o.pan);
+    src.start(t, Math.random() * 1.5); src.stop(t + o.dur + .1);
+  }
+
+  /* FMプラック（Karplus-Strong的な弦・鈴の質感） */
+  fmPluck(t, midi, dur, gain, dest, bright, pan) {
+    const ctx = this.ctx, f = mf(midi);
+    const car = ctx.createOscillator(); car.type = "sine"; car.frequency.value = f;
+    const mod = ctx.createOscillator(); mod.type = "sine"; mod.frequency.value = f * 2.001;
+    const mg = ctx.createGain();
+    mg.gain.setValueAtTime(f * (bright || 1.6), t);
+    mg.gain.exponentialRampToValueAtTime(f * .04, t + Math.min(dur, .5));
+    mod.connect(mg); mg.connect(car.frequency);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(gain, t + .004);
+    g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5200;
+    car.connect(lp); lp.connect(g); this.route(g, dest, pan);
+    car.start(t); mod.start(t); car.stop(t + dur + .1); mod.stop(t + dur + .1);
+    // ピックの擦れ
+    this.noise({ t, dur: .03, gain: gain * .18, dest, filterType: "highpass", freq: 4200 });
+  }
+  /* ---------- 楽器（多層合成） ---------- */
+  kick(t, vel, big) {
+    const d = this.dest.bgmDry;
+    // クリック（スマホスピーカーで聞こえるアタック）
+    this.noise({ t, dur: .025, gain: .20 * vel, dest: d, filterType: "highpass", freq: 1800 });
+    // ノック（倍音の胴）
+    this.tone({ t, type: "triangle", freq: big ? 340 : 400, freqEnd: 120, slideDur: .05, dur: .09, gain: .22 * vel, dest: d });
+    // 胴鳴り＋サブ
+    this.tone({ t, type: "sine", freq: big ? 150 : 165, freqEnd: big ? 42 : 50, slideDur: .11, dur: big ? .42 : .30, gain: .62 * vel, dest: d });
+  }
+  snare(t, vel, big) {
+    const d = this.dest.bgmWet;
+    this.noise({ t, dur: big ? .24 : .17, gain: .30 * vel, dest: this.dest.bgmDry, filterType: "bandpass", freq: 1900, Q: .7 });
+    this.noise({ t, dur: .10, gain: .16 * vel, dest: d, filterType: "highpass", freq: 5200 });
+    this.tone({ t, type: "triangle", freq: 196, freqEnd: 150, slideDur: .06, dur: .11, gain: .20 * vel, dest: this.dest.bgmDry });
+  }
+  clap(t, vel) {
+    for (let i = 0; i < 3; i++)
+      this.noise({ t: t + i * .012, dur: .05, gain: .13 * vel, dest: this.dest.bgmWet, filterType: "bandpass", freq: 1400, Q: 1.6 });
+    this.noise({ t: t + .036, dur: .16, gain: .15 * vel, dest: this.dest.bgmWet, filterType: "bandpass", freq: 1400, Q: 1.2 });
+  }
+  hat(t, vel, open) {
+    this.noise({ t, dur: open ? .30 : .05, gain: (open ? .11 : .085) * vel, dest: this.dest.bgmDry, filterType: "highpass", freq: 7600, attack: .002 });
+  }
+  shaker(t, vel) {
+    this.noise({ t, dur: .07, gain: .045 * vel, dest: this.dest.bgmDry, filterType: "bandpass", freq: 6200, Q: .9, attack: .012 });
+  }
+  crash(t, vel) {
+    this.noise({ t, dur: 1.1, gain: .16 * vel, dest: this.dest.bgmWet, filterType: "highpass", freq: 5600, attack: .004, sustain: .25, decayTau: .3 });
+    this.noise({ t, dur: .5, gain: .08 * vel, dest: this.dest.bgmWet, filterType: "bandpass", freq: 9200, Q: 2 });
+  }
+  tom(t, midi, vel) {
+    this.tone({ t, type: "sine", freq: mf(midi) * 1.6, freqEnd: mf(midi), slideDur: .09, dur: .3, gain: .34 * vel, dest: this.dest.bgmDry });
+    this.noise({ t, dur: .03, gain: .08 * vel, dest: this.dest.bgmDry, filterType: "bandpass", freq: 900 });
+  }
+  rim(t, vel) {  // 和風の締太鼓風クリック
+    this.noise({ t, dur: .04, gain: .16 * vel, dest: this.dest.bgmWet, filterType: "bandpass", freq: 2600, Q: 3 });
+    this.tone({ t, type: "square", freq: 820, dur: .03, gain: .05 * vel, dest: this.dest.bgmDry, filterFreq: 2400 });
+  }
+  taiko(t, vel) {
+    this.noise({ t, dur: .04, gain: .14 * vel, dest: this.dest.bgmDry, filterType: "lowpass", freq: 900 });
+    this.tone({ t, type: "sine", freq: 120, freqEnd: 52, slideDur: .16, dur: .55, gain: .58 * vel, dest: this.dest.bgmWet });
+    this.tone({ t, type: "triangle", freq: 210, freqEnd: 110, slideDur: .1, dur: .2, gain: .16 * vel, dest: this.dest.bgmDry });
+  }
+  bassNote(t, midi, dur, vel, soft) {
+    const d = this.dest.bgmDry, f = mf(midi);
+    this.tone({ t, type: "sawtooth", freq: f, dur, gain: .17 * vel, dest: d, attack: .006,
+      filterFreq: soft ? 520 : 1050, filterEnd: soft ? 240 : 380, sustain: .72, decayTau: .07, release: .05 });
+    this.tone({ t, type: "sine", freq: f / 2, dur, gain: .20 * vel, dest: d, attack: .006, sustain: .8, decayTau: .09, release: .05 });
+    // スマホスピーカー向け倍音
+    this.tone({ t, type: "triangle", freq: f * 2, dur: Math.min(dur, .18), gain: .055 * vel, dest: d, attack: .004 });
+  }
+  padChord(t, midis, dur, vel, bright) {
+    for (const m of midis) {
+      for (const det of [-7, 7]) {
+        this.tone({ t, type: "sawtooth", freq: mf(m), detune: det, dur, gain: .030 * vel,
+          dest: this.dest.bgmWet, attack: Math.min(.5, dur * .3), filterFreq: bright ? 1900 : 1250,
+          sustain: .85, decayTau: .4, release: Math.min(.6, dur * .35) });
+      }
+    }
+  }
+  leadNote(t, midi, dur, vel, style) {
+    const d = this.dest.bgmWet;
+    if (style === "piano") {
+      this.tone({ t, type: "triangle", freq: mf(midi), dur: Math.max(dur, .34), gain: .20 * vel, dest: d, attack: .004, sustain: .35, decayTau: .16, release: .12 });
+      this.tone({ t, type: "sine", freq: mf(midi) * 2, dur: .22, gain: .07 * vel, dest: d, attack: .003 });
+      this.noise({ t, dur: .02, gain: .025 * vel, dest: this.dest.bgmDry, filterType: "highpass", freq: 5000 });
+    } else if (style === "flute") {   // 尺八風: 基音＋息
+      this.tone({ t, type: "sine", freq: mf(midi), dur, gain: .20 * vel, dest: d, attack: .07,
+        sustain: .9, decayTau: .2, release: .14, vibrato: { rate: 4.6, depth: 14, delay: .22 } });
+      this.tone({ t, type: "triangle", freq: mf(midi) * 2, dur, gain: .035 * vel, dest: d, attack: .09, sustain: .8, release: .14 });
+      this.noise({ t, dur: Math.min(dur, .5), gain: .018 * vel, dest: d, filterType: "bandpass", freq: mf(midi) * 3, Q: 2, attack: .08, sustain: .5, decayTau: .2 });
+    } else if (style === "brass") {
+      for (const det of [-5, 5])
+        this.tone({ t, type: "sawtooth", freq: mf(midi), detune: det, dur, gain: .085 * vel, dest: d,
+          attack: .035, filterFreq: 2400, filterEnd: 1500, sustain: .8, decayTau: .12, release: .09,
+          vibrato: { rate: 5.4, depth: 10, delay: .25 } });
+      this.tone({ t, type: "square", freq: mf(midi) / 2, dur, gain: .05 * vel, dest: this.dest.bgmDry, attack: .03, filterFreq: 900, sustain: .75, release: .09 });
+    } else {  // saw lead
+      this.tone({ t, type: "sawtooth", freq: mf(midi), dur, gain: .115 * vel, dest: d, attack: .012,
+        filterFreq: 3200, filterEnd: 1900, sustain: .8, decayTau: .1, release: .07,
+        vibrato: { rate: 5.6, depth: 12, delay: .2 } });
+      this.tone({ t, type: "square", freq: mf(midi), detune: 6, dur, gain: .045 * vel, dest: d, attack: .012, filterFreq: 2100, sustain: .7, release: .07 });
+    }
+  }
+  arpNote(t, midi, vel, style) {
+    if (style === "koto") this.fmPluck(t, midi, .7, .13 * vel, this.dest.bgmWet, 1.1);
+    else if (style === "sawArp")
+      this.tone({ t, type: "sawtooth", freq: mf(midi), dur: .16, gain: .05 * vel, dest: this.dest.bgmWet,
+        attack: .004, filterFreq: 2600, filterEnd: 900 });
+    else this.fmPluck(t, midi, .5, .11 * vel, this.dest.bgmWet, 1.8);
+  }
+  bellNote(t, midi, vel) { this.fmPluck(t, midi, 1.4, .10 * vel, this.dest.bgmWet, 2.6); }
+
+  /* ---------- FMボイス（YM2612/OPN系・4オペレータ風） ----------
+     op4→op3→キャリア の直列スタック＋並列モジュレータ。
+     モジュレーション指数の減衰で「明るさが時間変化する」FMらしさを作る。 */
+  fmVoice(t, midi, dur, gain, dest, o) {
+    o = o || {};
+    const ctx = this.ctx, f = mf(midi);
+    const car = ctx.createOscillator(); car.type = "sine"; car.frequency.value = f;
+    const modA = ctx.createOscillator(); modA.type = "sine"; modA.frequency.value = f * (o.ratio || 2.001);
+    const modB = ctx.createOscillator(); modB.type = "sine"; modB.frequency.value = f * (o.ratio2 || 3.98);
+    const modC = ctx.createOscillator(); modC.type = "sine"; modC.frequency.value = f * (o.ratio3 || 1.0);
+    const idx = o.index != null ? o.index : 3;
+    const decay = Math.min(dur, o.decay || .3);
+    const gA = ctx.createGain();
+    gA.gain.setValueAtTime(f * idx, t);
+    gA.gain.exponentialRampToValueAtTime(Math.max(1, f * idx * (o.indexEnd != null ? o.indexEnd : .06)), t + decay);
+    const gB = ctx.createGain();   // op4→op3: アタックの金属感
+    gB.gain.setValueAtTime(f * idx * .8, t);
+    gB.gain.exponentialRampToValueAtTime(Math.max(1, f * .05), t + Math.min(dur, decay * .45));
+    const gC = ctx.createGain();   // 並列op: 胴の倍音
+    gC.gain.setValueAtTime(f * idx * .35, t);
+    gC.gain.exponentialRampToValueAtTime(Math.max(1, f * idx * .04), t + decay);
+    modB.connect(gB); gB.connect(modA.frequency);
+    modA.connect(gA); gA.connect(car.frequency);
+    modC.connect(gC); gC.connect(car.frequency);
+    const g = ctx.createGain();
+    const atk = o.attack != null ? o.attack : .004;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(gain, t + atk);
+    if (o.sustain != null) {
+      g.gain.setTargetAtTime(gain * o.sustain, t + atk, o.decayTau || .12);
+      g.gain.setTargetAtTime(0, t + Math.max(atk, dur - (o.release || .06)), (o.release || .06) / 3);
+    } else {
+      g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    }
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = o.lp || 6500;
+    car.connect(lp); lp.connect(g); this.route(g, dest, o.pan);
+    if (o.sub) this.tone({ t, type: "sine", freq: f / 2, dur, gain: gain * .45, dest, attack: atk,
+      sustain: o.sustain != null ? o.sustain : undefined, release: o.release || .06, pan: o.pan });
+    for (const osc of [car, modA, modB, modC]) { osc.start(t); osc.stop(t + dur + .12); }
+  }
+
+  /* ---------- 音源キャラクター別 楽器 ---------- */
+  chipLead(t, midi, dur, vel, mode, style, info) {
+    info = info || {};
+    const bar = info.bar || 0, step = info.step || 0, sec = info.sec || .13;
+    if (mode === "nes") {
+      // デューティ比を2小節ごとに切替（12.5→25→50→25%）
+      const duty = [.125, .25, .5, .25][Math.floor(bar / 2) % 4];
+      const slide = step % 8 === 0 && dur > sec * 2;   // フレーズ頭のピッチスライド
+      this.tone({ t, type: "pulse", duty, freq: slide ? mf(midi - 2) : mf(midi),
+        freqEnd: slide ? mf(midi) : undefined, slideDur: .07, dur, gain: .145 * vel,
+        dest: this.dest.bgmDry, attack: .004, sustain: .78, decayTau: .09, release: .04,
+        vibrato: dur > .38 ? { rate: 5.8, depth: 20, delay: .17 } : undefined });
+      // 疑似エコー：付点8分遅れの弱い反復（リバーブの代わり）
+      if ((info.durSteps || 0) >= 4)
+        this.tone({ t: t + sec * 3, type: "pulse", duty: .125, freq: mf(midi),
+          dur: Math.min(dur, sec * 3), gain: .045 * vel, dest: this.dest.bgmDry,
+          attack: .004, sustain: .6, release: .04 });
+    } else if (mode === "snes") {
+      const d = this.dest.chipWet;
+      if (style === "piano") {          // マリンバ／プラック系サンプル
+        this.fmPluck(t, midi, Math.max(dur, .4), .17 * vel, d, 1.15);
+        this.tone({ t, type: "sine", freq: mf(midi), dur: Math.max(dur, .3), gain: .10 * vel, dest: d,
+          attack: .003, sustain: .3, decayTau: .14, release: .1 });
+      } else if (style === "flute") {   // クワイア風フォルマント
+        for (const [det, pan] of [[-6, -.3], [6, .3]])
+          this.tone({ t, type: "sawtooth", freq: mf(midi), detune: det, dur, gain: .042 * vel, dest: d,
+            attack: .09, filterFreq: 1350, sustain: .88, decayTau: .25, release: .16, pan,
+            vibrato: { rate: 4.8, depth: 13, delay: .24 } });
+        this.tone({ t, type: "sawtooth", freq: mf(midi), dur, gain: .05 * vel, dest: d,
+          attack: .1, filterType: "bandpass", filterFreq: 920, Q: 1.1, sustain: .85, release: .16 });
+        this.tone({ t, type: "sine", freq: mf(midi), dur, gain: .11 * vel, dest: d,
+          attack: .08, sustain: .9, release: .16 });
+      } else if (style === "brass") {   // サンプルブラス
+        for (const det of [-4, 4])
+          this.tone({ t, type: "sawtooth", freq: mf(midi), detune: det, dur, gain: .07 * vel, dest: d,
+            attack: .045, filterFreq: 2100, filterEnd: 1400, sustain: .82, decayTau: .14, release: .1,
+            vibrato: { rate: 5.2, depth: 10, delay: .26 } });
+        this.tone({ t, type: "triangle", freq: mf(midi) / 2, dur, gain: .06 * vel, dest: this.dest.bgmDry,
+          attack: .04, sustain: .8, release: .1 });
+      } else {                          // ストリングスリード（ステレオコーラス感）
+        for (const [det, pan] of [[-8, -.35], [0, 0], [8, .35]])
+          this.tone({ t, type: "sawtooth", freq: mf(midi), detune: det, dur, gain: .052 * vel, dest: d,
+            attack: .03, filterFreq: 2600, filterEnd: 1800, sustain: .82, decayTau: .12, release: .09, pan,
+            vibrato: { rate: 5.4, depth: 11, delay: .2 } });
+      }
+    } else if (mode === "fm") {
+      const pan = step % 8 < 4 ? -.22 : .22;
+      if (style === "flute")       // エレピ／ベル寄り
+        this.fmVoice(t, midi, Math.max(dur, .5), .16 * vel, this.dest.fmWet,
+          { ratio: 3.98, ratio2: 7.9, index: 2.2, decay: .5, sustain: .35, decayTau: .3, release: .18, pan });
+      else if (style === "brass")  // ブラススタブ寄りリード
+        this.fmVoice(t, midi, dur, .17 * vel, this.dest.fmWet,
+          { ratio: 1.0, ratio2: 2.0, index: 3.4, decay: .22, indexEnd: .3, sustain: .62, release: .08, sub: true, pan });
+      else                          // 明るさが変化するシンセリード
+        this.fmVoice(t, midi, dur, .165 * vel, this.dest.fmWet,
+          { ratio: 2.001, ratio2: 3.98, index: 3.1, decay: .28, indexEnd: .18, sustain: .6, release: .07, pan });
+    } else {
+      this.leadNote(t, midi, dur, vel, style);
+    }
+  }
+
+  chipHarmony(t, midi, dur, vel) {   // NES対旋律（細いパルス）
+    this.tone({ t, type: "pulse", duty: .125, freq: mf(midi), dur, gain: .062 * vel,
+      dest: this.dest.bgmDry, attack: .004, sustain: .7, decayTau: .1, release: .04 });
+  }
+
+  chipBass(t, midi, dur, vel, mode, soft) {
+    const f = mf(midi);
+    // 作り込みON: チップベースの下に現代的なサブサインを薄く重ねる
+    if (this.polish && mode !== "modern")
+      this.tone({ t, type: "sine", freq: f / 2, dur, gain: .13 * vel, dest: this.dest.bgmDry,
+        attack: .008, sustain: .8, decayTau: .12, release: .05 });
+    if (mode === "nes") {             // 三角波ベース＋倍音クリック
+      this.tone({ t, type: "triangle", freq: f, dur, gain: .30 * vel, dest: this.dest.bgmDry,
+        attack: .004, sustain: .86, decayTau: .1, release: .04 });
+      this.tone({ t, type: "square", freq: f * 2, dur: Math.min(dur, .09), gain: .032 * vel,
+        dest: this.dest.bgmDry, attack: .002, filterFreq: 1900 });
+    } else if (mode === "snes") {     // 温かいサンプルベース（軽いローパス）
+      this.tone({ t, type: "sine", freq: f, dur, gain: .24 * vel, dest: this.dest.bgmDry,
+        attack: .01, sustain: .82, decayTau: .12, release: .06 });
+      this.tone({ t, type: "triangle", freq: f * 2, dur, gain: .085 * vel, dest: this.dest.bgmDry,
+        attack: .008, filterFreq: 950, sustain: .7, release: .06 });
+    } else if (mode === "fm") {       // スラップベース（指数の速い減衰）
+      this.fmVoice(t, midi, dur, .26 * vel, this.dest.bgmDry,
+        { ratio: 1.001, ratio2: 2.0, ratio3: 3.01, index: 4.6, decay: .085, indexEnd: .05,
+          sustain: .52, decayTau: .1, release: .05, lp: 3400, sub: true });
+      this.noise({ t, dur: .025, gain: .05 * vel, dest: this.dest.bgmDry, filterType: "bandpass", freq: 2600, Q: 1.2 });
+    } else {
+      this.bassNote(t, midi, dur, vel, soft);
+    }
+  }
+
+  chipPad(t, midis, dur, vel, mode, bright) {
+    if (mode === "nes") return;       // チャンネル経済：和音は高速アルペジオで暗示
+    if (mode === "snes") {            // ストリングスパッド＋クワイアの芯
+      const pans = [-.45, -.16, .16, .45];
+      midis.forEach((m, i) => {
+        for (const det of [-7, 7])
+          this.tone({ t, type: "sawtooth", freq: mf(m), detune: det, dur, gain: .024 * vel,
+            dest: this.dest.chipWet, attack: Math.min(.55, dur * .32), filterFreq: bright ? 1750 : 1300,
+            sustain: .86, decayTau: .45, release: Math.min(.65, dur * .35), pan: pans[i % 4] });
+      });
+      this.tone({ t, type: "sawtooth", freq: mf(midis[0] + 12), dur, gain: .028 * vel,
+        dest: this.dest.chipWet, attack: Math.min(.6, dur * .35), filterType: "bandpass",
+        filterFreq: 840, Q: 1.0, sustain: .85, release: Math.min(.6, dur * .35) });
+    } else if (mode === "fm") {       // デチューンFMストリングス
+      const pans = [-.5, -.18, .18, .5];
+      midis.forEach((m, i) => {
+        this.fmVoice(t, m + 12, dur, .052 * vel, this.dest.fmWet,
+          { ratio: 2.001, ratio2: 4.01, index: 1.15, decay: dur * .6, indexEnd: .4,
+            attack: Math.min(.4, dur * .28), sustain: .8, decayTau: .5,
+            release: Math.min(.55, dur * .32), lp: 3800, pan: pans[i % 4] });
+      });
+    } else {
+      this.padChord(t, midis, dur, vel, bright);
+    }
+  }
+
+  chipArp(t, midi, vel, mode, style, step) {
+    const pan = step % 2 ? .45 : -.45;
+    if (mode === "nes")
+      this.tone({ t, type: "pulse", duty: .125, freq: mf(midi), dur: .095, gain: .07 * vel,
+        dest: this.dest.bgmDry, attack: .003, sustain: .55, decayTau: .03, release: .03 });
+    else if (mode === "snes")
+      this.fmPluck(t, midi, .55, .105 * vel, this.dest.chipWet, 1.35, pan * .7);
+    else if (mode === "fm")
+      this.fmVoice(t, midi, .2, .085 * vel, this.dest.fmWet,
+        { ratio: 3.01, ratio2: 5.98, index: 2.6, decay: .11, lp: 5600, pan });
+    else
+      this.arpNote(t, midi, vel, style);
+  }
+
+  chipDrum(kind, t, vel, mode, big, midi) {
+    const dry = this.dest.bgmDry, wet = this.dest.bgmWet;
+    if (mode === "nes") {             // ノイズチャンネル＋三角波キック
+      if (kind === "kick" || kind === "taiko") {
+        this.tone({ t, type: "triangle", freq: big ? 170 : 155, freqEnd: 46, slideDur: .09,
+          dur: big ? .3 : .2, gain: .48 * vel, dest: dry });
+        this.noise({ t, dur: .045, gain: .16 * vel, dest: dry, filterType: "lowpass", freq: 750 });
+        if (this.polish) {   // パンチ層（チップ感を消さない音量で）
+          this.noise({ t, dur: .02, gain: .09 * vel, dest: dry, filterType: "highpass", freq: 2000 });
+          this.tone({ t, type: "sine", freq: 140, freqEnd: 48, slideDur: .1, dur: .26, gain: .22 * vel, dest: dry });
+        }
+      } else if (kind === "snare" || kind === "clap") {
+        this.noise({ t, dur: .17, gain: .24 * vel, dest: dry, filterType: "bandpass", freq: 1850, Q: .65, rate: .82 });
+        this.tone({ t, type: "triangle", freq: 185, freqEnd: 140, slideDur: .05, dur: .08, gain: .16 * vel, dest: dry });
+        if (this.polish)
+          this.noise({ t: t + .012, dur: .12, gain: .07 * vel, dest: wet, filterType: "bandpass", freq: 1400, Q: 1.4 });
+      } else if (kind === "hat" || kind === "shaker") {
+        this.noise({ t, dur: kind === "hat" ? .04 : .06, gain: .055 * vel, dest: dry, filterType: "highpass", freq: 8200, attack: .002 });
+      } else if (kind === "crash") {
+        this.noise({ t, dur: .75, gain: .15 * vel, dest: dry, filterType: "highpass", freq: 5200, sustain: .3, decayTau: .25 });
+      } else if (kind === "tom") {
+        this.tone({ t, type: "triangle", freq: mf(midi || 50) * 1.5, freqEnd: mf(midi || 50), slideDur: .08, dur: .24, gain: .32 * vel, dest: dry });
+      } else if (kind === "rim") {
+        this.tone({ t, type: "pulse", duty: .125, freq: 1560, dur: .035, gain: .07 * vel, dest: dry, attack: .002 });
+      } else if (kind === "bell") {
+        this.tone({ t, type: "pulse", duty: .25, freq: mf(midi || 84), dur: .5, gain: .06 * vel, dest: dry, sustain: .4, decayTau: .12, release: .1 });
+      }
+      return;
+    }
+    if (mode === "fm") {              // 合成ドラム（FM＋ノイズ）
+      if (kind === "kick" || kind === "taiko") {
+        this.tone({ t, type: "sine", freq: big ? 155 : 145, freqEnd: 42, slideDur: .1,
+          dur: big ? .4 : .28, gain: .52 * vel, dest: dry });
+        this.fmVoice(t, 43, .09, .14 * vel, dry, { ratio: 1.5, index: 5, decay: .05, lp: 3200 });
+        this.noise({ t, dur: .02, gain: .12 * vel, dest: dry, filterType: "highpass", freq: 2200 });
+      } else if (kind === "snare" || kind === "clap") {
+        this.fmVoice(t, 74, .15, .11 * vel, dry, { ratio: 3.7, ratio2: 5.4, index: 5, decay: .08, lp: 5200 });
+        this.noise({ t, dur: .16, gain: .22 * vel, dest: wet, filterType: "bandpass", freq: 2100, Q: .7 });
+        if (this.polish)
+          this.noise({ t: t + .012, dur: .12, gain: .06 * vel, dest: wet, filterType: "bandpass", freq: 1400, Q: 1.4 });
+      } else if (kind === "hat" || kind === "shaker") {
+        this.fmVoice(t, 96, .055, .045 * vel, dry, { ratio: 4.2, ratio2: 6.7, index: 4, decay: .04, lp: 9000, pan: kind === "hat" ? .3 : -.3 });
+        this.noise({ t, dur: .04, gain: .04 * vel, dest: dry, filterType: "highpass", freq: 8800, attack: .002 });
+      } else if (kind === "crash") {
+        this.fmVoice(t, 91, .8, .07 * vel, wet, { ratio: 4.2, ratio2: 6.7, index: 4.5, decay: .5, sustain: .25, decayTau: .3, lp: 9000 });
+        this.noise({ t, dur: .9, gain: .13 * vel, dest: wet, filterType: "highpass", freq: 6000, sustain: .25, decayTau: .3 });
+      } else if (kind === "tom") {
+        this.fmVoice(t, midi || 50, .3, .24 * vel, dry, { ratio: 1.0, index: 3.2, decay: .16, sustain: .4, decayTau: .1, sub: true });
+      } else if (kind === "rim") {
+        this.fmVoice(t, 88, .07, .09 * vel, wet, { ratio: 3.9, index: 3.5, decay: .05, lp: 6000 });
+      } else if (kind === "bell") {
+        this.fmVoice(t, midi || 84, 1.1, .09 * vel, this.dest.fmWet, { ratio: 3.98, ratio2: 7.9, index: 2.4, decay: .7, sustain: .3, decayTau: .4 });
+      }
+      return;
+    }
+    // モダン／SNES（SNESは少し丸く・弱めに）
+    const v = mode === "snes" ? vel * .92 : vel;
+    if (kind === "kick") this.kick(t, v, big);
+    else if (kind === "snare") this.snare(t, v, big);
+    else if (kind === "clap") this.clap(t, v);
+    else if (kind === "hat") this.hat(t, v, big);
+    else if (kind === "shaker") this.shaker(t, v);
+    else if (kind === "crash") this.crash(t, v);
+    else if (kind === "tom") this.tom(t, midi || 50, v);
+    else if (kind === "rim") this.rim(t, v);
+    else if (kind === "taiko") this.taiko(t, v);
+    else if (kind === "bell") this.bellNote(t, midi || 84, v);
+  }
+
+  /* ---------- SE: 新方式（多層レシピ） ---------- */
+  seNew(id, t, pitch) {
+    const wet = this.dest.seWet, dry = this.dest.seDry, ui = this.dest.ui;
+    const P = m => m + pitch;                       // ピッチ微揺らぎ（半音換算）
+    const keyShift = ((this.keyPc + 6) % 12) - 6;   // BGMキー追従
+    switch (id) {
+      case "confirm":
+        this.fmPluck(t, 88, .35, .20, ui, 1.7);
+        this.fmPluck(t + .07, 93, .5, .20, ui, 1.9);
+        break;
+      case "cancel":
+        this.fmPluck(t, 81, .3, .17, ui, 1.2);
+        this.fmPluck(t + .08, 76, .45, .16, ui, 1.0);
+        break;
+      case "cursor":
+        this.fmPluck(t, 91, .18, .13, ui, 2.0);
+        break;
+      case "error": {
+        // 660→440Hzの2音下降ブザー。2倍・3倍音＋1.8kHzフォルマントで
+        // スマホスピーカーでもはっきり聞こえる（サブ低音に頼らない）
+        const buzz = (tt, f, dur) => {
+          this.tone({ t: tt, type: "square", freq: f, dur, gain: .13, dest: ui, filterFreq: 2600, attack: .004 });
+          this.tone({ t: tt, type: "sawtooth", freq: f, detune: 4, dur, gain: .045, dest: ui, filterFreq: 1900, attack: .004 });
+          this.tone({ t: tt, type: "sine", freq: f * 2, dur: dur * .9, gain: .055, dest: ui, attack: .003 });
+          this.tone({ t: tt, type: "sine", freq: f * 3, dur: dur * .7, gain: .028, dest: ui, attack: .003 });
+          this.noise({ t: tt, dur: dur * .8, gain: .03, dest: ui, filterType: "bandpass", freq: 1850, Q: 1.6, attack: .006 });
+        };
+        buzz(t, 660, .15);
+        buzz(t + .14, 440, .26);
+        break;
+      }
+      case "jump": {
+        // 古典的な500→1250Hz上昇スイープ＋倍音＋「シュッ」
+        const j = Math.pow(2, pitch / 12);
+        this.tone({ t, type: "sine", freq: 500 * j, freqEnd: 1250 * j, slideDur: .16, dur: .2, gain: .24, dest: wet, attack: .005 });
+        this.tone({ t, type: "triangle", freq: 1000 * j, freqEnd: 2500 * j, slideDur: .16, dur: .17, gain: .075, dest: wet, attack: .005 });
+        this.tone({ t, type: "sine", freq: 1500 * j, freqEnd: 3400 * j, slideDur: .14, dur: .13, gain: .028, dest: wet, attack: .005 });
+        this.noise({ t, dur: .15, gain: .05, dest: wet, filterType: "bandpass", freq: 1300, freqEnd: 3400, Q: 1.3, attack: .025 });
+        break;
+      }
+      case "slash":
+        this.noise({ t, dur: .20, gain: .30, dest: wet, filterType: "bandpass", freq: 5200, freqEnd: 700, Q: 1.1, attack: .012 });
+        this.tone({ t, type: "sawtooth", freq: mf(P(88)), freqEnd: mf(P(66)), slideDur: .16, dur: .18, gain: .06, dest: wet, filterFreq: 3400, attack: .008 });
+        break;
+      case "hit":
+        this.noise({ t, dur: .13, gain: .34, dest: dry, filterType: "bandpass", freq: 1700, freqEnd: 500, Q: .8 });
+        this.tone({ t, type: "sine", freq: mf(P(58)), freqEnd: mf(P(38)), slideDur: .1, dur: .2, gain: .42, dest: dry });
+        this.noise({ t, dur: .03, gain: .16, dest: dry, filterType: "highpass", freq: 3000 });
+        this.tone({ t, type: "triangle", freq: 2100, freqEnd: 1500, slideDur: .05, dur: .07, gain: .06, dest: dry });  // プレゼンス
+        break;
+      case "explosionS": case "explosionL": {
+        const big = id === "explosionL", dur = big ? 1.5 : .65;
+        this.noise({ t, dur: .04, gain: .30, dest: dry, filterType: "highpass", freq: 2400 });
+        this.noise({ t, dur: .09, gain: .17, dest: dry, filterType: "bandpass", freq: 2500, freqEnd: 1100, Q: .9 });  // 破裂のプレゼンス
+        this.noise({ t, dur, gain: big ? .48 : .38, dest: wet, filterType: "lowpass",
+          freq: big ? 3200 : 2600, freqEnd: 90, Q: .6, attack: .006, sustain: .4, decayTau: big ? .45 : .2 });
+        this.tone({ t, type: "sine", freq: big ? 130 : 150, freqEnd: big ? 34 : 44, slideDur: big ? .7 : .35,
+          dur: big ? 1.1 : .55, gain: big ? .55 : .46, dest: dry });
+        this.tone({ t, type: "triangle", freq: 320, freqEnd: 90, slideDur: .12, dur: .18, gain: .20, dest: dry });
+        if (big) for (let i = 0; i < 7; i++)  // 残骸のパチパチ
+          this.noise({ t: t + .25 + Math.random() * .8, dur: .05, gain: .05, dest: wet, filterType: "bandpass", freq: 700 + Math.random() * 1600, Q: 2 });
+        break;
+      }
+      case "damage":
+        this.tone({ t, type: "sawtooth", freq: mf(P(72)), freqEnd: mf(P(57)), slideDur: .22, dur: .3, gain: .18, dest: wet, filterFreq: 2600, filterEnd: 800, attack: .005 });
+        this.tone({ t, type: "square", freq: mf(P(84)), freqEnd: mf(P(69)), slideDur: .2, dur: .24, gain: .05, dest: wet, filterFreq: 3400, attack: .004 });  // 倍音プレゼンス
+        this.noise({ t, dur: .18, gain: .16, dest: dry, filterType: "bandpass", freq: 1500, freqEnd: 500 });
+        this.noise({ t, dur: .035, gain: .13, dest: dry, filterType: "highpass", freq: 3200 });  // 衝撃クリック
+        this.tone({ t, type: "sine", freq: 200, freqEnd: 85, slideDur: .15, dur: .22, gain: .28, dest: dry });
+        break;
+      case "coin": {
+        const a = 83 + keyShift, b = 88 + keyShift;
+        this.fmPluck(t, a, .3, .20, wet, 2.4);
+        this.fmPluck(t + .075, b, .65, .22, wet, 2.6);
+        this.tone({ t: t + .075, type: "sine", freq: mf(b) * 2, dur: .4, gain: .045, dest: wet });
+        break;
+      }
+      case "powerup": {
+        const base = 72 + keyShift;
+        [0, 4, 7, 12, 16].forEach((iv, i) => this.fmPluck(t + i * .07, base + iv, .55, .17, wet, 1.9));
+        this.noise({ t, dur: .45, gain: .03, dest: wet, filterType: "bandpass", freq: 1200, freqEnd: 5200, Q: 2, attack: .08 });
+        break;
+      }
+      case "heal": {
+        const base = 76 + keyShift;
+        [0, 7, 12].forEach((iv, i) => this.fmPluck(t + i * .11, base + iv, .9, .15, wet, 1.4));
+        this.padChord(t, [base - 12, base - 5, base], 1.1, .7, false);
+        break;
+      }
+      case "clear": {
+        const base = 72 + keyShift;
+        [[0, 0], [.14, 4], [.28, 7], [.42, 12], [.62, 16], [.82, 19]].forEach(([dt, iv]) =>
+          this.fmPluck(t + dt, base + iv, .8, .19, wet, 2.0));
+        this.padChord(t + .42, [base, base + 4, base + 7, base + 12], 1.3, .8, true);
+        this.bassNote(t + .42, base - 24, 1.0, .8, false);
+        break;
+      }
+      case "gameover": {
+        const base = 69 + keyShift;
+        [[0, 0], [.3, -2], [.6, -4], [.95, -9]].forEach(([dt, iv]) => {
+          this.tone({ t: t + dt, type: "triangle", freq: mf(base + iv), dur: .55, gain: .20, dest: wet, attack: .01, sustain: .5, decayTau: .2, release: .15 });
+          this.tone({ t: t + dt, type: "sine", freq: mf(base + iv + 12), dur: .4, gain: .045, dest: wet, attack: .008, sustain: .4, release: .12 });  // 倍音で聞き取りやすく
+          this.tone({ t: t + dt, type: "sine", freq: mf(base + iv - 12), dur: .55, gain: .10, dest: wet, attack: .01, sustain: .5, release: .15 });
+        });
+        break;
+      }
+      case "shield":
+        this.tone({ t, type: "sine", freq: mf(P(79)), freqEnd: mf(P(86)), slideDur: .12, dur: .4, gain: .16, dest: wet, attack: .01 });
+        this.fmPluck(t + .05, P(91), .6, .12, wet, 2.8);
+        this.noise({ t, dur: .3, gain: .04, dest: wet, filterType: "bandpass", freq: 3400, Q: 3, attack: .04 });
+        break;
+      case "treasure": {
+        const base = 79 + keyShift;
+        [0, 7, 12, 16, 19, 24].forEach((iv, i) => this.fmPluck(t + i * .09, base + iv, .7, .15, wet, 2.5));
+        break;
+      }
+    }
+  }
+
+  /* ---------- SE: 旧方式（単発オシレーターの素朴なビープ） ---------- */
+  seOld(id, t) {
+    const d = this.dest.seDry;   // リバーブなし・単層
+    const beep = (type, f0, f1, dt, dur, gain) =>
+      this.tone({ t: t + dt, type, freq: f0, freqEnd: f1 || undefined, slideDur: dur, dur, gain: gain || .17, dest: d, attack: .002 });
+    switch (id) {
+      case "confirm": beep("square", 880, null, 0, .1); beep("square", 1320, null, .09, .16); break;
+      case "cancel": beep("square", 660, null, 0, .1); beep("square", 440, null, .09, .16); break;
+      case "cursor": beep("square", 1046, null, 0, .06, .13); break;
+      case "error": beep("square", 185, null, 0, .28, .16); break;
+      case "jump": beep("sine", 320, 920, 0, .22, .24); break;
+      case "slash": beep("sawtooth", 1400, 240, 0, .18, .15); break;
+      case "hit": beep("square", 220, 60, 0, .16, .26); break;
+      case "explosionS": beep("sawtooth", 320, 45, 0, .5, .30); break;
+      case "explosionL": beep("sawtooth", 380, 32, 0, .95, .34); break;
+      case "damage": beep("sawtooth", 520, 130, 0, .28, .18); break;
+      case "coin": beep("square", 988, null, 0, .09, .15); beep("square", 1319, null, .08, .3, .15); break;
+      case "powerup": [523, 659, 784, 1047].forEach((f, i) => beep("square", f, null, i * .08, .14, .15)); break;
+      case "heal": [659, 784, 1047].forEach((f, i) => beep("sine", f, null, i * .12, .25, .18)); break;
+      case "clear": [523, 659, 784, 1047].forEach((f, i) => beep("square", f, null, i * .15, .3, .16)); break;
+      case "gameover": [392, 370, 349, 311].forEach((f, i) => beep("triangle", f, null, i * .3, .34, .22)); break;
+      case "shield": beep("sine", 784, 1175, 0, .25, .18); break;
+      case "treasure": [784, 988, 1175, 1568].forEach((f, i) => beep("square", f, null, i * .1, .22, .14)); break;
+    }
+  }
+
+  /* SE再生の入口: 同時発音数・クールダウン・ピッチ揺らぎ・ダッキング */
+  playSe(id, mode, opts) {
+    opts = opts || {};
+    const now = this.ctx.currentTime;
+    if (!opts.force) {
+      const cd = (id === "explosionL" ? .22 : id === "explosionS" ? .14 : .06);
+      if (this.lastSeAt[id] && now - this.lastSeAt[id] < cd) return false;
+      if (this.activeSe >= 8) return false;
+      this.lastSeAt[id] = now;
+      this.activeSe++;
+      setTimeout(() => { this.activeSe = Math.max(0, this.activeSe - 1); }, 450);
+    }
+    const t = opts.at != null ? opts.at : now + .01;
+    const uiIds = ["confirm", "cancel", "cursor", "error"];
+    const jitter = uiIds.includes(id) ? 0 : (Math.random() - .5) * .5;  // ±0.25半音
+    if (mode === "old") this.seOld(id, t); else this.seNew(id, t, jitter);
+    if (!opts.force && !uiIds.includes(id)) this.duckBgm(id.startsWith("explosion") ? .55 : .74, .16);
+    return true;
+  }
+}
+
+/* ============================================================
+   BGMプリセット（コード進行＋モチーフ、16小節 A-A-B-A′）
+   ============================================================ */
+const CH = (name, pc, bass, q) => ({ name, pc, bass, q });
+const QUALITY = { maj: [0, 4, 7, 11], min: [0, 3, 7, 10], dom7: [0, 4, 7, 10], min7: [0, 3, 7, 10],
+  min9: [0, 3, 7, 10, 14], maj9: [0, 4, 7, 11, 14], dom9: [0, 4, 7, 10, 14] };
+function padMidis(ch) {
+  const base = ch.pc <= 5 ? 60 + ch.pc : 48 + ch.pc;
+  return QUALITY[ch.q].map(iv => base + iv);
+}
+const quarters = bars => bars.map(bar => bar.map((m, i) => [i * 4, m, 4]));
+
+const PRESETS = [
+  {
+    id: "cute", name: "かわいい日常", color: "#e07f13", bpm: 112, keyPc: 0, chipDefault: "snes",
+    desc: "明るいポップス進行に跳ねるベースとクラップ。日常シーン・ショップ・パズル向け。既定音源はSNES。",
+    meta: "BPM 112 ・ Cメジャー ・ I–vi–IV–V ・ 既定 SNES",
+    icon: "M12 3v10.6a3.5 3.5 0 1 0 2 3.2V7h5V3.5z",
+    style: { drums: "cute", bass: "bounce", arp: "pluck", lead: "piano" },
+    chords: [
+      CH("C",0,48,"maj"), CH("Am",9,45,"min"), CH("F",5,41,"maj"), CH("G",7,43,"dom7"),
+      CH("C",0,48,"maj"), CH("Am",9,45,"min"), CH("Dm",2,50,"min"), CH("G",7,43,"dom7"),
+      CH("F",5,41,"maj"), CH("Em",4,52,"min"), CH("Am",9,45,"min"), CH("Dm",2,50,"min"),
+      CH("C",0,48,"maj"), CH("G",7,43,"dom7"), CH("C",0,48,"maj"), CH("G",7,43,"dom7"),
+    ],
+    /* 2小節モチーフ（コール）→応答→変奏。シンコペーションと休符で呼吸させる */
+    melody: [
+      [[0,76,3],[3,79,1],[4,81,2],[6,79,2],[8,76,4],[14,79,2]],            // C コール
+      [[0,81,4],[4,79,2],[6,76,2],[8,72,6]],                                // Am 応答（休符）
+      [[0,77,3],[3,81,1],[4,84,2],[6,81,2],[8,79,4],[12,77,4]],            // F コール変奏
+      [[0,79,2],[2,74,2],[4,71,4],[8,74,3],[11,79,1],[12,83,4]],           // G 応答
+      [[0,76,3],[3,79,1],[4,81,2],[6,84,2],[8,81,4],[14,79,2]],            // C コール（頂点上げ）
+      [[0,81,4],[4,79,2],[6,76,2],[8,74,4],[12,76,4]],                     // Am 応答変奏
+      [[0,74,3],[3,77,1],[4,81,4],[8,77,2],[10,74,2],[12,77,4]],           // Dm
+      [[0,79,6],[8,74,2],[10,71,2],[12,74,4]],                              // G 半終止
+      [[0,84,4],[4,81,2],[6,77,2],[8,81,4],[14,84,2]],                     // F Bセクション
+      [[0,83,4],[4,79,2],[6,76,2],[8,79,6]],                               // Em
+      [[0,81,3],[3,84,1],[4,81,2],[6,79,2],[8,76,4],[12,81,4]],            // Am シーケンス
+      [[0,77,4],[4,74,2],[6,77,2],[8,81,6]],                               // Dm
+      [[0,76,3],[3,79,1],[4,81,2],[6,79,2],[8,76,4],[14,79,2]],            // C モチーフ回帰
+      [[0,83,4],[4,79,2],[6,74,2],[8,79,6]],                               // G
+      [[0,84,6],[6,81,2],[8,79,4],[12,76,4]],                              // C 終止
+      [[0,74,2],[2,71,2],[4,74,4],[8,79,4],[12,74,4]],                     // G ループへ
+    ],
+  },
+  {
+    id: "action", name: "アクション", color: "#0a8f7d", bpm: 142, keyPc: 2, chipDefault: "fm",
+    desc: "疾走する8分ベースとシンコペーションのリフ。ステージ・バトル向け。既定音源はFM。",
+    meta: "BPM 142 ・ Dマイナー ・ i–VI–VII ・ 既定 FM",
+    icon: "M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z",
+    style: { drums: "action", bass: "drive", arp: "sawArp", lead: "saw" },
+    chords: [
+      CH("Dm",2,50,"min"), CH("Dm",2,50,"min"), CH("B♭",10,46,"maj"), CH("C",0,48,"maj"),
+      CH("Dm",2,50,"min"), CH("Dm",2,50,"min"), CH("B♭",10,46,"maj"), CH("A",9,45,"dom7"),
+      CH("Gm",7,43,"min"), CH("B♭",10,46,"maj"), CH("Dm",2,50,"min"), CH("C",0,48,"maj"),
+      CH("B♭",10,46,"maj"), CH("C",0,48,"maj"), CH("Dm",2,50,"min"), CH("A",9,45,"dom7"),
+    ],
+    melody: [
+      [[0,74,3],[3,74,1],[4,77,3],[8,81,3],[11,79,1],[12,77,4]],
+      [[0,74,3],[3,74,1],[4,77,3],[8,76,4],[12,74,4]],
+      [[0,70,3],[4,74,3],[8,77,3],[12,74,4]],
+      [[0,72,3],[4,76,3],[8,79,3],[12,84,4]],
+      [[0,81,3],[4,79,1],[5,77,3],[8,74,3],[12,77,4]],
+      [[0,74,3],[3,74,1],[4,77,3],[8,81,3],[12,86,4]],
+      [[0,82,4],[4,81,4],[8,77,4],[12,74,4]],
+      [[0,76,4],[4,73,4],[8,69,4],[12,73,4]],
+      [[0,74,3],[4,70,3],[8,67,3],[12,70,4]],
+      [[0,70,3],[4,74,3],[8,77,3],[12,82,4]],
+      [[0,81,3],[4,77,3],[8,74,3],[12,77,4]],
+      [[0,79,3],[4,76,3],[8,72,3],[12,76,4]],
+      [[0,70,3],[4,74,3],[8,77,3],[12,74,4]],
+      [[0,72,3],[4,76,3],[8,79,3],[12,84,4]],
+      [[0,86,4],[4,81,4],[8,77,4],[12,74,4]],
+      [[0,73,3],[4,76,3],[8,81,3],[12,76,4]],
+    ],
+  },
+  {
+    id: "boss", name: "ボス／緊迫", color: "#d94f7a", bpm: 138, keyPc: 4, chipDefault: "nes",
+    desc: "ハーモニックマイナーの重いギャロップとブラス風リード。ボス戦・危機向け。既定音源はNES。",
+    meta: "BPM 138 ・ Eハーモニックマイナー ・ i–V7 ・ 既定 NES",
+    icon: "M12 2c1 3-2 4.5-2 7a4.5 4.5 0 0 0 9 0c0-1.5-.5-2.5-1-3.5C17 7 15.5 5 15 3c2 1 4.5 4 4.5 8A7.5 7.5 0 1 1 4.5 11C4.5 6 9 4.5 12 2z",
+    style: { drums: "boss", bass: "gallop", arp: "sawArp", lead: "brass" },
+    chords: [
+      CH("Em",4,40,"min"), CH("Em",4,40,"min"), CH("C",0,48,"maj"), CH("D",2,50,"maj"),
+      CH("Em",4,40,"min"), CH("Em",4,40,"min"), CH("B7",11,47,"dom7"), CH("Em",4,40,"min"),
+      CH("Am",9,45,"min"), CH("C",0,48,"maj"), CH("Em",4,40,"min"), CH("B7",11,47,"dom7"),
+      CH("C",0,48,"maj"), CH("D",2,50,"maj"), CH("Em",4,40,"min"), CH("B7",11,47,"dom7"),
+    ],
+    melody: [
+      [[0,76,8],[8,75,4],[12,76,4]],
+      [[0,79,8],[8,78,4],[12,76,4]],
+      [[0,72,8],[8,76,4],[12,79,4]],
+      [[0,74,8],[8,78,4],[12,81,4]],
+      [[0,83,8],[8,79,4],[12,76,4]],
+      [[0,76,6],[6,79,2],[8,83,8]],
+      [[0,75,8],[8,74,4],[12,71,4]],
+      [[0,76,12],[12,71,4]],
+      [[0,81,8],[8,76,4],[12,72,4]],
+      [[0,79,8],[8,76,4],[12,72,4]],
+      [[0,76,8],[8,79,4],[12,83,4]],
+      [[0,87,8],[8,83,4],[12,75,4]],
+      [[0,84,8],[8,79,4],[12,76,4]],
+      [[0,81,8],[8,78,4],[12,74,4]],
+      [[0,83,6],[6,79,2],[8,76,4],[12,75,4]],
+      [[0,71,8],[8,75,8]],
+    ],
+  },
+  {
+    id: "japanese", name: "和風", color: "#6c5ce7", bpm: 92, keyPc: 9, chipDefault: "fm",
+    desc: "都節音階の尺八風リード、箏の爪弾き、太鼓。神社・和風ステージ・静かな緊張向け。既定音源はFM。",
+    meta: "BPM 92 ・ A都節音階 ・ Am中心 ・ 既定 FM",
+    icon: "M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 1 0 10.5 10.5z",
+    style: { drums: "japanese", bass: "sparse", arp: "koto", lead: "flute" },
+    chords: [
+      CH("Am",9,45,"min"), CH("Am",9,45,"min"), CH("F",5,41,"maj"), CH("Am",9,45,"min"),
+      CH("Am",9,45,"min"), CH("G",7,43,"maj"), CH("Am",9,45,"min"), CH("E",4,40,"dom7"),
+      CH("F",5,41,"maj"), CH("G",7,43,"maj"), CH("Am",9,45,"min"), CH("E",4,40,"dom7"),
+      CH("Am",9,45,"min"), CH("F",5,41,"maj"), CH("E",4,40,"dom7"), CH("Am",9,45,"min"),
+    ],
+    melody: [
+      [[0,81,6],[6,82,2],[8,81,8]],
+      [[0,76,6],[8,74,4],[12,69,4]],
+      [[0,77,8],[8,81,4],[12,84,4]],
+      [[0,81,6],[6,79,2],[8,76,8]],
+      [[0,69,4],[4,76,4],[8,81,6],[14,82,2]],
+      [[0,79,8],[8,74,4],[12,71,4]],
+      [[0,81,8],[8,76,8]],
+      [[0,76,6],[8,80,4],[12,83,4]],
+      [[0,84,8],[8,81,4],[12,77,4]],
+      [[0,79,6],[6,81,2],[8,86,8]],
+      [[0,84,6],[6,82,2],[8,81,4],[12,76,4]],
+      [[0,80,8],[8,76,8]],
+      [[0,81,6],[6,82,2],[8,81,8]],
+      [[0,77,8],[8,76,4],[12,74,4]],
+      [[0,76,4],[4,80,4],[8,83,8]],
+      [[0,81,12]],
+    ],
+  },
+  {
+    id: "artcore", name: "アートコアDnB", color: "#3a86ff", bpm: 174, keyPc: 2, chipDefault: "modern",
+    genre: "artcore",
+    desc: "ピアノとストリングスのイントロ／ブレイクから、アーメン風ブレイクビーツとリースベースのドロップへ。高速ステージ・音ゲー向け。既定音源はモダン。",
+    meta: "BPM 174 ・ Dマイナー ・ アーメン風＋リース ・ 既定 モダン",
+    icon: "M4 18V6l8 6-8 6zm9 0V6l8 6-8 6z",
+    style: { drums: "artcore", bass: "reese", arp: "pluck", lead: "piano" },
+    layers: ["ピアノ＋ストリングス", "シャッフルハット", "リースベース", "ブレイクビーツ", "ボーカルチョップ"],
+    chords: [
+      CH("Dm9",2,50,"min9"), CH("Dm9",2,50,"min9"), CH("B♭maj9",10,46,"maj9"), CH("Fmaj9",5,41,"maj9"),
+      CH("Dm9",2,50,"min9"), CH("Dm9",2,50,"min9"), CH("Gm9",7,43,"min9"), CH("A7",9,45,"dom7"),
+      CH("B♭maj9",10,46,"maj9"), CH("Fmaj9",5,41,"maj9"), CH("Dm9",2,50,"min9"), CH("C9",0,48,"dom9"),
+      CH("Gm9",7,43,"min9"), CH("A7",9,45,"dom7"), CH("Dm9",2,50,"min9"), CH("A7",9,45,"dom7"),
+    ],
+    melody: [
+      [[0,74,4],[4,77,4],[8,81,6],[14,79,2]],
+      [[0,77,4],[4,74,4],[8,72,8]],
+      [[0,70,4],[4,74,4],[8,77,6],[14,81,2]],
+      [[0,79,4],[4,77,4],[8,72,8]],
+      [[0,74,3],[4,77,3],[8,81,4],[12,79,4]],
+      [[0,77,3],[4,81,3],[8,84,4],[12,81,4]],
+      [[0,79,4],[4,74,4],[8,70,4],[12,74,4]],
+      [[0,76,4],[4,73,4],[8,69,8]],
+      [[0,82,6],[6,81,2],[8,77,8]],
+      [[0,79,6],[8,77,4],[12,72,4]],
+      [[0,74,4],[4,77,4],[8,81,6],[14,84,2]],
+      [[0,83,4],[4,79,4],[8,76,8]],
+      [[0,79,3],[4,82,3],[8,86,4],[12,82,4]],
+      [[0,81,3],[4,76,3],[8,73,4],[12,76,4]],
+      [[0,86,6],[6,84,2],[8,81,4],[12,77,4]],
+      [[0,76,4],[4,73,4],[8,69,4],[12,73,4]],
+    ],
+  },
+  {
+    id: "detroit", name: "デトロイトテクノ", color: "#8338ec", bpm: 128, keyPc: 5, chipDefault: "modern",
+    genre: "detroit",
+    desc: "四つ打ちと裏拍オープンハット、深いマイナー9thスタブのディレイ、転がるサブベース。音数を絞り、反復と微変化で聴かせる夜のドライブ系。既定音源はモダン。",
+    meta: "BPM 128 ・ Fマイナー9th ・ 四つ打ち＋スタブ ・ 既定 モダン",
+    icon: "M12 3a9 9 0 1 0 9 9h-3a6 6 0 1 1-6-6z",
+    style: { drums: "detroit", bass: "rolling", arp: "pluck", lead: "saw" },
+    layers: ["ソウルフルパッド", "裏拍ハット＋ライド", "転がるサブベース", "四つ打ちキック", "コードスタブ"],
+    chords: [
+      CH("Fm9",5,41,"min9"), CH("Fm9",5,41,"min9"), CH("D♭maj9",1,49,"maj9"), CH("E♭9",3,51,"dom9"),
+      CH("Fm9",5,41,"min9"), CH("Fm9",5,41,"min9"), CH("B♭m9",10,46,"min9"), CH("C9",0,48,"dom9"),
+      CH("D♭maj9",1,49,"maj9"), CH("A♭maj9",8,44,"maj9"), CH("Fm9",5,41,"min9"), CH("E♭9",3,51,"dom9"),
+      CH("Fm9",5,41,"min9"), CH("D♭maj9",1,49,"maj9"), CH("B♭m9",10,46,"min9"), CH("C9",0,48,"dom9"),
+    ],
+    melody: [
+      [], [], [[8,77,6]], [],
+      [[0,80,8]], [], [[8,74,6]], [[0,76,6]],
+      [[0,77,8]], [[8,79,6]], [[0,80,8]], [],
+      [[0,84,6],[8,80,6]], [[0,77,8]], [[8,74,6]], [[0,76,8]],
+    ],
+  },
+  {
+    id: "edm", name: "音ゲーEDM", color: "#ff006e", bpm: 150, keyPc: 9, chipDefault: "modern",
+    genre: "edm",
+    desc: "スーパーソウとサイドチェイン、ライザー＋スネアロール＋無音のタメからドロップでキャッチーなリード。強度でビルド→ドロップのレイヤーが増えます。既定音源はモダン。",
+    meta: "BPM 150 ・ Aマイナー ・ ビルド→ドロップ ・ 既定 モダン",
+    icon: "M12 2l2.4 6.2L21 9l-5 4.4 1.6 6.6L12 16.5 6.4 20 8 13.4 3 9l6.6-.8z",
+    style: { drums: "edm", bass: "offbeat", arp: "sawArp", lead: "saw" },
+    layers: ["スーパーソウコード", "ハット", "オフビートベース", "四つ打ち＋ポンピング", "リード／チョップ"],
+    chords: [
+      CH("Am",9,45,"min"), CH("F",5,41,"maj"), CH("C",0,48,"maj"), CH("G",7,43,"maj"),
+      CH("Am",9,45,"min"), CH("F",5,41,"maj"), CH("C",0,48,"maj"), CH("E",4,40,"dom7"),
+      CH("Am",9,45,"min"), CH("F",5,41,"maj"), CH("C",0,48,"maj"), CH("G",7,43,"maj"),
+      CH("Am",9,45,"min"), CH("F",5,41,"maj"), CH("C",0,48,"maj"), CH("E",4,40,"dom7"),
+    ],
+    melody: [
+      [[0,81,3],[4,84,3],[8,88,4],[12,84,4]],
+      [[0,81,3],[4,77,3],[8,81,4],[12,84,4]],
+      [[0,84,3],[4,79,3],[8,76,4],[12,79,4]],
+      [[0,79,3],[4,83,3],[8,86,4],[12,83,4]],
+      [[0,81,3],[4,84,3],[8,88,4],[12,91,4]],
+      [[0,88,3],[4,84,3],[8,81,4],[12,77,4]],
+      [[0,84,3],[4,88,3],[8,84,4],[12,79,4]],
+      [[0,80,3],[4,83,3],[8,76,8]],
+      [[0,81,2],[2,81,2],[4,84,2],[6,88,2],[8,84,4],[12,81,4]],
+      [[0,81,2],[2,77,2],[4,81,2],[6,84,2],[8,88,4],[12,84,4]],
+      [[0,84,2],[2,79,2],[4,84,2],[6,88,2],[8,91,4],[12,88,4]],
+      [[0,86,4],[4,83,4],[8,79,8]],
+      [[0,81,2],[2,81,2],[4,84,2],[6,88,2],[8,91,3],[11,88,1],[12,84,4]],
+      [[0,84,2],[2,81,2],[4,77,2],[6,81,2],[8,84,3],[11,88,1],[12,84,4]],
+      [[0,88,2],[2,84,2],[4,79,2],[6,84,2],[8,88,3],[11,91,1],[12,88,4]],
+      [[0,83,3],[4,80,3],[8,88,4],[12,84,4]],
+    ],
+  },
+];
+
+/* 決定的な疑似乱数（ヒューマナイズ用。測定でも再現する） */
+function hash01(a, b, c) {
+  const x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+/* ダンス系3プリセットの編曲。リズムとプロダクションの骨格は音源によらず維持し、
+   リード／ベース／スタブの音色だけ音源キャラクターで差し替える。 */
+function scheduleGenreStep(engine, preset, bar, step, t, intensity, mode, polish) {
+  const sec = 60 / preset.bpm / 4;
+  const chord = preset.chords[bar];
+  const nextChord = preset.chords[(bar + 1) % 16];
+  const pad = padMidis(chord);
+  const hatG = smooth(intensity, .08, .35);
+  const bassG = smooth(intensity, .22, .5);
+  const drumG = smooth(intensity, .35, .65);
+  const arpG = smooth(intensity, .5, .85);
+  const counterG = smooth(intensity, .3, .6);
+  const D = (kind, vel, big, midi, dt) => engine.chipDrum(kind, t + (dt || 0), vel, mode, big, midi);
+  const human = polish ? (hash01(bar, step, preset.bpm) - .5) * .012 : 0;   // ±6ms
+  const velJ = polish ? .88 + hash01(step, bar, 7) * .24 : 1;
+  const rootLow = m => { while (m > 45) m -= 12; while (m < 36) m += 12; return m; };
+  const root = rootLow(chord.bass);
+  const approach = rootLow(nextChord.bass - 1);
+  const genre = preset.genre;
+
+  if (genre === "artcore") {
+    const section = bar < 4 ? "intro" : bar < 8 ? "drop" : bar < 12 ? "break" : "drop";
+    const drop = section === "drop";
+    if (step === 0) {
+      engine.setBgmFilter(polish ? (drop ? 11500 : 6800) : 18000, t);
+      engine.chipPad(t, pad, sec * 16 * 1.05, drop ? .55 : .85, mode, drop);
+      if (polish && (bar === 4 || bar === 12) && intensity > .3) engine.impact(t, .8);
+      if (polish && (bar === 3 || bar === 11) && intensity > .3) engine.riser(t + sec * 8, sec * 8, .8);
+    }
+    /* ピアノアルペジオ（イントロ／ブレイクが主役、ドロップでは装飾） */
+    const arpIdx = [0, 2, 1, 3, 2, 1, 3, 2];
+    if (step % 2 === 0) {
+      const v = drop ? .4 * arpG : .55 + .45 * intensity;
+      if (v > 0) engine.chipArp(t + human, pad[arpIdx[step / 2] % pad.length] + 12, v * velJ, mode, "pluck", step);
+    }
+    /* ピアノモチーフ */
+    for (const [s, midi, durSteps] of preset.melody[bar]) {
+      if (s !== step) continue;
+      engine.chipLead(t, midi, Math.max(.18, durSteps * sec * .96),
+        drop ? .62 : .9, mode, "piano", { bar, step, sec, durSteps });
+      if (polish && intensity > .55 && durSteps >= 4 && midi + 12 <= 96)
+        engine.chipLead(t, midi + 12, durSteps * sec * .9, .2, mode, "piano", { bar, step, sec, durSteps });
+    }
+    /* ボーカルチョップ */
+    if ((section === "break" || drop) && [6, 11, 14].includes(step) && counterG > 0)
+      engine.vocalChop(t + human, pad[(step + bar) % pad.length] + 12, sec * 1.8,
+        .55 * counterG * velJ, ["a", "e", "o", "i"][(bar + step) % 4]);
+    /* ドラム */
+    if (drop && drumG > 0) {
+      const kicks = bar % 2 ? [0, 10] : [0, 7, 10];
+      if (kicks.includes(step)) {
+        D("kick", drumG, false);
+        if (polish) engine.pump(t, .16, sec * 2.5);
+      }
+      if (step === 4 || step === 12) D("snare", drumG, false);
+      if (step === 3 || step === 15) D("snare", .32 * drumG * velJ, false);          // ゴースト
+      if (bar % 4 === 3 && step === 13) D("snare", .45 * drumG, false);              // チョップ再打
+      if (bar % 4 === 3 && step >= 12) D("snare", (.4 + (step - 12) * .18) * drumG, false, null, sec * .5);
+      const shuffle = step % 2 ? sec * .22 : 0;                                       // シャッフルハット
+      D("hat", (step % 4 === 2 ? .95 : .55) * hatG * velJ, step === 14 && bar % 2 === 1, null, shuffle + human);
+    } else if (section === "break" && drumG > 0) {
+      if (step === 0) D("kick", .8 * drumG, false);
+      if (step === 8) D("snare", .85 * drumG, false);                                // ハーフタイム
+      if (step % 2 === 0) D("hat", .6 * hatG * velJ, step === 14, null, human);
+    } else if (hatG > 0 && step % 2 === 0) {
+      D("hat", .45 * hatG * velJ, false, null, human);
+      if (step === 0 && drumG > 0) D("kick", .5 * drumG, false);
+    }
+    /* ベース */
+    if (drop && bassG > 0) {
+      if (mode === "modern") {
+        if (step === 0) engine.reeseBass(t, root, sec * 7.5, bassG);
+        if (step === 8) engine.reeseBass(t, root + (bar % 2 ? 7 : 0), sec * 5.5, .9 * bassG);
+        if (step === 14) engine.chipBass(t, approach, sec * 1.8, .7 * bassG, mode, false);
+      } else if ([0, 3, 6, 8, 11, 14].includes(step)) {
+        engine.chipBass(t, step === 14 ? approach : root + (step === 8 ? 12 : 0),
+          sec * 2.4, bassG * (step % 4 === 0 ? 1 : .8), mode, false);
+      }
+    } else if (step === 0) {
+      engine.chipBass(t, root, sec * 12, .45 + .4 * bassG, mode, true);
+    }
+    if (polish && bar % 4 === 3 && step === 12 && intensity > .4)
+      engine.throwEcho(t, pad[3 % pad.length] + 19, sec, .8);
+    return;
+  }
+
+  if (genre === "detroit") {
+    if (step === 0) {
+      engine.setBgmFilter(polish ? 5200 + bar * 300 : 18000, t);   // 緩やかな開閉
+      engine.chipPad(t, pad, sec * 16 * 1.05, .8, mode, false);
+    }
+    /* 四つ打ちキック（弱強度では半分に） */
+    if (step % 4 === 0 && drumG > 0) {
+      D("kick", (intensity < .45 && step % 8 === 4 ? .45 : .95) * drumG, false);
+      if (polish) engine.pump(t, .13, sec * 3);
+    }
+    /* 裏拍オープンハット＋ライド */
+    if ([2, 6, 10, 14].includes(step) && hatG > 0)
+      D("hat", .85 * hatG * velJ, true, null, human);
+    if (step % 2 === 0 && arpG > 0) {
+      if (mode === "modern") engine.ride(t + human, (.35 + .3 * ((step / 2 + bar) % 4 === 0 ? 1 : 0)) * arpG * velJ);
+      else D("hat", .4 * arpG * velJ, false, null, human);
+    }
+    if (step % 2 === 1 && arpG > 0) D("hat", .3 * arpG * velJ, false, null, human);
+    /* コードスタブ（小節ごとに置き場所が微変化、カットオフが緩やかに開く） */
+    const stabPat = [[3, 10], [7, 14], [3, 7, 10], [10, 14]][bar % 4];
+    if (stabPat.includes(step) && counterG > 0)
+      engine.chordStab(t + human, pad, .9 * counterG * velJ, mode, 650 + (bar % 8) * 110);
+    /* 転がるサブベース */
+    if (bassG > 0 && [2, 6, 10, 14].includes(step))
+      engine.chipBass(t, root + 12, sec * 1.9, .85 * bassG, mode, true);
+    if (bassG > 0 && step === 15) engine.chipBass(t, approach + 12, sec * .95, .55 * bassG, mode, true);
+    if (bassG > 0 && step === 7 && bar % 2 === 1)
+      engine.chipBass(t, root + 24, sec * .95, .4 * bassG, mode, true);
+    /* 疎なリード */
+    for (const [s, midi, durSteps] of preset.melody[bar]) {
+      if (s !== step || counterG <= 0) continue;
+      engine.chipLead(t, midi, durSteps * sec * .96, .55 * counterG, mode, "saw",
+        { bar, step, sec, durSteps });
+    }
+    if (polish && bar % 4 === 3 && step === 12 && intensity > .4)
+      engine.throwEcho(t, pad[2 % pad.length] + 19, sec, .7);
+    return;
+  }
+
+  /* 音ゲーEDM */
+  const section = bar < 4 ? "intro" : bar < 8 ? "verse" : bar < 12 ? "build" : "drop";
+  if (bar === 11 && step >= 12) return;                    // 無音のタメ
+  if (step === 0) {
+    engine.setBgmFilter(polish ? (section === "drop" ? 12500 : section === "build" ? 7000 + (bar - 8) * 1200 : 8200) : 18000, t);
+    const chordDur = bar === 11 ? sec * 12 : sec * 16 * 1.02;
+    if (mode === "modern")
+      engine.supersawChord(t, pad, chordDur, section === "drop" ? .95 : .65,
+        section === "build" ? 1800 + (bar - 8) * 700 : 3400);
+    else
+      engine.chipPad(t, pad, chordDur, section === "drop" ? .8 : .6, mode, true);
+    if (bar === 12 && intensity > .25) { engine.impact(t, 1); D("crash", .8 * Math.max(drumG, .4), false); }
+    if (bar === 10 && intensity > .3) engine.riser(t, sec * 16, .9);
+    if (bar === 11 && intensity > .3) engine.riser(t, sec * 12, 1);
+  }
+  /* キック＋ポンピング */
+  const kickOn = section !== "build" || bar < 10 || (bar === 10 && step <= 8);
+  if (step % 4 === 0 && drumG > 0 && kickOn) {
+    D("kick", drumG, section === "drop");
+    engine.pump(t, polish ? (section === "drop" ? .38 : .26) : .16, sec * 3.2);
+  }
+  if ((section === "intro" || section === "verse" || section === "drop") &&
+      (step === 4 || step === 12) && drumG > 0)
+    D(section === "drop" ? "clap" : "snare", .9 * drumG, false);
+  /* ビルドのスネアロール（密度と音量が上がる） */
+  if (section === "build" && drumG > 0) {
+    if (bar === 8 && (step === 4 || step === 12)) D("snare", .8 * drumG, false);
+    if (bar === 9 && step % 2 === 0) D("snare", (.55 + step * .03) * drumG, false);
+    if (bar === 10) D("snare", (.6 + step * .03) * drumG, false);
+    if (bar === 11 && step < 12) {
+      D("snare", (.7 + step * .035) * drumG, false);
+      D("snare", (.75 + step * .035) * drumG, false, null, sec * .5);
+    }
+  }
+  /* ハット */
+  if ([2, 6, 10, 14].includes(step) && hatG > 0)
+    D("hat", .8 * hatG * velJ, section === "drop", null, human);
+  if (section === "drop" && step % 2 === 1 && arpG > 0)
+    D("hat", .45 * arpG * velJ, false, null, human);
+  /* オフビートベース */
+  if ([2, 6, 10, 14].includes(step) && bassG > 0 && section !== "build")
+    engine.chipBass(t, root + 12, sec * 1.85, .95 * bassG, mode, false);
+  if (section === "build" && step % 2 === 0 && bassG > 0 && bar < 11)
+    engine.chipBass(t, root + 12, sec * 1.7, .7 * bassG, mode, false);
+  /* リードモチーフ（イントロはピアノ、ドロップはシンセリード） */
+  for (const [s, midi, durSteps] of preset.melody[bar]) {
+    if (s !== step) continue;
+    if (section === "drop") {
+      engine.chipLead(t, midi, Math.max(.16, durSteps * sec * .94), .95, mode, "saw",
+        { bar, step, sec, durSteps });
+      if (polish && intensity > .5)
+        engine.chipLead(t, midi + 12, durSteps * sec * .9, .26, mode, "saw", { bar, step, sec, durSteps });
+    } else if (section === "intro") {
+      engine.chipLead(t, midi, durSteps * sec * .96, .6, mode, "piano", { bar, step, sec, durSteps });
+    }
+  }
+  /* ボーカルチョップ＋ビルドのアルペジオ */
+  if ((section === "verse" || section === "drop") && [3, 6, 11, 14].includes(step) && counterG > 0)
+    engine.vocalChop(t + human, pad[(step + bar) % pad.length] + 12, sec * 1.7,
+      .6 * counterG * velJ, ["a", "e", "i", "o"][(bar + step) % 4]);
+  if (section === "build" && arpG > 0)
+    engine.chipArp(t + human, pad[step % pad.length] + 12, .75 * arpG * velJ, mode, "sawArp", step);
+  if (section === "verse" && step % 2 === 0 && arpG > 0)
+    engine.chipArp(t + human, pad[[0, 1, 2, 3, 2, 1, 2, 3][step / 2] % pad.length] + 12,
+      .6 * arpG * velJ, mode, "pluck", step);
+  if (polish && section === "drop" && bar % 4 === 3 && step === 12 && intensity > .4)
+    engine.throwEcho(t, pad[3 % pad.length] + 19, sec, .8);
+}
+
+/* 1ステップ（16分音符）分の編曲をスケジュールする。
+   強度でレイヤーが増減し、音源キャラクター（modern/nes/snes/fm）で
+   音色と編曲ルールが切り替わる。作曲面は全モード共通：
+   モチーフ反復・対旋律（隙間）・動くベース（アプローチノート）・フレーズ末フィル。 */
+function scheduleBgmStep(engine, preset, bar, step, t, intensity, mode, polish) {
+  mode = mode || "modern";
+  polish = polish !== false;
+  if (preset.genre) { scheduleGenreStep(engine, preset, bar, step, t, intensity, mode, polish); return; }
+  const sec = 60 / preset.bpm / 4;
+  const chord = preset.chords[bar];
+  const nextChord = preset.chords[(bar + 1) % 16];
+  const pad = padMidis(chord);
+  const hatG = smooth(intensity, .08, .35);
+  const bassG = smooth(intensity, .22, .5);
+  const drumG = smooth(intensity, .35, .65);
+  const arpG = smooth(intensity, .5, .85);
+  const counterG = smooth(intensity, .3, .6);
+  const st = preset.style;
+  const human = polish ? (hash01(bar, step, preset.bpm) - .5) * .012 : 0;
+  const velJ = polish ? .88 + hash01(step, bar, 7) * .24 : 1;
+  const D = (kind, vel, big, midi, dt) => engine.chipDrum(kind, t + (dt || 0), vel, mode, big, midi);
+  const capBass = m => { while (m > 55) m -= 12; return m; };
+  const approach = capBass(nextChord.bass - 1);   // 次小節ルートへの半音アプローチ
+  const breakCut = polish && bar === 11 && step >= 12;   // ブレイク：A′直前に音を抜く
+  const kickStep = st.drums === "cute" ? (step === 0 || step === 8)
+    : st.drums === "action" ? [0, 7, 8].includes(step)
+    : st.drums === "boss" ? [0, 3, 6, 8, 11, 14].includes(step)
+    : (step === 0 || step === 10);
+
+  if (step === 0) {
+    engine.setBgmFilter(polish ? [6200, 7800, 11000, 9000][Math.floor(bar / 4)] : 18000, t);
+    engine.chipPad(t, pad, sec * 16 * 1.05, .5 + .5 * intensity, mode,
+      polish ? bar >= 8 : st.drums !== "cute" && st.drums !== "japanese");
+    if (polish && bar === 8 && intensity > .35) engine.impact(t, .75);
+  }
+  if (polish && bar === 7 && step === 8 && intensity > .35) engine.riser(t, sec * 8, .75);
+  if (polish && kickStep && drumG > 0) engine.pump(t, mode === "modern" ? .2 : .15, sec * 3);
+  if (polish && bar % 4 === 3 && step === 12 && intensity > .4)
+    engine.throwEcho(t, pad[3 % pad.length] + 19, sec, .75);
+
+  /* メロディ＋NESハーモニー */
+  for (const [s, midi, durSteps] of preset.melody[bar]) {
+    if (s !== step) continue;
+    const dur = Math.max(.2, durSteps * sec * .96);
+    engine.chipLead(t, midi, dur, .92, mode, st.lead, { bar, step, sec, durSteps });
+    if (polish && intensity > .55 && durSteps >= 3 && midi + 12 <= 96)   // 追加ハモリ層
+      engine.chipLead(t, midi + 12, dur * .92, .24, mode, st.lead, { bar, step, sec, durSteps });
+    if (mode === "nes" && intensity > .25) {
+      const cand = pad.map(m => m + 12).filter(m => m <= midi - 3);
+      engine.chipHarmony(t, cand.length ? Math.max(...cand) : midi - 12, dur, .8);
+    }
+    if (st.lead === "brass" && durSteps >= 8 && intensity > .55 && mode !== "nes")
+      engine.chipLead(t, midi - 12, dur, .38, mode, "brass", { bar, step, sec, durSteps });
+  }
+
+  /* 対旋律：メロディの隙間（コール＆レスポンスの応答位置） */
+  const covered = preset.melody[bar].some(([s, , d]) => step >= s && step < s + d);
+  if ((step === 6 || step === 14) && !(bar % 4 === 3 && step === 14) &&
+      counterG > 0 && !covered) {
+    let pitch = pad[(bar + (step === 6 ? 2 : 1)) % pad.length] + 12;
+    while (pitch > 83) pitch -= 12;
+    engine.chipLead(t + human, pitch, sec * 2, .42 * counterG * velJ, mode, st.lead,
+      { bar, step, sec, durSteps: 2 });
+  }
+  /* フレーズ末の旋律フィル（4小節目の末尾で駆け上がる） */
+  if (bar % 4 === 3 && step >= 14 && intensity > .4)
+    engine.chipArp(t, pad[step - 12] + 12, .35 + .65 * arpG, mode, st.arp, step);
+
+  /* ドラム */
+  if (breakCut) { /* ブレイク */ }
+  else if (st.drums === "cute") {
+    if (drumG > 0 && (step === 0 || step === 8)) D("kick", .8 * drumG, false);
+    if (drumG > 0 && (step === 4 || step === 12)) D("clap", .85 * drumG, false);
+    if (hatG > 0 && step % 2 === 0) D("hat", (step % 4 === 2 ? .9 : .55) * hatG * velJ, step === 14 && bar % 2 === 1, null, human);
+    if (arpG > 0) D("shaker", (step % 2 ? .8 : .45) * arpG * velJ, false, null, human);
+    if (bar === 8 && step === 0 && drumG > .3) D("crash", .5 * drumG, false);
+  } else if (st.drums === "action") {
+    if (drumG > 0 && (step === 0 || step === 7 || step === 8)) D("kick", .95 * drumG, false);
+    if (drumG > 0 && (step === 4 || step === 12)) D("snare", .95 * drumG, false);
+    if (hatG > 0 && step % 2 === 0) D("hat", (step % 4 === 2 ? 1 : .6) * hatG * velJ, step === 14, null, human);
+    if ((bar === 0 || bar === 8) && step === 0 && drumG > .3) D("crash", .8 * drumG, false);
+    if (bar === 15 && drumG > 0 && step >= 12) D("tom", drumG, false, [55, 52, 50, 47][step - 12]);
+  } else if (st.drums === "boss") {
+    if (drumG > 0 && [0, 3, 6, 8, 11, 14].includes(step)) D("kick", (step % 4 === 0 ? 1 : .8) * drumG, true);
+    if (drumG > 0 && (step === 4 || step === 12)) D("snare", 1.05 * drumG, true);
+    if (hatG > 0 && step % 2 === 0) D("hat", .75 * hatG * velJ, step === 14, null, human);
+    if ((bar === 0 || bar === 8) && step === 0 && drumG > .3) D("crash", drumG, false);
+    if (bar === 15 && drumG > 0 && step >= 12) D("tom", 1.05 * drumG, false, [52, 50, 47, 43][step - 12]);
+    if (drumG > 0 && (step === 0 || step === 8) && mode !== "nes")   // ブラス・スタブ
+      for (const m of pad) engine.tone({ t, type: "sawtooth", freq: mf(m), dur: .26, gain: .038 * drumG,
+        dest: engine.dest.bgmWet, attack: .02, filterFreq: 1700, sustain: .7, release: .08 });
+  } else {  // japanese
+    if (step === 0) D("taiko", .45 + .55 * drumG, false);
+    if (drumG > 0 && step === 10) D("taiko", .55 * drumG, false);
+    if (drumG > 0 && (step === 4 || step === 12)) D("rim", .8 * drumG, false);
+    if (hatG > 0 && (step === 6 || step === 14)) D("shaker", .7 * hatG, false);
+    if (step === 0 && bar % 4 === 0) D("bell", .55 + .45 * intensity, false, pad[2] + 12);
+  }
+  /* 8小節目末尾のドラムフィル */
+  if (bar === 7 && step >= 12 && drumG > 0)
+    D(step % 2 ? "tom" : "snare", .8 * drumG, false, 52 - (step - 12) * 2);
+  if (polish && bar === 3 && step >= 14 && drumG > 0)   // フィルインのバリエーション
+    D("snare", (.5 + (step - 14) * .25) * drumG, false, null, sec * .5);
+
+  /* ベース：ルート固定ではなくオクターブ／5度／アプローチで動き、キックと連動 */
+  if (breakCut) { /* ブレイク */ }
+  else if (st.bass === "bounce" && bassG > 0) {
+    const pat = { 0: 0, 4: 0, 8: 7, 12: 12 };
+    if (step in pat) engine.chipBass(t, capBass(chord.bass + pat[step]), sec * 3.4, bassG, mode, false);
+    if (step === 14) engine.chipBass(t, approach, sec * 1.8, .7 * bassG, mode, false);
+  } else if (st.bass === "drive" && bassG > 0) {
+    if (step % 2 === 0) {
+      const iv = { 0: 0, 2: 0, 4: 12, 6: 0, 8: 7, 10: 0, 12: 12 }[step];
+      const midi = step === 14
+        ? (bar % 2 ? approach : capBass(chord.bass + 10))
+        : capBass(chord.bass + iv);
+      engine.chipBass(t, midi, sec * 1.75, bassG * (step % 4 === 0 ? 1 : .82), mode, false);
+    }
+  } else if (st.bass === "gallop" && bassG > 0) {
+    if ([0, 3, 4, 6, 7, 8, 11, 12, 14, 15].includes(step)) {
+      const midi = step === 15 ? approach : step === 12 ? capBass(chord.bass + 12) : chord.bass;
+      engine.chipBass(t, midi, sec * 1.7, bassG * (step % 4 === 0 ? 1 : .85), mode, false);
+    }
+  } else if (st.bass === "sparse") {
+    if (step === 0) engine.chipBass(t, chord.bass, sec * 9, .5 + .5 * bassG, mode, true);
+    if (step === 8 && bassG > 0) engine.chipBass(t, capBass(chord.bass + 7), sec * 6, .8 * bassG, mode, true);
+    if (step === 14 && bassG > 0) engine.chipBass(t, approach, sec * 1.8, .55 * bassG, mode, true);
+  }
+
+  /* アルペジオ／装飾 */
+  if (breakCut) { /* ブレイク */ }
+  else if (mode === "nes") {
+    // 高速アルペジオで和音を暗示（パッドの代わり）。強度が低くても静かに回る
+    const idx = [0, 1, 2, 3, 2, 1, 2, 3][step % 8];
+    engine.chipArp(t + human, pad[idx] + 12, (.25 + .75 * arpG) * velJ, mode, st.arp, step);
+  } else if (st.arp === "koto") {
+    const pat = { 0: 2, 6: 3, 10: 1, 14: 2 };
+    if (step in pat) engine.chipArp(t + human, pad[pat[step]] + 12, (.35 + .65 * arpG) * velJ, mode, "koto", step);
+  } else if (arpG > 0) {
+    if (st.arp === "pluck" && step % 2 === 0) {
+      const idx = [0, 1, 2, 3, 2, 1, 2, 3][step / 2];
+      engine.chipArp(t + human, pad[idx] + 12, arpG * velJ, mode, "pluck", step);
+    } else if (st.arp === "sawArp" && st.drums === "action") {
+      engine.chipArp(t + human, pad[step % 4] + 12, .8 * arpG * velJ, mode, "sawArp", step);
+    } else if (st.arp === "sawArp" && step % 2 === 0) {
+      const idx = [0, 2, 1, 3, 0, 2, 3, 1][step / 2];
+      engine.chipArp(t + human, pad[idx] + 12, .7 * arpG * velJ, mode, "sawArp", step);
+    }
+  }
+}
+
+/* 音源キャラクター（同じ曲を音色＋編曲ルールで聴き比べる） */
+const CHIP_MODES = {
+  modern: { name: "モダン", layers: ["パッド＋メロディ", "ハット", "ベース", "ドラム", "アルペジオ／装飾"],
+    desc: "<b>モダン</b>：第1版の多層合成（FMプラック、デチューンパッド、レイヤードラム）。比較の基準です。" },
+  nes: { name: "NES", layers: ["パルス＋高速アルペジオ", "ノイズハット", "三角波ベース", "ノイズドラム", "対旋律／疑似エコー"],
+    desc: "<b>NES</b>：デューティ比12.5/25/50%をフレーズで切り替えるパルス波リード＋細い対旋律、三角波ベース、ノイズドラム。和音はパッドではなく高速アルペジオで暗示し、リバーブの代わりに遅らせた弱い反復（疑似エコー）と遅れてかかるビブラート、フレーズ頭のピッチスライドを使います。音数を絞るチャンネル経済が肝です。" },
+  snes: { name: "SNES", layers: ["ストリングス＋メロディ", "ハット", "温かいベース", "ドラム＋残響", "マリンバ装飾"],
+    desc: "<b>SNES</b>：マリンバ／プラック、温かいストリングスパッド、フォルマント系クワイア、サンプルブラス風の音色に、テンポ同期エコー＋リバーブと軽いローパスの丸み。ステレオに広げたデチューンと、7th/9thを含む豊かな和声・対旋律で厚みを作ります。" },
+  fm: { name: "FM", layers: ["FMストリングス＋リード", "合成ハット", "スラップベース", "合成ドラム", "シンセアルペジオ"],
+    desc: "<b>FM（YM2612/OPN系）</b>：4オペレータ風FMで、モジュレーションの速い減衰によるスラップベース、メタリックなベル／エレピ、ブラススタブ、明るさが時間変化するシンセリード、デチューンストリングス、合成ドラム。左右パンでパートを振り分けます。" },
+};
+const CHIP_ORDER = ["modern", "nes", "snes", "fm"];
+
+/* SEカタログ */
+const SE_CATALOG = [
+  { cat: "UI", items: [
+    ["confirm", "決定", "二音プラック"], ["cancel", "キャンセル", "下降プラック"],
+    ["cursor", "カーソル", "短い鈴"], ["error", "エラー", "660→440ブザー"],
+  ]},
+  { cat: "アクション", items: [
+    ["jump", "ジャンプ", "500→1250スイープ"], ["slash", "斬撃", "ノイズ風切り"],
+    ["hit", "ヒット", "打撃＋胴鳴り"], ["damage", "ダメージ", "下降＋衝撃"],
+    ["explosionS", "爆発・小", "破裂＋低音"], ["explosionL", "爆発・大", "残響＋残骸"],
+    ["shield", "シールド", "ガラスの響き"],
+  ]},
+  { cat: "報酬・進行", items: [
+    ["coin", "コイン", "キー追従"], ["powerup", "パワーアップ", "上昇アルペジオ"],
+    ["heal", "回復", "柔らかい和音"], ["treasure", "宝箱", "きらめき"],
+    ["clear", "クリア", "ジングル"], ["gameover", "ゲームオーバー", "下降フレーズ"],
+  ]},
+];
+const AB_ITEMS = [
+  ["confirm", "決定", "単発スクエア二音 → FMプラック＋余韻"],
+  ["error", "エラー", "低い単音ブザー → 660→440Hz＋倍音・プレゼンス"],
+  ["coin", "コイン", "矩形波二音 → 鈴の倍音＋きらめき"],
+  ["jump", "ジャンプ", "サイン単体 → 500→1250Hz＋倍音＋シュッ"],
+  ["hit", "ヒット", "矩形波の落下 → 破裂音＋胴鳴り"],
+  ["explosionS", "爆発", "ノコギリ単体 → 破裂＋低音＋残響"],
+  ["clear", "クリアジングル", "矩形波の単音 → プラック＋和音パッド"],
+];
+
+/* ============================================================
+   試聴ラボ UI / プレイヤー
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const state = {
+  ctx: null, engine: null, playing: false,
+  preset: PRESETS[0], pending: null, intensity: .7, seMode: "new", polish: true,
+  chip: PRESETS[0].chipDefault,
+  volumes: { master: .8, bgm: .75, se: .9 },
+  step: 0, nextStepTime: 0, timer: null,
+};
+try {
+  const saved = JSON.parse(localStorage.getItem("soundLabVolumesV1") || "null");
+  if (saved) for (const k of ["master", "bgm", "se"])
+    if (typeof saved[k] === "number") state.volumes[k] = clamp(saved[k], 0, 1);
+} catch (e) { /* 保存が読めなくても既定値で動く */ }
+
+function ensureAudio() {
+  if (!state.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    state.ctx = new AC({ latencyHint: "interactive" });
+    state.engine = new SoundEngine(state.ctx);
+    state.engine.volumes = { ...state.volumes };
+    state.engine.keyPc = state.preset.keyPc;
+    state.engine.setPolish(state.polish);
+    state.engine.applyVolumes();
+    startMeter();
+  }
+  if (state.ctx.state === "suspended") state.ctx.resume();
+  const badge = $("unlockBadge");
+  badge.textContent = "音声有効 — イヤホンでもスピーカーでもどうぞ";
+  badge.classList.add("ok");
+  return state.engine;
+}
+document.addEventListener("pointerdown", () => { if (!state.ctx) ensureAudio(); }, { once: true });
+document.addEventListener("visibilitychange", () => {
+  if (!state.ctx) return;
+  if (document.hidden) state.ctx.suspend();
+  else state.ctx.resume();
+});
+
+/* ---------- UI構築 ---------- */
+function buildAb() {
+  $("abList").innerHTML = AB_ITEMS.map(([id, name, note]) => `
+    <div class="ab-row">
+      <div><div class="ab-name">${name}</div><div class="ab-note">${note}</div></div>
+      <button type="button" class="ab-btn old" data-ab="${id}" data-mode="old" aria-label="${name}を旧方式で再生">旧 ▶</button>
+      <button type="button" class="ab-btn new" data-ab="${id}" data-mode="new" aria-label="${name}を新方式で再生">新 ▶</button>
+    </div>`).join("");
+  document.querySelectorAll("[data-ab]").forEach(btn => btn.addEventListener("click", () => {
+    ensureAudio().playSe(btn.dataset.ab, btn.dataset.mode);
+    btn.classList.add("flash"); setTimeout(() => btn.classList.remove("flash"), 260);
+  }));
+}
+function buildPresets() {
+  let groupSeen = "";
+  $("presetGrid").innerHTML = PRESETS.map(p => {
+    const group = p.genre ? "ダンス系（第3版で追加）" : "定番プリセット";
+    const head = group !== groupSeen ? `<div class="preset-group">${group}</div>` : "";
+    groupSeen = group;
+    return head + `
+    <button type="button" class="preset" data-preset="${p.id}" style="--pc:${p.color}" aria-label="${p.name}を再生">
+      <span class="p-top">
+        <span class="p-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${p.icon}"/></svg></span>
+        <h3>${p.name}</h3><span class="p-state" data-state="${p.id}"></span>
+      </span>
+      <p>${p.desc}</p>
+      <span class="p-meta">${p.meta} ・ 16小節ループ</span>
+    </button>`;
+  }).join("");
+  document.querySelectorAll("[data-preset]").forEach(card => card.addEventListener("click", () => {
+    const p = PRESETS.find(x => x.id === card.dataset.preset);
+    ensureAudio();
+    setChip(p.chipDefault, p);   // プリセットの既定音源に戻す
+    if (!state.playing) { state.preset = p; startBgm(); }
+    else if (p.id === state.preset.id) { state.pending = null; refreshTransport(); }
+    else { state.pending = p; refreshTransport(); }
+  }));
+  $("barDots").innerHTML = Array.from({ length: 16 }, () => "<i></i>").join("");
+}
+function setChip(mode, forPreset) {
+  state.chip = mode;
+  document.querySelectorAll("[data-chip]").forEach(btn => {
+    btn.classList.toggle("sel", btn.dataset.chip === mode);
+    btn.classList.toggle("new-sel", btn.dataset.chip === mode);
+  });
+  $("chipDesc").innerHTML = CHIP_MODES[mode].desc;
+  const p = forPreset || state.pending || state.preset;
+  $("chipDefaultNote").textContent =
+    p.name + "の既定：" + CHIP_MODES[p.chipDefault].name;
+  const layers = p.layers || CHIP_MODES[mode].layers;
+  document.querySelectorAll("#layerChips .chip").forEach((c, i) => {
+    c.textContent = layers[i];
+  });
+}
+function setPolishUI(on) {
+  state.polish = on;
+  document.querySelectorAll("[data-polish]").forEach(btn => {
+    const sel = (btn.dataset.polish === "on") === on;
+    btn.classList.toggle("sel", sel);
+    btn.classList.toggle("new-sel", sel && on);
+  });
+  if (state.engine) state.engine.setPolish(on);
+}
+function buildPolishSeg() {
+  document.querySelectorAll("[data-polish]").forEach(btn =>
+    btn.addEventListener("click", () => { ensureAudio(); setPolishUI(btn.dataset.polish === "on"); }));
+  setPolishUI(state.polish);
+}
+function buildChipSeg() {
+  document.querySelectorAll("[data-chip]").forEach(btn =>
+    btn.addEventListener("click", () => { ensureAudio(); setChip(btn.dataset.chip); }));
+  setChip(state.chip);
+}
+function buildSeBank() {
+  $("seBank").innerHTML = SE_CATALOG.map(g => `
+    <div class="se-cat">${g.cat}</div>
+    <div class="se-grid">${g.items.map(([id, name, note]) =>
+      `<button type="button" class="se-btn" data-se="${id}">${name}<small>${note}</small></button>`).join("")}
+    </div>`).join("");
+  document.querySelectorAll("[data-se]").forEach(btn => btn.addEventListener("click", () => {
+    ensureAudio().playSe(btn.dataset.se, state.seMode);
+    btn.classList.add("hit"); setTimeout(() => btn.classList.remove("hit"), 220);
+  }));
+  const setMode = mode => {
+    state.seMode = mode;
+    $("seModeOld").classList.toggle("sel", mode === "old");
+    $("seModeNew").classList.toggle("sel", mode === "new");
+    $("seModeNew").classList.toggle("new-sel", mode === "new");
+  };
+  $("seModeOld").addEventListener("click", () => setMode("old"));
+  $("seModeNew").addEventListener("click", () => setMode("new"));
+}
+
+/* ---------- トランスポート表示 ---------- */
+const SECTION = bar => bar < 4 ? "A" : bar < 8 ? "A2" : bar < 12 ? "B" : "A′";
+function refreshTransport() {
+  $("playIcon").innerHTML = state.playing
+    ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>'
+    : '<path d="M8 5.5v13l11-6.5z"/>';
+  $("statusDot").classList.toggle("on", state.playing);
+  $("footPreset").textContent = (state.pending || state.preset).name;
+  $("footState").textContent = !state.playing ? "停止中"
+    : state.pending ? "次の小節で切替" : "再生中";
+  if (!state.playing) {
+    $("nowTitle").textContent = "BGM停止中";
+    $("nowMeta").textContent = state.preset.name + " ・ " + CHIP_MODES[state.chip].name + " ・ 再生ボタンで開始";
+    document.querySelectorAll("#barDots i").forEach(d => d.className = "");
+  }
+  document.querySelectorAll("[data-preset]").forEach(card => {
+    const id = card.dataset.preset;
+    card.classList.toggle("sel", id === (state.pending || state.preset).id);
+    const label = card.querySelector("[data-state]");
+    label.textContent = state.playing && id === state.preset.id && !state.pending ? "▶ 再生中"
+      : state.pending && id === state.pending.id ? "切替予約"
+      : !state.playing && id === state.preset.id ? "選択中" : "";
+  });
+}
+function showBar(preset, bar) {
+  if (!state.playing) return;
+  $("nowTitle").textContent = preset.name + " 再生中";
+  $("nowMeta").textContent = (bar + 1) + "/16小節・" + SECTION(bar) + "・" + preset.chords[bar].name
+    + "・" + CHIP_MODES[state.chip].name + (state.polish ? "・作り込みON" : "・作り込みOFF")
+    + "・強度" + Math.round(state.intensity * 100) + "%";
+  document.querySelectorAll("#barDots i").forEach((d, i) =>
+    d.className = i < bar ? "done" : i === bar ? "cur" : "");
+  refreshCardsOnly();
+}
+function refreshCardsOnly() {
+  document.querySelectorAll("[data-preset]").forEach(card => {
+    const id = card.dataset.preset;
+    card.classList.toggle("sel", id === (state.pending || state.preset).id);
+    card.querySelector("[data-state]").textContent =
+      state.pending && id === state.pending.id ? "切替予約"
+      : id === state.preset.id ? "▶ 再生中" : "";
+  });
+  $("footPreset").textContent = (state.pending || state.preset).name;
+  $("footState").textContent = state.pending ? "次の小節で切替" : "再生中";
+}
+
+/* ---------- BGMスケジューラ（描画ループ外・先読み0.32秒・絶対時刻） ---------- */
+function schedulerTick() {
+  const ctx = state.ctx;
+  while (state.nextStepTime < ctx.currentTime + .32) {
+    const step = state.step, bar = Math.floor(step / 16), s = step % 16;
+    const t = state.nextStepTime;
+    if (s === 0 && state.pending) {           // 小節頭でプリセット切替
+      state.preset = state.pending; state.pending = null;
+      state.engine.keyPc = state.preset.keyPc;
+    }
+    const preset = state.preset;
+    if (s === 0) state.engine.setDelay(60 / preset.bpm / 4 * 3);   // 付点8分エコー
+    if (t >= ctx.currentTime - .05) {          // 遅れたステップは飛ばす（一斉発音防止）
+      scheduleBgmStep(state.engine, preset, bar, s, Math.max(t, ctx.currentTime + .01), state.intensity, state.chip, state.polish);
+      if (s === 0) setTimeout(() => showBar(preset, bar), Math.max(0, (t - ctx.currentTime) * 1000));
+    }
+    state.nextStepTime += 60 / preset.bpm / 4;
+    state.step = (step + 1) % 256;
+  }
+}
+function startBgm() {
+  ensureAudio();
+  if (state.playing) return;
+  state.playing = true;
+  state.engine.bgmPlaying = true;
+  state.engine.keyPc = state.preset.keyPc;
+  const g = state.engine.duck.gain, now = state.ctx.currentTime;
+  g.cancelScheduledValues(now); g.setTargetAtTime(1, now, .03);
+  state.step = 0;
+  state.nextStepTime = state.ctx.currentTime + .07;
+  state.timer = setInterval(schedulerTick, 50);
+  schedulerTick();
+  refreshTransport();
+}
+function stopBgm() {
+  if (!state.playing) return;
+  state.playing = false;
+  state.pending = null;
+  clearInterval(state.timer); state.timer = null;
+  if (state.engine) {
+    state.engine.bgmPlaying = false;
+    const g = state.engine.duck.gain, now = state.ctx.currentTime;
+    g.cancelScheduledValues(now); g.setTargetAtTime(0, now, .035);   // 先読み分をフェード
+  }
+  refreshTransport();
+}
+$("playBtn").addEventListener("click", () => state.playing ? stopBgm() : startBgm());
+
+/* ---------- スライダー ---------- */
+function refreshChips() {
+  const v = state.intensity;
+  const on = { pad: true, hat: v > .08, bass: v > .22, drums: v > .35, arp: v > .5 };
+  document.querySelectorAll("#layerChips .chip").forEach(c => c.classList.toggle("on", !!on[c.dataset.layer]));
+}
+$("intensity").addEventListener("input", e => {
+  state.intensity = e.target.value / 100;
+  $("intensityOut").textContent = e.target.value + "%";
+  refreshChips();
+});
+function bindVolumes() {
+  const pairs = [
+    ["volMaster", "master", "volMasterOut"], ["volMasterFoot", "master", "volMasterFootOut"],
+    ["volBgm", "bgm", "volBgmOut"], ["volSe", "se", "volSeOut"],
+  ];
+  const sync = () => {
+    for (const [id, key, out] of pairs) {
+      $(id).value = Math.round(state.volumes[key] * 100);
+      $(out).textContent = Math.round(state.volumes[key] * 100) + "%";
+    }
+  };
+  for (const [id, key] of pairs) $(id).addEventListener("input", e => {
+    state.volumes[key] = e.target.value / 100;
+    if (state.engine) { state.engine.volumes = { ...state.volumes }; state.engine.applyVolumes(); }
+    try { localStorage.setItem("soundLabVolumesV1", JSON.stringify(state.volumes)); } catch (err) {}
+    sync();
+  });
+  sync();
+}
+
+/* ---------- レベルメーター ---------- */
+function startMeter() {
+  const canvas = $("meter"), g = canvas.getContext("2d");
+  const buf = new Float32Array(state.engine.analyser.fftSize);
+  let hold = 0, holdUntil = 0;
+  const draw = () => {
+    requestAnimationFrame(draw);
+    if (document.hidden) return;
+    state.engine.analyser.getFloatTimeDomainData(buf);
+    let peak = 0;
+    for (let i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i]));
+    const now = performance.now();
+    if (peak >= hold) { hold = peak; holdUntil = now + 1200; }
+    else if (now > holdUntil) hold *= .94;
+    const W = canvas.width, H = canvas.height;
+    g.clearRect(0, 0, W, H);
+    const level = clamp(peak, 0, 1), holdX = clamp(hold, 0, 1) * W;
+    const grad = g.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0, "#2fbf9b"); grad.addColorStop(.72, "#ffb454"); grad.addColorStop(.92, "#ff5d7e");
+    g.fillStyle = grad; g.fillRect(0, H * .28, level * W, H * .44);
+    g.fillStyle = "#ff5d7e"; g.fillRect(Math.max(0, holdX - 3), H * .16, 3, H * .68);
+    const db = hold > .0001 ? (20 * Math.log10(hold)).toFixed(1) : "—";
+    const label = $("peakLabel");
+    label.textContent = "peak " + db + " dBFS";
+    label.classList.toggle("clip", hold > .985);
+  };
+  draw();
+}
+
+/* ---------- オフライン測定 ---------- */
+async function measurePreset(preset, bars, volumes, mode, polish) {
+  mode = mode || preset.chipDefault;
+  polish = polish !== false;
+  bars = bars || 4;
+  const startBar = (preset.genre === "edm" || preset.genre === "artcore") ? 12 : 8;   // 盛り上がる区間で測る
+  const sec = 60 / preset.bpm / 4;
+  const dur = bars * 16 * sec + 1.6;
+  const rate = 32000;
+  const off = new OfflineAudioContext(2, Math.ceil(rate * dur), rate);
+  const eng = new SoundEngine(off, { reverbDur: 1.0 });
+  eng.volumes = { ...volumes }; eng.setPolish(polish); eng.applyVolumes();
+  eng.keyPc = preset.keyPc; eng.bgmPlaying = true;
+  eng.setDelay(sec * 3);
+  for (let step = 0; step < bars * 16; step++)
+    scheduleBgmStep(eng, preset, startBar + Math.floor(step / 16), step % 16, .05 + step * sec, 1, mode, polish);
+  const spam = ["hit", "coin", "explosionS", "error", "slash", "explosionL", "jump", "powerup", "confirm"];
+  for (let t = .12, i = 0; t < dur - 1.2; t += .22, i++)
+    eng.playSe(spam[i % spam.length], "new", { force: true, at: t });
+  const rendered = await off.startRendering();
+  let peak = 0, maxDelta = 0, sumSq = 0, n = 0;
+  for (let ch = 0; ch < 2; ch++) {
+    const d = rendered.getChannelData(ch);
+    let lp = 0, prevLp = 0;
+    for (let i = 0; i < d.length; i++) {
+      peak = Math.max(peak, Math.abs(d[i]));
+      // クリック段差は1kHzローパス後で測る（高域ノイズ自体の変化と区別するため）
+      lp += (1 - Math.exp(-2 * Math.PI * 1000 / rate)) * (d[i] - lp);
+      if (i > 0) maxDelta = Math.max(maxDelta, Math.abs(lp - prevLp));
+      prevLp = lp;
+      sumSq += d[i] * d[i]; n++;
+    }
+  }
+  const rms = Math.sqrt(sumSq / n);
+  return {
+    id: preset.id, name: preset.name, mode, modeName: CHIP_MODES[mode].name, polish, peak,
+    peakDb: 20 * Math.log10(peak), maxDelta, rmsDb: 20 * Math.log10(rms),
+  };
+}
+async function measureAll(bars, volumes, onProgress) {
+  // 全7プリセット（既定音源・作り込みON）＋旧4プリセットの作り込みOFF比較
+  const jobs = PRESETS.map(p => ({ preset: p, polish: true }))
+    .concat(PRESETS.slice(0, 4).map(p => ({ preset: p, polish: false })));
+  const out = [];
+  for (let i = 0; i < jobs.length; i++) {
+    const { preset, polish } = jobs[i];
+    if (onProgress) onProgress(preset, preset.chipDefault, i, jobs.length, polish);
+    out.push(await measurePreset(preset, bars || 4, volumes || state.volumes, preset.chipDefault, polish));
+  }
+  return out;
+}
+$("measureBtn").addEventListener("click", async () => {
+  const btn = $("measureBtn");
+  btn.disabled = true;
+  if (state.playing) stopBgm();
+  try {
+    const rows = await measureAll(4, null, (p, mode, i, n, polish) => {
+      btn.textContent = "測定中… " + p.name + "／" + CHIP_MODES[mode].name
+        + "／作り込み" + (polish ? "ON" : "OFF") + "（" + (i + 1) + "/" + n + "）";
+    });
+    const worst = Math.max(...rows.map(r => r.peakDb));
+    $("measureResult").innerHTML = `
+      <table><thead><tr><th>プリセット／音源</th><th>作り込み</th><th>ピーク</th><th>RMS</th><th>段差</th><th>判定</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td>${r.name}<small>${r.modeName}</small></td>
+        <td>${r.polish ? "ON" : "OFF"}</td>
+        <td>${r.peakDb.toFixed(2)}dB</td><td>${r.rmsDb.toFixed(1)}dB</td>
+        <td>${r.maxDelta.toFixed(3)}</td>
+        <td class="${r.peak < .995 ? "ok" : "ng"}">${r.peak < .995 ? "割れなし" : "要確認"}</td></tr>`).join("")}
+      </tbody></table>
+      <p class="measure-note">全7プリセット（既定音源・作り込みON）と旧4プリセットの作り込みOFF、計11通り。現在の音量設定・強度100%で、盛り上がる区間のBGMにSE連打（0.22秒間隔、爆発・エラー含む）を重ねた最悪ケースの測定です。最悪ピークは ${worst.toFixed(2)}dBFS。旧4種のON/OFF行を見比べれば、作り込みでピークが悪化していないか確認できます。段差は1kHzローパス後のサンプル間最大変化量で、キックや爆発の立ち上がり自体でも0.1〜0.2程度出るため、無音時のブツッというクリックとは区別して実機でも確認してください。</p>`;
+  } catch (e) {
+    $("measureResult").innerHTML = '<p class="measure-note">測定に失敗しました: ' + e.message + "</p>";
+  }
+  btn.disabled = false; btn.textContent = "オフライン測定を実行（全7プリセット・既定音源・作り込みON／旧4種はOFF比較つき）";
+});
+
+/* ---------- 初期化 ---------- */
+buildAb(); buildPresets(); buildPolishSeg(); buildChipSeg(); buildSeBank(); bindVolumes(); refreshChips(); refreshTransport();
+window.__lab = { measureAll, measurePreset, PRESETS, CHIP_MODES, CHIP_ORDER, state, ensureAudio, startBgm, stopBgm, setChip, setPolishUI, scheduleBgmStep };
+</script>
+</body>
+</html>
