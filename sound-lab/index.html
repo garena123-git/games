@@ -257,8 +257,8 @@ footer{
 
 <main>
   <section class="lead">
-    <h1>第7版：音の繋ぎを滑らかに<br>より生ラップっぽく</h1>
-    <p>声を音源チップ風にはせず、明瞭度と音と音の繋ぎを上手くして生ラップに寄せる改修です。モーラを切って並べるのではなく、フォルマント・振幅・ピッチを子音→母音→次の子音へ連続した調音軌跡として補間し、次の音を先取りする先読み調音、促音の閉鎖、撥音「ん」の同化、無声化、拗音の滑りまで入れました。声帯音源もスペクトル傾斜のあるパルス列＋気息ノイズに替え、ジッター／シマー、フレーズ下降、マイクロタイミング、韻のダブリングと合いの手で録音っぽさを足しています。第6版の明瞭化（声専用バス・ダッキング・母音補正）は土台として維持し、「生っぽさ」スライダーと生ラップ化ON/OFF（OFFは第6版相当）で校正できます。既存9プリセットはそのままです。実機での聴感はまだ未確認です。</p>
+    <h1>第8版：声道そのものを物理モデル化<br>よりリアルな声へ</h1>
+    <p>「よりリアルな感じに」という希望への改修です。第7版までのフォルマント合成（母音の山をフィルタで切り取る近似）が機械っぽさの天井だったので、声道そのものを物理モデル化しました。声道を40区間に分けたKelly-Lochbaum型の導波管モデルで、各区間の直径（舌・唇・顎の形）から波の反射をサンプル単位で計算し、鼻腔への分岐、狭窄部での乱流ノイズ（摩擦音）、閉鎖→開放（破裂音）、LFモデル風の声門パルスまで含みます。音素ごとの声道形状を第7版の調音軌跡（先読み調音・同化・無声化・拗音・促音）に沿って連続補間するので、フォルマントは形状から自然に出ます。MCもち／ビープの声の違いは声道長と基本周波数で作っています。息継ぎの吸気音、口の開閉ノイズ、近接効果の低域と軽いサチュレーションでマイク録音っぽさも足しました。実装はモーラ単位の事前レンダリング＋キャッシュ方式で、声の校正パネルの「声エンジン」切替で第7版フォルマント方式と聴き比べられます（既定は物理モデル）。既存9プリセットはそのままです。実機での聴感はまだ未確認です。</p>
     <span class="unlock" id="unlockBadge">最初のタップで音声を有効化します</span>
   </section>
 
@@ -317,7 +317,12 @@ footer{
       <p class="vocal-note">バース中に声援ボタンをタップすると歓声が上がり、メーターが反応します。16小節の終わりに声援数で勝者を発表し、次のループで声援はリセットされます。下線は韻を踏む語尾です。「ラップだけ」は伴奏を止めてフローの確認用に、強度はビートのレイヤーと歓声の厚みに効きます。</p>
     </div>
     <div class="voice-panel" id="voicePanel" hidden>
-      <div class="vocal-head"><b>声の校正（第7版・生ラップ化）</b><span>ボーカル／MCバトル共通</span></div>
+      <div class="vocal-head"><b>声の校正（第8版・物理モデル声エンジン）</b><span>ボーカル／MCバトル共通</span></div>
+      <div class="seg chip-seg" id="engineSeg" role="group" aria-label="声エンジン切替" style="margin-bottom:8px">
+        <button type="button" data-engine="physical">物理モデル（第8版）</button>
+        <button type="button" data-engine="formant">フォルマント（第7版）</button>
+      </div>
+      <p class="vocal-note" id="voiceEngineNote" style="margin:0 0 8px">物理モデル：声道40区間の導波管＋鼻腔分岐をモーラ単位で事前レンダリング（キャッシュあり）。同じ歌詞・同じ伴奏で第7版と聴き比べられます。</p>
       <div class="seg chip-seg" id="liveSeg" role="group" aria-label="生ラップ化ON/OFF" style="margin-bottom:8px">
         <button type="button" data-live="on">生ラップ化 ON</button>
         <button type="button" data-live="off">OFF：第6版相当</button>
@@ -329,8 +334,8 @@ footer{
       <div class="mix-row"><label for="voiceVol">ボーカル音量</label><input type="range" id="voiceVol" min="0" max="100" step="1" value="75" aria-label="ボーカル音量"><output id="voiceVolOut">75</output></div>
       <div class="mix-row"><label for="voiceClarity">明瞭度</label><input type="range" id="voiceClarity" min="0" max="100" step="1" value="70" aria-label="明瞭度"><output id="voiceClarityOut">70</output></div>
       <div class="mix-row"><label for="voiceLive">生っぽさ</label><input type="range" id="voiceLive" min="0" max="100" step="1" value="65" aria-label="生っぽさ"><output id="voiceLiveOut">65</output></div>
-      <p class="voice-readout" id="voiceReadout">現在の設定：音量 75 ／ 明瞭度 70 ／ 生っぽさ 65 ／ 明瞭化 ON ／ 生ラップ化 ON</p>
-      <p class="vocal-note">明瞭度は子音の強さ・2〜5kHzのプレゼンス・ドライ比率・伴奏ダッキング（音量＋EQ）の深さを連動させます。生っぽさは調音遷移の滑らかさ・先読み調音・ジッター／気息・マイクロタイミング・韻のダブリング量を連動させます。生ラップ化OFFは第6版相当の繋ぎ、明瞭化OFFは第5版相当の声に戻ります（体感音量は近似で揃えてあります）。設定はこの端末に保存されます。好みの値が決まったら、上の数値をそのまま教えてください。</p>
+      <p class="voice-readout" id="voiceReadout">現在の設定：エンジン 物理モデル ／ 音量 75 ／ 明瞭度 70 ／ 生っぽさ 65 ／ 明瞭化 ON ／ 生ラップ化 ON</p>
+      <p class="vocal-note">明瞭度は子音（乱流ノイズ）の強さ・2〜5kHzのプレゼンス・ドライ比率・伴奏ダッキング（音量＋EQ）の深さを連動させます。生っぽさは声道形状の遷移の滑らかさ・先読み調音・ジッター／気息・マイクロタイミング・韻のダブリング量を連動させます。物理モデルでも生ラップ化OFFは第6版相当の繋ぎ（先読み・揺れなし）、明瞭化OFFは第5版相当の声に戻ります（体感音量は近似で揃えてあります）。設定はこの端末に保存されます。好みの値が決まったら、上の数値をそのまま教えてください。</p>
     </div>
     <div class="intensity">
       <div class="slider-row">
@@ -366,7 +371,7 @@ footer{
     <div class="mix-row"><label for="volBgm">BGM</label><input type="range" id="volBgm" min="0" max="100" value="75"><output id="volBgmOut">75%</output></div>
     <div class="mix-row"><label for="volSe">SE／UI</label><input type="range" id="volSe" min="0" max="100" value="90"><output id="volSeOut">90%</output></div>
     <p class="mix-note">信号経路：BGM／SE／UIバス → リバーブ・ディレイのセンド → グルーコンプ → リミッター → 天井ゲイン。声は専用バス（プレゼンスEQ → ボーカルコンプ＋パラレルコンプ → 音量）を通り、発声中は伴奏側だけを音量と2〜5kHzのEQでダッキングします。マスター前ブーストは入れず、ヘッドルームを確保しています。</p>
-    <button class="wide-btn" id="measureBtn" type="button">オフライン測定を実行（全9プリセット既定条件＋声・生っぽさ最大2種／旧4種は作り込みOFF比較つき）</button>
+    <button class="wide-btn" id="measureBtn" type="button">オフライン測定を実行（全9プリセット既定条件＋物理モデル最大2種＋フォルマント比較2種／旧4種は作り込みOFF比較つき）</button>
     <div id="measureResult"></div>
   </section>
 
@@ -374,12 +379,12 @@ footer{
     <div class="sec-head"><span class="sec-num">05</span><h2>実機で確認してほしいこと</h2></div>
     <p class="sec-desc">測定で分かるのは音割れの有無まで。良し悪しは実機の耳でしか決められないので、聴いた感想をそのまま教えてください。</p>
     <ul class="check-list">
-      <li><span class="box"></span><div><b>言葉の聞き取りやすさ</b><span>MCバトルと日本語ボーカルシンセを、カラオケ表示を見ずに再生して、母音だけでなく子音（さ行・た行・か行・ま行・ら行）や「ん」「っ」「ビープ」の長音まで言葉として聞き分けられるか。スマホスピーカーとイヤホンの両方で。</span></div></li>
-      <li><span class="box"></span><div><b>音の繋ぎの自然さ</b><span>モーラごとにブツブツ切れず、子音から母音、次の子音へ滑らかに繋がって聞こえるか。逆に滑りすぎて言葉の輪郭がぼやけていないかも。「生ラップ化OFF（第6版相当）」と再生中に切り替えて比べてください。</span></div></li>
-      <li><span class="box"></span><div><b>生ラップっぽさ</b><span>ピッチの下降と跳ね、タイミングの揺れ、息継ぎ、韻のダブリングと「yeah／uh」風の合いの手で、合成音声の棒読み感が減って生のラップ録音に近づいたか。合いの手やダブリングがうるさく／邪魔になっていないかも。</span></div></li>
-      <li><span class="box"></span><div><b>生っぽさスライダーの好みの値</b><span>「生っぽさ」（既定65）を動かして一番自然な位置を探し、パネル内の「現在の設定：音量 ○○ ／ 明瞭度 ○○ ／ 生っぽさ ○○」の数値をそのまま報告してください。その値を既定に焼き込みます。明瞭度・ボーカル音量の好みも一緒に。</span></div></li>
-      <li><span class="box"></span><div><b>明瞭化ON/OFFの差</b><span>明瞭化OFF（第5版相当）と比べて、ONが「大きく」だけでなく「聞き取りやすく」なっているか。子音が耳に刺さったり、伴奏のEQダッキングがポンピングとして耳についたりしていないかも。</span></div></li>
-      <li><span class="box"></span><div><b>作り込みON/OFFとダンス系3種</b><span>再生しながらトグルを切り替えてONの「今っぽさ」を。アートコアDnB／デトロイトテクノ／音ゲーEDMのジャンルらしさと、スマホスピーカーでの低音も引き続き。</span></div></li>
+      <li><span class="box"></span><div><b>物理モデル vs フォルマントの差</b><span>MCバトルと日本語ボーカルシンセを再生しながら、声の校正パネルの「声エンジン」を物理モデル（第8版）とフォルマント（第7版）で切り替えてください。同じ歌詞・同じ伴奏で、どちらが「生の声」に近く聞こえるか、差がはっきり分かるか。</span></div></li>
+      <li><span class="box"></span><div><b>リアルさと付随音</b><span>息継ぎの吸気音、口の開閉の小さなノイズ、フレーズ頭の立ち上がり、語尾の減衰、近接効果の低域とサチュレーションでマイク録音らしくなったか。逆に付随音がうるさい／低域が膨らみすぎて明瞭度を潰していないかも。</span></div></li>
+      <li><span class="box"></span><div><b>言葉の聞き取りやすさ</b><span>カラオケ表示を見ずに再生して、母音だけでなく子音（さ行・た行・か行・ま行・ら行）や「ん」「っ」「ビープ」の長音まで言葉として聞き分けられるか。スマホスピーカーとイヤホンの両方で。物理モデルで子音が弱くなったり、鼻音がこもったりしていないかも。</span></div></li>
+      <li><span class="box"></span><div><b>音の繋ぎと生っぽさスライダーの好みの値</b><span>声道形状が連続的に動くことで、モーラの切れ目が消えて滑らかに繋がって聞こえるか。「生っぽさ」（既定65）を動かして一番自然な位置を探し、パネル内の「現在の設定：エンジン ○○ ／ 音量 ○○ ／ 明瞭度 ○○ ／ 生っぽさ ○○」をそのまま報告してください。その値を既定に焼き込みます。</span></div></li>
+      <li><span class="box"></span><div><b>動作の重さ</b><span>物理モデルはモーラ単位で事前レンダリングします。最初の1ループ目や、スライダーを大きく動かした直後、声援連打中に、音が途切れたり画面がカクついたりしないか。2ループ目以降はキャッシュで軽くなるはずです。パネルに「フォルマント方式で再生中」という表示が出たら、それも教えてください（重い端末向けの自動フォールバックです）。</span></div></li>
+      <li><span class="box"></span><div><b>明瞭化ON/OFFと作り込み・ダンス系3種</b><span>明瞭化OFF（第5版相当）と比べてONが聞き取りやすいか。作り込みON/OFFの「今っぽさ」と、アートコアDnB／デトロイトテクノ／音ゲーEDMのジャンルらしさ、スマホスピーカーでの低音も引き続き。</span></div></li>
       <li><span class="box"></span><div><b>連打時の音割れ・SEとの共存</b><span>ボーカル／MCバトル再生中（声援連打中を含む）に爆発やヒットを連打して、歪み・ブツブツ・埋もれがないか。ボーカル音量・明瞭度・生っぽさを最大にしても割れないかも。</span></div></li>
     </ul>
   </section>
@@ -401,6 +406,7 @@ footer{
         <li>MCバトル（第5版）：フォルマント合成をラップ用に調整（モーラを16分グリッド配置、アクセントでピッチと音量を跳ね上げ、子音ノイズ／バーストを強調、韻の語尾を伸ばしてエコー反響）。MCもち＝基本周波数約200Hz・フォルマント1.15倍、MCビープ＝約110Hz・0.85倍＋方形波寄りの声帯音源で合いの手に単発ビープ。BPM92ブーンバップ（太いキック／スネア、ジャズコードチョップ、サブベース、ヴァイナルノイズ、スクラッチ風ノイズ）、イントロ2小節→もち4→ビープ4→もち3→ビープ3小節で、行末母音の韻とキーワードの応酬は完全オリジナル歌詞。声援ボタンは歓声ノイズのスウェル＋メーター、16小節終わりに勝者発表してリセット。強度でビートのレイヤーと歓声の厚み、「ラップだけ」で伴奏ミュート、音源切替は伴奏側に効きます。実機の聴感は未確認です。</li>
         <li>声の明瞭化（第6版）：実機で「声が小さい・聞き取りにくい」と判定された改修。声を伴奏バスから分離して専用バス（2〜5kHzプレゼンスEQ＋ハイシェルフ → ボーカルコンプレッサー → 音量）を通し、発声中は伴奏側だけを数dBダッキング。フォルマントはF1ゲイン増＋帯域幅を広げてエネルギーを確保し、ローパスした声帯音源のドライ芯層とオクターブ上下の補助層で倍音密度を補強。母音ごとのラウドネス補正（い・うを持ち上げ）、子音は持続と音量を増やし、破裂音の前に短い無音ギャップ（母音ゲートのディップ）と気音を追加。子音から母音へ入るときF2を調音位置のローカス周波数から遷移させるコアーティキュレーションも実装。リバーブ／ディレイはドライ中心に弱め、ラップはモーラ密度を落として韻の語尾を伸ばし、エコー反響も弱めました。「ボーカル音量」「明瞭度」スライダー（明瞭度は子音・プレゼンス・ドライ比率・ダッキング深さを連動）と明瞭化ON/OFF（OFFは第5版相当、体感音量は揃え気味）で校正でき、設定は端末に保存されます。マスター前ブーストは入れず、声を上げる分は伴奏ダッキングとボーカルコンプで吸収しています。実機の聴感は未確認です。</li>
         <li>生ラップ化（第7版）：声は音源チップ風にせず、調音の連続性で生に寄せる改修。フレーズ全体を連続した調音軌跡として合成し、F1/F2/F3・帯域幅（Q）・振幅・基本周波数を子音→母音→次の子音へ多点補間（母音の定常部は短く、遷移部を主役に、モーラ同士は短く重ねてクロスフェード）。先読み調音（鼻音前の鼻音化、円唇母音前のF2低下、次子音ローカスへの先取り）、促音「っ」の閉鎖、撥音「ん」の調音位置同化（後続子音で鼻音の場所を変える）、長音は直前母音を持続、無声化しやすい「い・う」の弱化、拗音（じょ・ちょ等を1モーラ化）の滑り、ら行の弾き音、や・わ行の滑り音を実装。子音は破裂・摩擦・破擦・鼻音・弾き音でノイズ帯域・持続・有声成分を細分化。声帯音源はスペクトル傾斜のあるパルス列（PeriodicWave、強弱で傾斜が変わる）＋気息ノイズ混合に替え、微小ジッター／シマー、フレーズ末の掠れ（ピッチ低下＋振幅変調）を少量追加。ピッチはフレーズ下降・アクセントの跳ね・語尾上げを含む連続曲線にし、マイクロタイミングの揺れ、アクセント／フレーズ末の伸長、韻のダブルトラックと「yeah／uh」風合いの手（フォルマント合成）も追加。明瞭度側は伴奏の2〜5kHz EQダッキングとパラレルコンプを追加し、リバーブ／韻ディレイは短く薄く。「生っぽさ」スライダー（既定65）と生ラップ化ON/OFF（OFFは第6版相当の繋ぎ）で校正でき、設定は端末に保存されます。実機の聴感は未確認です。</li>
+        <li>物理モデル声エンジン（第8版）：「よりリアルな感じに」への改修。フォルマント合成の天井を超えるため、声道そのものをKelly-Lochbaum型導波管（40区間、区間ごとの直径＝断面積で舌・唇・顎の形を表現）でモデル化し、波の反射をサンプル単位で計算します。鼻腔（26区間）への分岐を持ち、軟口蓋の開きで鼻音・鼻音化・撥音同化を表現。母音は舌の狭窄位置と唇の丸み、子音は狭窄の位置と強さで定義し、摩擦音は狭窄部への乱流ノイズ注入、破裂音は閉鎖→開放＋気音、破擦音は閉鎖→摩擦、ら行は弾きの一打、無声化は声帯振動の弱化＋息で表します。声帯音源はLFモデル風の声門パルス（開閉の非対称・スペクトル傾斜、強弱で開口率と明るさが変化）＋開口期の気息ノイズ、ジッター／シマー、フレーズ末の掠れつき。形状は第7版の調音軌跡（先読み調音・円唇化・鼻音化の先取り）に沿って連続補間し、MCもち＝短い声道＋高め、MCビープ＝長い声道＋低めで声を分けます。息継ぎの吸気スイープ、口の開閉ノイズ、近接効果の低域シェルフ、軽いサチュレーション、短いルーム感でマイク録音っぽさを追加（明瞭度を潰さない範囲）。実装方式はAudioWorkletではなくモーラ単位のJS DSP事前レンダリング＋キャッシュ（プリロールで直前モーラの共鳴状態を引き継ぐ近似＋重なりクロスフェード）を採用し、伴奏同期・声援判定・カラオケ表示・オフライン測定をそのまま維持しました。「声エンジン」切替で第7版フォルマント方式とA/B比較でき、既定は物理モデル。ボーカル音量／明瞭度／生っぽさ／生ラップ化ON/OFFは物理モデル側にも連動します。レンダリングが描画を詰まらせるほど遅い端末（平均55ms超）や失敗時は、フォルマント方式へ自動フォールバックしてUIに表示します。実機の聴感は未確認です。</li>
         <li>タブが非表示になると自動で止まり、戻ると再開します。</li>
       </ul>
     </details>
@@ -480,6 +486,395 @@ for (const k of Object.keys(KANA_MAP)) {
   if (!KANA_MAP[kata]) KANA_MAP[kata] = KANA_MAP[k];
 }
 
+/* ============================================================
+   物理モデル声エンジン（第8版）
+   Kelly-Lochbaum型の導波管声道モデル（Pink Trombone系の考え方）。
+   声道を40区間に分け、各区間の直径（断面積）で舌・唇・顎の形を表し、
+   波の反射をサンプル単位で計算する。鼻腔（26区間）への分岐を持ち、
+   軟口蓋（velum）の開きで鼻音・鼻音化を表す。
+   音素ごとに声道形状の目標を定義し、第7版の調音軌跡（先読み調音・
+   同化・無声化・拗音・促音）に沿って形状を連続補間する。
+   摩擦音は狭窄部への乱流ノイズ注入、破裂音は閉鎖→開放＋気音、
+   鼻音は鼻腔分岐の開放で表現する。声帯音源はLFモデル風の声門パルス
+   （開閉の非対称・スペクトル傾斜）＋気息ノイズ。
+   実装方式：モーラ単位でJS DSPによりAudioBufferへ事前レンダリング
+   （プリロールで直前モーラの共鳴状態を引き継ぐ近似＋重なりクロス
+   フェード）。結果はキャッシュし、ループ2周目以降は再利用する。
+   Workletを使わないため、伴奏同期・声援判定・カラオケ表示・
+   オフライン測定がそのまま動き、環境依存のフォールバックも不要。
+   ただし描画が詰まるほど遅い端末ではフォルマント方式へ自動で戻す。
+   ============================================================ */
+const TRACT_N = 40, NASAL_N = 26, TRACT_BRANCH = 18, PHYS_FS = 44100;
+/* 母音の声道形状：咽頭の広さ／舌の狭窄位置と強さ／口腔の広さ／唇の開きと丸み。
+   舌の位置と唇の丸みで母音を決める（フォルマントは形状から自然に出る）。 */
+const VOWEL_TRACT = {
+  a: { pharynx: .95, tonguePos: 13, tongueD: 1.1, tongueWidth: 6.4,   oral: 2.7, lipD: 2.4,  lipLen: 5 },
+  i: { pharynx: 2.2, tonguePos: 30, tongueD: .5,  tongueWidth: 4.1, oral: 1.9, lipD: 1.1,  lipLen: 4 },
+  u: { pharynx: 1.9, tonguePos: 15, tongueD: .55, tongueWidth: 4.5,   oral: 1.7, lipD: .45,  lipLen: 7 },
+  e: { pharynx: 1.7, tonguePos: 27, tongueD: .95, tongueWidth: 5, oral: 2.1, lipD: 1.5,  lipLen: 4 },
+  o: { pharynx: 1.5, tonguePos: 15, tongueD: .95, tongueWidth: 5.5,   oral: 2.0, lipD: .7,   lipLen: 6 },
+};
+const NEUTRAL_TRACT = { pharynx: 1.6, tonguePos: 22, tongueD: 1.6, tongueWidth: 7.3, oral: 1.6, lipD: 1.5, lipLen: 4 };
+function tractProfile(spec) {
+  const d = new Float32Array(TRACT_N);
+  for (let i = 0; i < TRACT_N; i++) {
+    let v = spec.pharynx + (spec.oral - spec.pharynx) * clamp((i - 10) / 14, 0, 1);
+    const g = Math.exp(-Math.pow((i - spec.tonguePos) / spec.tongueWidth, 2));
+    v = v * (1 - g) + spec.tongueD * g;
+    const lipStart = TRACT_N - 1 - spec.lipLen;
+    if (i > lipStart) { const a = (i - lipStart) / spec.lipLen; v = v * (1 - a) + spec.lipD * a; }
+    d[i] = Math.max(.02, v);
+  }
+  return d;
+}
+function blendProfile(a, b, amt) {
+  const d = new Float32Array(TRACT_N);
+  for (let i = 0; i < TRACT_N; i++) d[i] = a[i] * (1 - amt) + b[i] * amt;
+  return d;
+}
+/* 狭窄を加える：位置posを中心に直径diamまで絞る（子音の調音） */
+function constrictProfile(base, pos, diam, width) {
+  const d = Float32Array.from(base);
+  for (let i = 0; i < TRACT_N; i++) {
+    const g = Math.exp(-Math.pow((i - pos) / width, 2));
+    d[i] = d[i] * (1 - g) + Math.min(d[i], diam) * g;
+  }
+  return d;
+}
+function lipProfile(base, lipD) {
+  const d = Float32Array.from(base);
+  d[TRACT_N - 1] = lipD;
+  d[TRACT_N - 2] = Math.min(d[TRACT_N - 2], lipD + .12);
+  d[TRACT_N - 3] = Math.min(d[TRACT_N - 3], lipD + .45);
+  return d;
+}
+/* 子音の声道形状と発声パラメータ。
+   戻り値: { profile, velum(鼻腔分岐の開き), voice(声帯振動の強さ),
+             noisePos(乱流注入位置), noiseGain, noiseKind } */
+function consTract(cons, vowel, nextCons) {
+  const vp = tractProfile(VOWEL_TRACT[vowel] || VOWEL_TRACT.a);
+  const R = (profile, velum, voice, noisePos, noiseGain, noiseKind) =>
+    ({ profile, velum, voice, noisePos, noiseGain, noiseKind });
+  switch (cons) {
+    case "k": return R(constrictProfile(vp, 15, .04, 2.9), 0, .06, 16, .5, "burst");
+    case "g": return R(constrictProfile(vp, 15, .1, 2.9), 0, .55, 16, .3, "burst");
+    case "t": return R(constrictProfile(vp, 33, .04, 2.4), 0, .06, 34, .55, "burst");
+    case "d": return R(constrictProfile(vp, 33, .1, 2.4), 0, .55, 34, .3, "burst");
+    case "p": return R(lipProfile(vp, .03), 0, .06, 38, .5, "burst");
+    case "b": return R(lipProfile(vp, .07), 0, .55, 38, .3, "burst");
+    case "s": return R(constrictProfile(vp, 33, .34, 2.2), 0, .05, 34, .95, "s");
+    case "sh": return R(constrictProfile(vp, 29, .42, 2.7), 0, .05, 30, .9, "sh");
+    case "ch": return R(constrictProfile(vp, 29, .05, 2.7), 0, .05, 30, .9, "sh");   // 閉鎖→摩擦
+    case "ts": return R(constrictProfile(vp, 33, .05, 2.4), 0, .05, 34, .95, "s");
+    case "z": return R(constrictProfile(vp, 33, .4, 2.2), 0, .68, 34, .5, "z");
+    case "h": return R(vp, 0, .22, 1, .42, "h");                                    // 声門摩擦
+    case "f": return R(lipProfile(vp, .36), 0, .08, 38, .5, "f");                    // 両唇摩擦[ɸ]
+    case "m": return R(lipProfile(vp, .03), 1.05, .62, 38, 0, "none");
+    case "n": return R(constrictProfile(vp, 33, .04, 2.4), 1.05, .62, 34, 0, "none");
+    case "N": {   // 撥音：後続子音に同化した位置で閉鎖し鼻腔を開く
+      if (["p", "b", "m"].includes(nextCons)) return R(lipProfile(vp, .03), 1.05, .62, 38, 0, "none");
+      if (["k", "g"].includes(nextCons)) return R(constrictProfile(vp, 15, .04, 2.9), 1.1, .9, 16, 0, "none");
+      if (["t", "d", "n", "s", "z", "r", "ts", "ch", "sh"].includes(nextCons))
+        return R(constrictProfile(vp, 33, .04, 2.4), 1.05, .62, 34, 0, "none");
+      return R(constrictProfile(vp, 12, .3, 3.1), 1.1, .9, 13, 0, "none");         // 口蓋垂
+    }
+    case "r": return R(constrictProfile(vp, 33, .5, 2), 0, .9, 34, .18, "tap");
+    case "y": return R(blendProfile(vp, tractProfile(VOWEL_TRACT.i),  .82), 0, .95, 30, .05, "h");
+    case "w": return R(blendProfile(vp, tractProfile(VOWEL_TRACT.u), .85), 0, .95, 38, .05, "h");
+    case "Q": return R(constrictProfile(vp, 27, .05, 2.7), 0, .04, 28, 0, "none");
+    default: return R(vp, 0, 1, 1, 0, "none");
+  }
+}
+/* LFモデル風の声門パルス微分波形。p: 位相0..1, Te: 閉鎖時刻（開口率）。
+   開く局面は緩やか、閉じる瞬間に鋭い負パルス、後は指数的に戻る非対称形。 */
+function lfGlottal(p, Te) {
+  const Tp = Te * .68;
+  if (p < Tp) return Math.sin(Math.PI / 2 * p / Tp) * (Math.PI / 2 / Tp) * .42;
+  if (p < Te) { const x = (p - Tp) / (Te - Tp); return -Math.sin(Math.PI * x) * 1.9 - x * x * x * 1.7; }
+  return -.32 * Math.exp(-(p - Te) / (1 - Te) * 6);
+}
+const _lfTableCache = {};
+function lfGlottalTable(Te) {
+  const key = Te.toFixed(2);
+  if (!_lfTableCache[key]) {
+    const table = new Float32Array(4096);
+    for (let i = 0; i < 2048; i++) {
+      table[i * 2] = lfGlottal(i / 2048, Te);
+      table[i * 2 + 1] = i / 2048 < Te ? Math.sin(Math.PI * i / 2048 / Te) : 0;   // 開口率
+    }
+    _lfTableCache[key] = table;
+  }
+  return _lfTableCache[key];
+}
+const PHYS_MORA_CACHE = new Map();   // レンダリング済みモーラ（Float32Array）の共有キャッシュ
+/* 1モーラを物理モデルでレンダリングする純DSP関数。
+   p: { cons, vowel, glide, nextCons, nextVowel, prevVowel, legato, phraseStart,
+        dur, consDur, tvOff, endBase, end, f0Start, f0Target, f0End, pitchTrans,
+        vel, clarity, live, rap, accent, lineEnd, creak, devoiced, nasalOnly,
+        scale(声道長の逆数), consBoost, seed, targetRms } */
+function renderPhysicalMora(p) {
+  const fs = PHYS_FS;
+  const preroll = .032;
+  const totalDur = p.end + .02;
+  const total = Math.max(64, Math.floor(fs * (totalDur + preroll)));
+  const out = new Float32Array(Math.floor(fs * totalDur));
+  const tractFs = 80000 * p.scale;                 // 声道長：scale大=短い声道=高いフォルマント
+  const subPer = tractFs / fs;
+  const vp = tractProfile(VOWEL_TRACT[p.vowel] || VOWEL_TRACT.a);
+  const prevProfile = p.prevVowel ? tractProfile(VOWEL_TRACT[p.prevVowel]) : tractProfile(NEUTRAL_TRACT);
+  const consInfo = consTract(p.cons, p.vowel, p.nextCons);
+  const affricate = p.cons === "ch" || p.cons === "ts";
+  const fricProfile = affricate
+    ? constrictProfile(vp, p.cons === "ch" ? 29 : 33, p.cons === "ch" ? .42 : .34, 2.6) : consInfo.profile;
+  const stop = ["t", "k", "p", "b", "d", "g"].includes(p.cons);
+  const fricative = ["s", "sh", "z", "h", "f"].includes(p.cons);
+  const nasalCons = ["m", "n"].includes(p.cons);
+  /* 終端形状：次の子音／母音を先取り（生っぽさで量が変わる） */
+  const anticipation = .12 + .68 * p.live;
+  let endProfile = vp, endVelum = 0;
+  if (p.nextCons) {
+    const nc = consTract(p.nextCons, p.nextVowel || p.vowel, null);
+    endProfile = blendProfile(vp, nc.profile, anticipation);
+    if (["m", "n", "N"].includes(p.nextCons)) endVelum = 1.05 * anticipation;   // 鼻音化の先取り
+    if (p.nextVowel === "u" || p.nextVowel === "o")                              // 円唇の先取り
+      endProfile = lipProfile(endProfile, Math.max(.4, endProfile[TRACT_N - 1] * (1 - .3 * p.live)));
+  } else if (p.nextVowel) {
+    endProfile = blendProfile(vp, tractProfile(VOWEL_TRACT[p.nextVowel]), anticipation * .8);
+  }
+  const vowelVoice = p.devoiced ? .16 : 1;
+  const vowelVelum = p.nasalOnly ? 1.1 : 0;
+  const transDur = (p.glide || p.cons === "y" || p.cons === "w" ? .12
+    : ["z", "b", "d", "g", "m", "n", "N", "r"].includes(p.cons) ? .1 : .075) * (.8 + .45 * p.live);
+  const noiseScale = p.consBoost * (.7 + .65 * p.clarity);
+  /* 調音軌跡のキーフレーム（時刻はモーラ開始=0、プリロールは負） */
+  const K = [];
+  const key = (t, profile, velum, voice, noise) => K.push({ t, profile, velum, voice, noise });
+  key(-preroll, p.legato ? prevProfile : tractProfile(NEUTRAL_TRACT),
+    p.legato && ["m", "n", "N"].includes(p.prevCons) ? .7 : 0, p.legato ? .9 : .12, 0);
+  if (p.nasalOnly) {
+    key(0, consInfo.profile, 1.1, .92, 0);
+    key(Math.max(.02, p.endBase - .05), consInfo.profile, 1.1, .92, 0);
+    key(p.end, endProfile, endVelum, .9, 0);
+  } else if (p.cons === "") {
+    const startProfile = p.glide ? blendProfile(vp, tractProfile(VOWEL_TRACT.i), .55)
+      : blendProfile(prevProfile, vp, p.legato ? .3 : .55);
+    key(0, startProfile, 0, p.phraseStart ? .55 : vowelVoice, p.phraseStart ? .12 : 0);
+    key(Math.min(p.endBase, transDur), vp, 0, vowelVoice, 0);
+    key(Math.max(transDur, p.endBase - .09), vp, 0, vowelVoice, 0);
+    key(p.end, endProfile, endVelum, p.lineEnd ? .6 : .94, 0);
+  } else {
+    key(0, consInfo.profile, consInfo.velum, consInfo.voice,
+      fricative ? consInfo.noiseGain * noiseScale : 0);
+    if (affricate) {
+      key(p.consDur * .45, consInfo.profile, 0, .05, 0);
+      key(p.consDur * .62, fricProfile, 0, .05, consInfo.noiseGain * noiseScale);
+      key(p.tvOff + .03, blendProfile(fricProfile, vp, .55), 0, vowelVoice * .8,
+        consInfo.noiseGain * .45 * noiseScale);
+    } else if (stop) {
+      key(Math.max(0, p.tvOff - .006), consInfo.profile, 0, consInfo.voice, 0);
+      key(p.tvOff + .01, blendProfile(consInfo.profile, vp, .8), 0, vowelVoice,
+        consInfo.noiseGain * noiseScale);                       // 開放の破裂＋気音
+      key(p.tvOff + .055, vp, 0, vowelVoice, consInfo.noiseGain * .22 * noiseScale);
+    } else if (p.cons === "r") {
+      key(Math.max(0, p.tvOff - .018), blendProfile(prevProfile, vp, .6), 0, .9, 0);
+      key(p.tvOff + .008, consInfo.profile, 0, .82, consInfo.noiseGain * noiseScale);  // 弾きの一打
+      key(p.tvOff + .04, vp, 0, vowelVoice, 0);
+    } else {
+      key(p.tvOff, consInfo.profile, consInfo.velum, Math.max(consInfo.voice, vowelVoice * .7),
+        fricative || p.devoiced ? consInfo.noiseGain * .8 * noiseScale : 0);
+      key(Math.min(p.endBase, p.tvOff + transDur), vp, vowelVelum, vowelVoice,
+        p.devoiced ? consInfo.noiseGain * .55 * noiseScale : 0);
+    }
+    if (nasalCons) {   // 鼻音→母音：軟口蓋を閉じながら口腔を開く
+      key(Math.min(p.endBase, p.tvOff + transDur * .7), blendProfile(consInfo.profile, vp, .7), .25, vowelVoice, 0);
+      key(Math.min(p.endBase, p.tvOff + transDur + .03), vp, 0, vowelVoice, 0);
+    }
+    key(Math.max(p.tvOff + transDur, p.endBase - .09), vp, vowelVelum, vowelVoice,
+      p.devoiced ? consInfo.noiseGain * .3 * noiseScale : 0);
+    key(p.end, endProfile, endVelum, p.lineEnd ? .6 : .94, 0);
+  }
+  K.sort((a, b) => a.t - b.t);
+  /* 状態 */
+  let R = new Float32Array(TRACT_N), L = new Float32Array(TRACT_N);
+  let Rnw = new Float32Array(TRACT_N), Lnw = new Float32Array(TRACT_N);
+  let Rn = new Float32Array(NASAL_N), Ln = new Float32Array(NASAL_N);
+  let Rnn = new Float32Array(NASAL_N), Lnn = new Float32Array(NASAL_N);
+  const nasalDiam = new Float32Array(NASAL_N);
+  for (let i = 0; i < NASAL_N; i++) nasalDiam[i] = i < 4 ? .7 : i < 20 ? 1.0 : .8 - (i - 20) * .04;
+  const nasalAlpha = new Float64Array(NASAL_N - 1), nasalBeta = new Float64Array(NASAL_N - 1);
+  for (let i = 0; i < NASAL_N - 1; i++) {
+    const a = nasalDiam[i] * nasalDiam[i], b = nasalDiam[i + 1] * nasalDiam[i + 1];
+    nasalAlpha[i] = 2 * a / (a + b); nasalBeta[i] = 2 * b / (a + b);
+  }
+  const diam = new Float32Array(TRACT_N), area = new Float64Array(TRACT_N);
+  const alpha = new Float64Array(TRACT_N - 1), beta = new Float64Array(TRACT_N - 1);
+  const damp = new Float64Array(TRACT_N);
+  let velum = 0, voice = .1, noiseGain = 0;
+  const noisePos = consInfo.noisePos, noiseKind = consInfo.noiseKind;
+  let seed = (p.seed >>> 0) || 1;
+  const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed / 2147483648 - 1; };
+  let phase = (p.seed % 97) / 97, acc = 0, lpSrc = 0, prevOut = 0;
+  let noiseLp = 0, noisePrev = 0, jitter = 0, shimmer = 0, lipFactor = 1;
+  const strength = clamp(p.vel, .3, 1.25);
+  const Te = clamp(.66 - .09 * strength - (p.accent ? .03 : 0) + (p.creak ? .05 : 0), .5, .74);
+  const srcLpHz = (1700 + 2400 * strength) * (.75 + .45 * p.clarity);
+  const srcLpA = 1 - Math.exp(-2 * Math.PI * srcLpHz / tractFs);
+  const breathAmt = (.012 + .05 * p.live * (p.devoiced ? 1.7 : p.lineEnd ? 1.3 : 1 - .35 * strength))
+    * (p.rap ? 1 : .8);
+  const vibDepth = p.rap ? (p.dur > .35 ? 8 : 0) : (p.dur > .45 ? 20 : 9);   // セント
+  const vibDelay = p.rap ? .2 : .34;
+  const glottalTable = lfGlottalTable(Te);
+  /* 乱流ノイズの整形係数（種類ごとに帯域を変える）: shaped = lp*g1 + (nz-prev)*g2 */
+  const noiseShape = { s: [.12, .8, .8], ts: [.12, .8, .8], sh: [.32, 1.6, .18], ch: [.32, 1.6, .18],
+    z: [.45, 1.3, 0], h: [.16, 1.8, 0], f: [.3, 1.5, 0], burst: [.3, 1.5, 0], tap: [.3, 1.2, .2],
+    none: [.3, 1, 0] }[noiseKind] || [.3, 1, 0];
+  const logRatio1 = Math.log(p.f0Target / p.f0Start), logRatio2 = Math.log(p.f0End / p.f0Target);
+  const f0At = t => {
+    let f;
+    if (t < p.tvOff) f = p.f0Start;
+    else if (t < p.tvOff + p.pitchTrans) {
+      const x = (t - p.tvOff) / Math.max(.01, p.pitchTrans);
+      f = p.f0Start * Math.exp(logRatio1 * x * x * (3 - 2 * x));
+    } else {
+      const x = clamp((t - p.tvOff - p.pitchTrans) / Math.max(.03, p.end - p.tvOff - p.pitchTrans), 0, 1);
+      f = p.f0Target * Math.exp(logRatio2 * x);
+    }
+    const vib = vibDepth * clamp((t - vibDelay) / .15, 0, 1) * Math.sin(2 * Math.PI * 5.4 * Math.max(0, t));
+    return f * Math.exp(vib / 1731) * (1 + jitter);
+  };
+  const nextClosure = ["t", "k", "p", "b", "d", "g", "ch", "ts", "Q"].includes(p.nextCons);
+  const gainAt = t => {   // 出力エンベロープ：立ち上がりと語尾の自然な減衰・重なり
+    if (t < 0) return 0;
+    let g = t < .004 ? t / .004 : 1;
+    const relStart = p.lineEnd ? p.end - .09 : p.end - .035;
+    if (t > relStart) g *= Math.max(0, 1 - (t - relStart) / Math.max(.01, p.end - relStart));
+    if (nextClosure && t > p.endBase - .045)
+      g *= .45 + .55 * clamp((p.endBase - t) / .045, 0, 1);   // 次の閉鎖への窪み
+    return g;
+  };
+  const ns0 = noiseShape[0], ns1 = noiseShape[1], ns2 = noiseShape[2];
+  let injectGain = 1;
+  let segIdx = 0;
+  const updateControl = t => {
+    while (segIdx < K.length - 2 && K[segIdx + 1].t <= t) segIdx++;
+    const a = K[segIdx], b = K[Math.min(segIdx + 1, K.length - 1)];
+    const span = Math.max(.001, b.t - a.t);
+    const x = clamp((t - a.t) / span, 0, 1);
+    const s = x * x * (3 - 2 * x);
+    for (let j = 0; j < TRACT_N; j++) {
+      diam[j] = a.profile[j] * (1 - s) + b.profile[j] * s;
+      area[j] = diam[j] * diam[j];
+      damp[j] = .9968 - .0045 / Math.max(.35, diam[j]);
+    }
+    for (let j = 0; j < TRACT_N - 1; j++) {
+      const sum = area[j] + area[j + 1];
+      alpha[j] = 2 * area[j] / sum; beta[j] = 2 * area[j + 1] / sum;
+    }
+    velum = a.velum * (1 - s) + b.velum * s;
+    voice = a.voice * (1 - s) + b.voice * s;
+    noiseGain = a.noise * (1 - s) + b.noise * s;
+    lipFactor = clamp(diam[TRACT_N - 1] / 1.1, .03, 1);   // 唇が閉じれば放射も止まる
+    let frontMin = 9;
+    for (let j = TRACT_BRANCH; j < TRACT_N; j++) if (diam[j] < frontMin) frontMin = diam[j];
+    if (frontMin < .2) lipFactor *= .25 + .75 * frontMin / .2;   // 口腔内の閉鎖でも放射は弱まる
+    injectGain = 1.1 / Math.max(.6, area[0]);              // 音量速度音源として注入
+    jitter += (rnd() * (p.creak ? .016 : .0035) * (.2 + .8 * p.live) - jitter) * .18;
+    shimmer += (rnd() * .05 * (.2 + .8 * p.live) - shimmer) * .15;
+  };
+  updateControl(-preroll);
+  const CTRL = 64;   // 制御レート：形状・ピッチ・ゲインは64サンプルごとに更新し線形補間
+  let f0Cur = f0At(-preroll), f0Next = f0Cur, gainCur = 0, gainNext = 0;
+  for (let n = 0; n < total; n++) {
+    const t = n / fs - preroll;
+    if (n % CTRL === 0) {
+      updateControl(t);
+      f0Cur = f0Next; f0Next = f0At(t + CTRL / fs);
+      gainCur = gainNext; gainNext = gainAt(t + CTRL / fs);
+    }
+    const frac = (n % CTRL) / CTRL;
+    const f0 = f0Cur + (f0Next - f0Cur) * frac;
+    const gain = gainCur + (gainNext - gainCur) * frac;
+    acc += subPer;
+    let lip = 0, nose = 0;
+    const nasalOn = velum > .02;
+    while (acc >= 1) {
+      acc -= 1;
+      phase += f0 / tractFs; if (phase >= 1) phase -= 1;
+      seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0;
+      const nz = seed / 2147483648 - 1;
+      const ti = ((phase * 2048) | 0) * 2;
+      let src = glottalTable[ti] * voice * (1 + shimmer);
+      src += nz * breathAmt * glottalTable[ti + 1] * voice;   // 気息ノイズ（開口期に漏れる）
+      lpSrc += srcLpA * (src - lpSrc);
+      Rnw[0] = (.62 * L[0] + lpSrc * injectGain) * damp[0];
+      for (let i = 0; i < TRACT_N - 1; i++) {
+        if (i === TRACT_BRANCH && nasalOn) {
+          const Y1 = area[i], Y2 = area[i + 1], Y3 = velum;
+          const P = 2 * (Y1 * R[i] + Y2 * L[i + 1] + Y3 * Ln[0]) / (Y1 + Y2 + Y3);
+          Lnw[i] = (P - R[i]) * damp[i];
+          Rnw[i + 1] = (P - L[i + 1]) * damp[i + 1];
+          Rnn[0] = (P - Ln[0]) * .997;
+        } else {
+          const P = alpha[i] * R[i] + beta[i] * L[i + 1];
+          Lnw[i] = (P - R[i]) * damp[i];
+          Rnw[i + 1] = (P - L[i + 1]) * damp[i + 1];
+        }
+      }
+      Lnw[TRACT_N - 1] = -.78 * R[TRACT_N - 1] * damp[TRACT_N - 1];
+      /* 乱流ノイズ注入（狭窄部） */
+      if (noiseGain > .003) {
+        noiseLp += ns0 * (nz - noiseLp);
+        const shaped = noiseLp * ns1 + (nz - noisePrev) * ns2;
+        noisePrev = nz;
+        const amt = shaped * noiseGain * .16;
+        Rnw[noisePos] += amt;
+        if (noisePos > 0) Lnw[noisePos - 1] -= amt * .55;
+      }
+      if (nasalOn) {
+        for (let i = 0; i < NASAL_N - 1; i++) {
+          const P = nasalAlpha[i] * Rn[i] + nasalBeta[i] * Ln[i + 1];
+          Lnn[i] = (P - Rn[i]) * .997;
+          Rnn[i + 1] = (P - Ln[i + 1]) * .997;
+        }
+        Lnn[NASAL_N - 1] = -.8 * Rn[NASAL_N - 1] * .997;
+        let tmp = Rn; Rn = Rnn; Rnn = tmp;
+        tmp = Ln; Ln = Lnn; Lnn = tmp;
+        nose = Rn[NASAL_N - 1];
+      }
+      let tmp = R; R = Rnw; Rnw = tmp;
+      tmp = L; L = Lnw; Lnw = tmp;
+      lip = R[TRACT_N - 1] * lipFactor;
+    }
+    const y = lip + nose * .9;
+    const rad = y - .88 * prevOut;                            // 放射特性（微分寄り）
+    prevOut = y;
+    if (t >= 0) {
+      const idx = Math.floor(t * fs);
+      if (idx < out.length) out[idx] = (rad > 2.5 ? 2.5 : rad < -2.5 ? -2.5 : rad) * gain;
+    }
+  }
+  /* 正規化：母音区間のRMSを目標に揃え、ピークはソフトに抑える
+     （母音ごとの素の音量差でA/B比較やミックスが崩れないように） */
+  const v0 = Math.floor(Math.max(0, p.tvOff) * fs), v1 = Math.min(out.length, Math.floor(p.endBase * fs));
+  let sum = 0, cnt = 0, peak = 0;
+  for (let i = v0; i < v1; i++) { sum += out[i] * out[i]; cnt++; }
+  let rms = cnt ? Math.sqrt(sum / cnt) : 0;
+  if (!(rms > 1e-6)) {   // 母音区間が無音に近い場合は全体で測る
+    sum = 0; for (let i = 0; i < out.length; i++) sum += out[i] * out[i];
+    rms = Math.sqrt(sum / Math.max(1, out.length));
+  }
+  if (!(rms > 1e-7) || !isFinite(rms)) throw new Error("physical voice render failed");
+  const scaleGain = p.targetRms / rms;
+  for (let i = 0; i < out.length; i++) { out[i] *= scaleGain; peak = Math.max(peak, Math.abs(out[i])); }
+  const cap = .46;
+  if (peak > cap)   // ピークをcap以下に収めるソフトクリップ（単調・符号保存）
+    for (let i = 0; i < out.length; i++) {
+      const x = out[i];
+      out[i] = Math.sign(x) * cap * Math.tanh(Math.abs(x) / cap * 1.4) / Math.tanh(1.4);
+    }
+  return out;
+}
+
 class SoundEngine {
   constructor(ctx, opts) {
     opts = opts || {};
@@ -488,7 +883,10 @@ class SoundEngine {
     this.keyPc = 0;                 // BGMのキー（SEの追従用）
     this.bgmPlaying = false;
     this.vocalOnly = false;         // ボーカル曲で伴奏を止める
-    this.voice = { volume: .75, clarity: .7, enhance: true, live: .65, liveOn: true };   // 第6〜7版：声の校正（0..1）
+    this.voice = { volume: .75, clarity: .7, enhance: true, live: .65, liveOn: true, engine: "physical" };   // 第6〜8版：声の校正（0..1）
+    this.voiceFallback = false;        // 物理モデルが重すぎる端末ではフォルマントへ戻す
+    this.onVoiceFallback = null;
+    this._physEma = 0; this._physCount = 0;
     this.activeSe = 0;
     this.lastSeAt = {};             // クールダウン管理
 
@@ -574,8 +972,12 @@ class SoundEngine {
     this.vocalComp.release.value = .12;
     this.vocalGain = ctx.createGain();                  // ボーカル音量スライダー
     this.vocalGate = ctx.createGain();                  // 停止時のフェード用
+    this.micShelf = ctx.createBiquadFilter();           // 近接効果の低域の膨らみ（物理モデルのみ・第8版）
+    this.micShelf.type = "lowshelf"; this.micShelf.frequency.value = 190; this.micShelf.gain.value = 0;
+    this.micShaper = ctx.createWaveShaper();            // 軽いサチュレーション（物理モデルのみ）
     this.vocalIn.connect(this.vocalPresence); this.vocalPresence.connect(this.vocalShelf);
-    this.vocalShelf.connect(this.vocalComp); this.vocalComp.connect(this.vocalGain);
+    this.vocalShelf.connect(this.micShelf); this.micShelf.connect(this.micShaper);
+    this.micShaper.connect(this.vocalComp); this.vocalComp.connect(this.vocalGain);
     this.vocalGain.connect(this.vocalGate); this.vocalGate.connect(this.bgmVol);
     this.vocalParallel = ctx.createDynamicsCompressor();   // パラレルコンプ：小さいモーラを持ち上げる（第7版）
     this.vocalParallel.threshold.value = -30; this.vocalParallel.knee.value = 18;
@@ -639,7 +1041,10 @@ class SoundEngine {
     this.seVol.gain.setTargetAtTime(this.volumes.se, t, .03);
   }
 
-  /* 声の校正（第6〜7版）。volume/clarity/live は 0..1。
+  /* 声の校正（第6〜8版）。volume/clarity/live は 0..1。
+     engine: "physical"（第8版・声道物理モデル、既定）／"formant"（第7版）。
+     物理モデルでは近接効果＋サチュレーション＋短いルーム感を足し、
+     明瞭度を潰さない範囲でマイク録音っぽくする。
      明瞭度はプレゼンスEQ・ウェット量を連動させ、子音の強さ・ドライ比率・
      ダッキング深さは singMora / duckForVoice 側で clarity を参照する。
      生っぽさ（live）は調音遷移・ジッター／気息・マイクロタイミング・
@@ -649,19 +1054,34 @@ class SoundEngine {
   setVoice(v) {
     if (v) this.voice = { ...this.voice, ...v };
     const { volume, clarity, enhance, live, liveOn } = this.voice;
+    const physical = this.voice.engine !== "formant" && !this.voiceFallback;
+    this.voiceEnginePhysical = physical;
     const t = this.ctx.currentTime;
     const liveAmt = enhance && liveOn ? clamp(live != null ? live : .65, 0, 1) : 0;
     const base = Math.pow(clamp(volume, 0, 1), 1.15) * 2.0;
     // パラレルコンプとダブリングで増える分を少し引いてピークを守る
     this.vocalGain.gain.setTargetAtTime(base * (enhance ? 1 - .13 * liveAmt : 1.55), t, .03);
-    this.vocalPresence.gain.setTargetAtTime(enhance ? 2 + 5 * clarity : 0, t, .03);
-    this.vocalShelf.gain.setTargetAtTime(enhance ? 1 + 2.5 * clarity : 0, t, .03);
+    this.vocalPresence.gain.setTargetAtTime(enhance ? (physical ? 1.5 + 4 * clarity : 2 + 5 * clarity) : 0, t, .03);
+    this.vocalShelf.gain.setTargetAtTime(enhance ? (physical ? .5 + 2 * clarity : 1 + 2.5 * clarity) : 0, t, .03);
+    this.micShelf.gain.setTargetAtTime(physical && enhance ? 2.2 : 0, t, .03);
+    if (this._micCurvePhysical !== physical) {
+      this._micCurvePhysical = physical;
+      const N = 512, curve = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        const x = i / (N - 1) * 2 - 1;
+        curve[i] = physical ? Math.tanh(1.25 * x) / Math.tanh(1.25) * .94 : x;
+      }
+      this.micShaper.curve = curve;
+    }
     this.vocalComp.threshold.setTargetAtTime(enhance ? -20 : 0, t, .03);
     this.vocalComp.ratio.setTargetAtTime(enhance ? 4 : 1, t, .03);
-    this.vocalParallelGain.gain.setTargetAtTime(enhance && liveOn ? .10 + .30 * liveAmt * (.4 + .6 * clarity) : 0, t, .03);
-    // リバーブ／ディレイは短く薄く（子音の輪郭を潰さない）
-    this.vocalRevSend.gain.setTargetAtTime(enhance ? (liveOn ? .11 - .06 * clarity : .15 - .085 * clarity) : .20, t, .03);
-    this.vocalDelSend.gain.setTargetAtTime(enhance ? (liveOn ? .06 - .035 * clarity : .085 - .05 * clarity) : .10, t, .03);
+    this.vocalParallelGain.gain.setTargetAtTime(enhance && liveOn
+      ? (.10 + .30 * liveAmt * (.4 + .6 * clarity)) * (physical ? .55 : 1) : 0, t, .03);
+    // リバーブ／ディレイは短く薄く（子音の輪郭を潰さない）。物理モデルは短いルーム感を少し足す
+    this.vocalRevSend.gain.setTargetAtTime(enhance
+      ? (physical ? .14 - .065 * clarity : liveOn ? .11 - .06 * clarity : .15 - .085 * clarity) : .20, t, .03);
+    this.vocalDelSend.gain.setTargetAtTime(enhance
+      ? (physical ? .05 - .025 * clarity : liveOn ? .06 - .035 * clarity : .085 - .05 * clarity) : .10, t, .03);
     if (!enhance || !liveOn) this.voiceEqDuck.gain.setTargetAtTime(0, t, .03);
   }
 
@@ -773,6 +1193,12 @@ class SoundEngine {
       this.noise({ t: t + .02, dur: (dur || .2) * .8, gain: .016 * liveAmt * vel,
         dest: dest || this.dest.bgmWet,
         filterType: "bandpass", freq: 2700, Q: .8, attack: .06, sustain: .45, decayTau: .06 });
+    if (this.voiceEnginePhysical) {   // 吸気音：帯域が上がっていく息＋口の開く小さなノイズ（第8版）
+      this.noise({ t, dur: (dur || .2) * 1.05, gain: .02 * vel, dest: dest || this.dest.bgmWet,
+        filterType: "bandpass", freq: 750, freqEnd: 1750, Q: .9, attack: .07, sustain: .5, decayTau: .08 });
+      this.noise({ t: t + .01, dur: .035, gain: .008 * vel, dest: dest || this.dest.bgmWet,
+        filterType: "bandpass", freq: 950, Q: 1.4, attack: .004 });
+    }
   }
 
   /* 声帯パルス列（PeriodicWave）：スペクトル傾斜つき。
@@ -803,6 +1229,13 @@ class SoundEngine {
              formantScale, pan, wave, lpFreq, consBoost, porta, noDuck, double } */
   singMora(t, midi, dur, kana, vel, opts) {
     opts = opts || {};
+    if (this.voice.engine !== "formant" && !this.voiceFallback) {
+      try { return this.singMoraPhysical(t, midi, dur, kana, vel, opts); }
+      catch (err) {   // レンダリング失敗時はフォルマント方式へ自動フォールバック
+        this.voiceFallback = true;
+        if (this.onVoiceFallback) this.onVoiceFallback();
+      }
+    }
     const ctx = this.ctx;
     const enh = this.voice.enhance, cl = enh ? this.voice.clarity : 0;
     const liveOn = enh && this.voice.liveOn !== false;
@@ -1096,6 +1529,123 @@ class SoundEngine {
     for (const osc of oscs) { osc.start(tv); osc.stop(end + .12); }
     for (const lfoNode of lfos) { lfoNode.start(tv); lfoNode.stop(end + .12); }
     return main;
+  }
+
+  /* 物理モデルで1モーラを歌う（第8版）。文脈の解釈（子音・母音・無声化・
+     撥音同化・ピッチ連続曲線・ダッキング）はフォルマント版と揃え、
+     声の生成だけを声道物理モデル（renderPhysicalMora）に差し替える。
+     結果はキャッシュし、同じモーラの再レンダリングを避ける。 */
+  singMoraPhysical(t, midi, dur, kana, vel, opts) {
+    const ctx = this.ctx;
+    const enh = this.voice.enhance, cl = enh ? this.voice.clarity : 0;
+    const liveOn = enh && this.voice.liveOn !== false;
+    const lv = liveOn ? clamp(this.voice.live != null ? this.voice.live : .65, 0, 1) : 0;
+    const info = parseKana(kana, opts.prevVowel) || { cons: "", vowel: "a" };
+    let cons = info.cons, vowel = info.vowel;
+    if (kana === "ふ" || kana.startsWith("フ")) cons = "f";   // ふ／フォ＝両唇摩擦[ɸ]
+    const nextInfo = opts.nextKana ? parseKana(opts.nextKana, vowel) : null;
+    const nextCons = nextInfo ? nextInfo.cons : null;
+    const prevInfo = opts.prevKana ? parseKana(opts.prevKana) : null;
+    const scale = opts.formantScale || 1.15;   // 声道長の逆数（もち=短い／ビープ=長い）
+    if (cons === "Q") {   // 促音：閉鎖（無音のタメ）。直前モーラ側の窪みで輪郭を作る
+      if (enh && !opts.noDuck) this.duckForVoice(t, dur);
+      return null;
+    }
+    const voiceless = ["s", "sh", "ch", "ts", "t", "k", "p", "h", "f"];
+    const devoiced = liveOn && (vowel === "i" || vowel === "u") && voiceless.includes(cons)
+      && nextCons != null && (voiceless.includes(nextCons) || nextCons === "Q");
+    const nasalOnly = cons === "N";
+    const cg = (opts.consBoost || 1) * (enh ? 1 + .55 * cl : 1) * (opts.double ? .55 : 1);
+    let consDur = ({ s: .08, sh: .09, ch: .078, z: .052, ts: .068, t: .055, k: .06, p: .055,
+      h: .065, f: .062, m: .075, n: .07, N: .095, r: .042, w: .045, y: .045, b: .04, d: .04, g: .045 }[cons] || 0)
+      * (opts.rap ? .86 : 1) * (enh ? 1 + .4 * cl : 1);
+    if (liveOn) {
+      if (["s", "sh", "ch", "ts", "f", "h", "z"].includes(cons)) consDur *= 1 + .16 * lv;
+      else if (["m", "n", "N", "r", "w", "y"].includes(cons)) consDur *= 1 - .12 * lv;
+    }
+    const voicedEarly = ["z", "b", "d", "g", "m", "n", "N", "w", "y", "r"].includes(cons);
+    const tvOff = voicedEarly ? consDur * (liveOn ? .3 : .45) : consDur;
+    const endBase = Math.max(dur, consDur + .1);
+    const overlap = liveOn && nextInfo && nextCons !== "Q"
+      ? Math.min(.075, dur * .38) * (.15 + .85 * lv) * (opts.lineEnd ? .35 : 1) : .02;
+    const end = endBase + overlap;
+    if (!opts.noDuck) this.duckForVoice(t, endBase);
+    /* ピッチ連続曲線（フォルマント版と共通のプロソディ） */
+    const pos = clamp(opts.phrasePos != null ? opts.phrasePos : 0, 0, 1);
+    const declCents = liveOn ? (opts.rap ? -85 : -20) * pos * (.15 + .85 * lv) : 0;
+    const bumpCents = liveOn && opts.accent ? (opts.rap ? 55 : 14) * (.15 + .85 * lv) : 0;
+    const creak = liveOn && opts.lineEnd && opts.rap && !opts.rise;
+    const startMidi = opts.prevMidi != null ? opts.prevMidi
+      : midi - (voiceless.includes(cons) ? .12 : opts.rap ? .35 : .22);
+    const targetMidi = midi + (declCents + bumpCents) / 100 + (opts.double ? .06 : 0);
+    let endMidi;
+    if (liveOn && opts.nextMidi != null && nextCons !== "Q")
+      endMidi = midi + (opts.nextMidi - midi) * .58 * (.2 + .8 * lv) + declCents / 100;
+    else if (liveOn && opts.rise) endMidi = midi + .55 * (.2 + .8 * lv);
+    else if (creak) endMidi = midi - .45 * (.2 + .8 * lv);
+    else if (liveOn && opts.punch && opts.lineEnd) endMidi = midi - .25;
+    else endMidi = targetMidi - (liveOn ? .08 : 0);
+    const pitchTrans = Math.min(opts.porta || (opts.rap ? .05 : .09),
+      liveOn ? (info.glide || cons === "y" || cons === "w" ? .12 : opts.rap ? .055 : .1) : .09, dur * .45);
+    const vowelLevel = { a: 1, e: .96, o: .94, i: .9, u: .88 }[vowel];
+    const targetRms = (opts.rap ? .095 : .09) * vel * vowelLevel
+      * (devoiced ? .55 : 1) * (nasalOnly ? .92 : 1) * (info.long ? .97 : 1)
+      * (opts.harmony ? .8 : 1) * (opts.double ? .85 : 1)
+      * (enh ? .92 + .13 * cl : .8);
+    const seedBase = ((kana.charCodeAt(0) * 131 + cons.length * 17 + vowel.charCodeAt(0)) * 2654435761) >>> 0;
+    const params = {
+      cons, vowel, glide: !!info.glide,
+      nextCons, nextVowel: nextInfo ? nextInfo.vowel : null,
+      prevVowel: opts.prevVowel || null, prevCons: prevInfo ? prevInfo.cons : null,
+      legato: opts.prevMidi != null, phraseStart: opts.prevMidi == null && !opts.double,
+      dur, consDur, tvOff, endBase, end,
+      f0Start: mf(startMidi), f0Target: mf(targetMidi), f0End: mf(endMidi), pitchTrans,
+      vel, clarity: cl, live: lv, rap: !!opts.rap, accent: !!opts.accent,
+      lineEnd: !!opts.lineEnd, creak, devoiced, nasalOnly, scale,
+      consBoost: cg, seed: (seedBase + ((opts.seed || 0) % 3) * 7919) >>> 0, targetRms,
+    };
+    const cacheKey = JSON.stringify([
+      cons, vowel, params.glide ? 1 : 0, nextCons, params.nextVowel, params.prevVowel,
+      params.prevCons, params.legato ? 1 : 0, params.phraseStart ? 1 : 0,
+      Math.round(dur * 200), Math.round(consDur * 500), Math.round(end * 200),
+      Math.round(params.f0Start * 2), Math.round(params.f0Target * 2), Math.round(params.f0End * 2),
+      Math.round(vel * 20), Math.round(cl * 20), Math.round(lv * 20),
+      params.rap ? 1 : 0, params.accent ? 1 : 0, params.lineEnd ? 1 : 0, creak ? 1 : 0,
+      devoiced ? 1 : 0, nasalOnly ? 1 : 0, Math.round(scale * 100), Math.round(cg * 20),
+      opts.harmony ? 1 : 0, opts.double ? 1 : 0,
+      (opts.seed || 0) % 3, enh ? 1 : 0,
+    ]);
+    let samples = PHYS_MORA_CACHE.get(cacheKey);
+    if (!samples) {
+      const t0 = typeof performance !== "undefined" ? performance.now() : 0;
+      samples = renderPhysicalMora(params);
+      if (PHYS_MORA_CACHE.size >= 260) PHYS_MORA_CACHE.delete(PHYS_MORA_CACHE.keys().next().value);
+      PHYS_MORA_CACHE.set(cacheKey, samples);
+      /* 描画が詰まるほど遅い端末ではフォルマント方式へ戻す（オフライン測定は除く） */
+      const isOffline = typeof ctx.startRendering === "function";
+      if (!isOffline && t0) {
+        const ms = performance.now() - t0;
+        this._physEma = this._physCount ? this._physEma * .8 + ms * .2 : ms;
+        this._physCount++;
+        if (this._physCount >= 12 && this._physEma > 55) {
+          this.voiceFallback = true;
+          this.voiceEnginePhysical = false;
+          if (this.onVoiceFallback) this.onVoiceFallback();
+        }
+      }
+    }
+    const buf = ctx.createBuffer(1, samples.length, PHYS_FS);
+    buf.copyToChannel(samples, 0);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const g = ctx.createGain(); g.gain.value = 1;
+    src.connect(g);
+    this.route(g, this.vocalIn, opts.pan != null ? opts.pan : (opts.harmony ? .28 : 0));
+    /* フレーズ頭の口の開閉ノイズ（唇の小さな音） */
+    if (params.phraseStart && !opts.harmony && lv > .03)
+      this.noise({ t: Math.max(0, t - .012), dur: .04, gain: .01 * vel * (.4 + .6 * lv),
+        dest: this.vocalIn, filterType: "bandpass", freq: 900, Q: 1.3, attack: .005 });
+    src.start(t);
+    return src;
   }
 
   /* MCビープの合いの手：旧方式の単発ビープ（ピッ・ポッ） */
@@ -2030,8 +2580,8 @@ const PRESETS = [
   {
     id: "vocal", name: "日本語ボーカルシンセ", color: "#d94f7a", bpm: 132, keyPc: 0, chipDefault: "modern",
     genre: "vocal", group: "ボーカル（第4版で追加）",
-    desc: "フォルマント合成の歌声がオリジナル歌詞を歌う明るいポップス。第7版で調音軌跡を連続化し、音の繋ぎと生っぽさを改良しました。音量・明瞭度・生っぽさスライダーで校正できます。歌詞のカラオケ表示と「ボーカルだけ」切替つき。音源切替は伴奏だけに効き、歌声は維持されます。既定音源はモダン。",
-    meta: "BPM 132 ・ Cメジャー ・ フォルマント歌声＋ポップス伴奏 ・ 既定 モダン",
+    desc: "声道物理モデルの歌声がオリジナル歌詞を歌う明るいポップス。第8版で声道そのものを導波管モデル化し、よりリアルな声を目指しました。「声エンジン」切替で第7版フォルマント方式と聴き比べでき、音量・明瞭度・生っぽさスライダーで校正できます。歌詞のカラオケ表示と「ボーカルだけ」切替つき。音源切替は伴奏だけに効き、歌声は維持されます。既定音源はモダン。",
+    meta: "BPM 132 ・ Cメジャー ・ 物理モデル歌声＋ポップス伴奏 ・ 既定 モダン",
     icon: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm7 8a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.9V22h2v-2.1A9 9 0 0 0 21 11z",
     style: { drums: "cute", bass: "bounce", arp: "pluck", lead: "piano" },
     layers: ["歌声＋コード", "ハット", "ベース", "ドラム", "ハモリ／アルペジオ"],
@@ -2069,8 +2619,8 @@ const PRESETS = [
   {
     id: "mc", name: "MCバトル", color: "#ff5d8f", bpm: 92, keyPc: 2, chipDefault: "modern",
     genre: "mc", group: "MCバトル（第5版で追加）",
-    desc: "MCもち（高めの声）vs MCビープ（低めの声・旧方式ビープ音のライバル）が、BPM92ブーンバップで日本語ラップ対戦。第7版で音の繋ぎ（先読み調音・同化・無声化）と生っぽいプロソディ、韻のダブリングと合いの手を入れました。行末の母音で韻を踏み合い、声援ボタンで観客判定できます。音源切替は伴奏だけに効き、ラップは維持されます。既定音源はモダン。",
-    meta: "BPM 92 ・ Dマイナー ・ ブーンバップ＋フォルマントラップ ・ 既定 モダン",
+    desc: "MCもち（短い声道・高めの声）vs MCビープ（長い声道・低めの声）が、BPM92ブーンバップで日本語ラップ対戦。第8版で声道物理モデル（導波管＋鼻腔分岐＋乱流ノイズ）に替え、より生ラップに寄せました。「声エンジン」切替で第7版フォルマント方式と聴き比べできます。行末の母音で韻を踏み合い、声援ボタンで観客判定できます。音源切替は伴奏だけに効き、ラップは維持されます。既定音源はモダン。",
+    meta: "BPM 92 ・ Dマイナー ・ ブーンバップ＋物理モデルラップ ・ 既定 モダン",
     icon: "M4 10v4h4l5 5V5L8 10H4zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM15 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z",
     style: { drums: "boombap", bass: "sub", arp: "pluck", lead: "piano" },
     layers: ["ラップ＋ジャズチョップ", "スウィングハット", "サブベース", "ブーンバップドラム", "歓声／スクラッチ"],
@@ -2807,7 +3357,7 @@ const state = {
   preset: PRESETS[0], pending: null, intensity: .7, seMode: "new", polish: true, vocalOnly: false,
   chip: PRESETS[0].chipDefault,
   volumes: { master: .8, bgm: .75, se: .9 },
-  voice: { volume: 75, clarity: 70, enhance: true, live: 65, liveOn: true },   // 第6〜7版：声の校正（既定は推奨値）
+  voice: { volume: 75, clarity: 70, enhance: true, live: 65, liveOn: true, engine: "physical" },   // 第6〜8版：声の校正（既定は推奨値）
   step: 0, nextStepTime: 0, timer: null,
   cheers: { mochi: 0, beep: 0 }, lastCheerAt: { mochi: 0, beep: 0 }, mcBars: 0,
 };
@@ -2824,9 +3374,10 @@ try {
     if (typeof savedVoice.enhance === "boolean") state.voice.enhance = savedVoice.enhance;
     if (typeof savedVoice.live === "number") state.voice.live = clamp(Math.round(savedVoice.live), 0, 100);
     if (typeof savedVoice.liveOn === "boolean") state.voice.liveOn = savedVoice.liveOn;
+    if (savedVoice.engine === "physical" || savedVoice.engine === "formant") state.voice.engine = savedVoice.engine;
   }
 } catch (e) { /* 同上 */ }
-const DEFAULT_VOICE = { volume: 75, clarity: 70, enhance: true, live: 65, liveOn: true };
+const DEFAULT_VOICE = { volume: 75, clarity: 70, enhance: true, live: 65, liveOn: true, engine: "physical" };
 
 function ensureAudio() {
   if (!state.ctx) {
@@ -2837,6 +3388,7 @@ function ensureAudio() {
     state.engine.keyPc = state.preset.keyPc;
     state.engine.vocalOnly = state.vocalOnly;
     state.engine.setPolish(state.polish);
+    state.engine.onVoiceFallback = () => refreshVoiceUI();
     applyVoice();
     state.engine.applyVolumes();
     startMeter();
@@ -3031,7 +3583,7 @@ function cheerFor(mc) {
   const btn = document.querySelector(`[data-cheer="${mc}"]`);
   btn.classList.add("pulse"); setTimeout(() => btn.classList.remove("pulse"), 200);
 }
-/* 声の校正UI（第6〜7版）：音量／明瞭度／生っぽさ＋明瞭化・生ラップ化ON/OFF */
+/* 声の校正UI（第6〜8版）：声エンジン切替＋音量／明瞭度／生っぽさ＋明瞭化・生ラップ化ON/OFF */
 function applyVoice() {
   if (state.engine) state.engine.setVoice({
     volume: state.voice.volume / 100,
@@ -3039,6 +3591,7 @@ function applyVoice() {
     enhance: state.voice.enhance,
     live: state.voice.live / 100,
     liveOn: state.voice.liveOn,
+    engine: state.voice.engine,
   });
 }
 function saveVoice() {
@@ -3061,7 +3614,20 @@ function refreshVoiceUI() {
     btn.classList.toggle("sel", sel);
     btn.classList.toggle("new-sel", sel && state.voice.liveOn);
   });
-  $("voiceReadout").textContent = "現在の設定：音量 " + state.voice.volume
+  document.querySelectorAll("[data-engine]").forEach(btn => {
+    const sel = btn.dataset.engine === state.voice.engine;
+    btn.classList.toggle("sel", sel);
+    btn.classList.toggle("new-sel", sel && state.voice.engine === "physical");
+  });
+  const fallback = state.engine && state.engine.voiceFallback && state.voice.engine === "physical";
+  $("voiceEngineNote").textContent = fallback
+    ? "この端末では物理モデルのレンダリングが重いため、フォルマント方式で再生中です（自動フォールバック）。"
+    : state.voice.engine === "physical"
+      ? "物理モデル：声道40区間の導波管＋鼻腔分岐をモーラ単位で事前レンダリング（キャッシュあり）。同じ歌詞・同じ伴奏で第7版と聴き比べられます。"
+      : "フォルマント：第7版の方式（母音の山をバンドパスで切り取る近似）。物理モデルとの差を聴き比べてください。";
+  $("voiceReadout").textContent = "現在の設定：エンジン "
+    + (state.voice.engine === "physical" ? "物理モデル" + (fallback ? "（フォールバック中）" : "") : "フォルマント")
+    + " ／ 音量 " + state.voice.volume
     + " ／ 明瞭度 " + state.voice.clarity
     + " ／ 生っぽさ " + state.voice.live
     + " ／ 明瞭化 " + (state.voice.enhance ? "ON" : "OFF（第5版相当）")
@@ -3091,6 +3657,13 @@ function bindVoiceControls() {
     btn.addEventListener("click", () => {
       ensureAudio();
       state.voice.liveOn = btn.dataset.live === "on";
+      saveVoice(); refreshVoiceUI(); applyVoice();
+    }));
+  document.querySelectorAll("[data-engine]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      ensureAudio();
+      state.voice.engine = btn.dataset.engine;
+      if (state.engine) state.engine.voiceFallback = false;   // 明示切替でフォールバックを解除して再試行
       saveVoice(); refreshVoiceUI(); applyVoice();
     }));
   refreshVoiceUI();
@@ -3265,7 +3838,8 @@ function startBgm() {
   state.step = 0;
   state.mcBars = 0;
   if (state.preset.rapBars) resetCheers();
-  state.nextStepTime = state.ctx.currentTime + .07;
+  state.nextStepTime = state.ctx.currentTime
+    + ((state.preset.vocal || state.preset.rapBars) && state.voice.engine === "physical" ? .16 : .07);
   state.timer = setInterval(schedulerTick, 50);
   schedulerTick();
   refreshTransport();
@@ -3363,7 +3937,8 @@ async function measurePreset(preset, bars, volumes, mode, polish, voice) {
   const eng = new SoundEngine(off, { reverbDur: 1.0 });
   eng.volumes = { ...volumes }; eng.setPolish(polish); eng.applyVolumes();
   eng.setVoice({ volume: voice.volume / 100, clarity: voice.clarity / 100, enhance: voice.enhance,
-    live: (voice.live != null ? voice.live : 65) / 100, liveOn: voice.liveOn !== false });
+    live: (voice.live != null ? voice.live : 65) / 100, liveOn: voice.liveOn !== false,
+    engine: voice.engine || "physical" });
   eng.keyPc = preset.keyPc; eng.bgmPlaying = true;
   eng.setDelay(sec * 3);
   for (let step = 0; step < bars * 16; step++)
@@ -3391,18 +3966,22 @@ async function measurePreset(preset, bars, volumes, mode, polish, voice) {
   const rms = Math.sqrt(sumSq / n);
   return {
     id: preset.id, name: preset.name, mode, modeName: CHIP_MODES[mode].name, polish,
-    voiceLabel: voice.volume >= 100 ? "声・生最大" : "声既定", peak,
+    voiceLabel: (voice.engine === "formant" ? "フォルマント" : "物理モデル")
+      + (voice.volume >= 100 ? "・声/生最大" : "・声既定"), peak,
     peakDb: 20 * Math.log10(peak), maxDelta, rmsDb: 20 * Math.log10(rms),
   };
 }
 async function measureAll(bars, volumes, onProgress) {
-  // 全9プリセット（既定音源・作り込みON・声は既定値）＋旧4プリセットの作り込みOFF比較
-  // ＋ボーカル系2種はボーカル音量・明瞭度・生っぽさ最大でも測定（第7版）
-  const voiceMax = { volume: 100, clarity: 100, enhance: true, live: 100, liveOn: true };
+  // 全9プリセット（既定音源・作り込みON・声は既定値＝物理モデル）＋旧4プリセットの作り込みOFF比較
+  // ＋ボーカル系2種は物理モデルのボーカル音量・明瞭度・生っぽさ最大と、フォルマント既定でも測定（第8版）
+  const voiceMax = { volume: 100, clarity: 100, enhance: true, live: 100, liveOn: true, engine: "physical" };
+  const voiceFormant = { ...DEFAULT_VOICE, engine: "formant" };
   const jobs = PRESETS.map(p => ({ preset: p, polish: true, voice: DEFAULT_VOICE }))
     .concat(PRESETS.slice(0, 4).map(p => ({ preset: p, polish: false, voice: DEFAULT_VOICE })))
     .concat(PRESETS.filter(p => p.vocal || p.rapBars)
-      .map(p => ({ preset: p, polish: true, voice: voiceMax })));
+      .map(p => ({ preset: p, polish: true, voice: voiceMax })))
+    .concat(PRESETS.filter(p => p.vocal || p.rapBars)
+      .map(p => ({ preset: p, polish: true, voice: voiceFormant })));
   const out = [];
   for (let i = 0; i < jobs.length; i++) {
     const { preset, polish, voice } = jobs[i];
@@ -3420,7 +3999,7 @@ $("measureBtn").addEventListener("click", async () => {
     const rows = await measureAll(4, null, (p, mode, i, n, polish, voice) => {
       btn.textContent = "測定中… " + p.name + "／" + CHIP_MODES[mode].name
         + "／作り込み" + (polish ? "ON" : "OFF")
-        + (voice && voice.volume >= 100 ? "／声・生最大" : "")
+        + (voice && voice.volume >= 100 ? "／物理モデル声・生最大" : voice && voice.engine === "formant" ? "／フォルマント比較" : "")
         + "（" + (i + 1) + "/" + n + "）";
     });
     const worst = Math.max(...rows.map(r => r.peakDb));
@@ -3432,16 +4011,16 @@ $("measureBtn").addEventListener("click", async () => {
         <td>${r.maxDelta.toFixed(3)}</td>
         <td class="${r.peak < .995 ? "ok" : "ng"}">${r.peak < .995 ? "割れなし" : "要確認"}</td></tr>`).join("")}
       </tbody></table>
-      <p class="measure-note">全9プリセット（既定音源・作り込みON・声は既定値 音量75/明瞭度70/生っぽさ65、ボーカル曲は伴奏あり、MCバトルは歓声最大想定つき・強度最大）、旧4プリセットの作り込みOFF、ボーカル系2種のボーカル音量・明瞭度・生っぽさ最大、計15通り。現在の音量設定・強度100%で、盛り上がる区間のBGMにSE連打（0.22秒間隔、爆発・エラー含む）を重ねた最悪ケースの測定です。最悪ピークは ${worst.toFixed(2)}dBFS。声・生最大の行でピークが割れていないか確認してください。段差は1kHzローパス後のサンプル間最大変化量で、キックや爆発の立ち上がり自体でも0.1〜0.2程度出るため、無音時のブツッというクリックとは区別して実機でも確認してください。</p>`;
+      <p class="measure-note">全9プリセット（既定音源・作り込みON・声は既定値 物理モデル/音量75/明瞭度70/生っぽさ65、ボーカル曲は伴奏あり、MCバトルは歓声最大想定つき・強度最大）、旧4プリセットの作り込みOFF、ボーカル系2種の物理モデル・ボーカル音量/明瞭度/生っぽさ最大、同じくフォルマント既定の比較、計17通り。現在の音量設定・強度100%で、盛り上がる区間のBGMにSE連打（0.22秒間隔、爆発・エラー含む）を重ねた最悪ケースの測定です。最悪ピークは ${worst.toFixed(2)}dBFS。物理モデル最大の行でピークが割れていないか、RMSがフォルマント比較と大きくずれていないか確認してください。段差は1kHzローパス後のサンプル間最大変化量で、キックや爆発の立ち上がり自体でも0.1〜0.2程度出るため、無音時のブツッというクリックとは区別して実機でも確認してください。</p>`;
   } catch (e) {
     $("measureResult").innerHTML = '<p class="measure-note">測定に失敗しました: ' + e.message + "</p>";
   }
-  btn.disabled = false; btn.textContent = "オフライン測定を実行（全9プリセット既定条件＋声・生っぽさ最大2種／旧4種は作り込みOFF比較つき）";
+  btn.disabled = false; btn.textContent = "オフライン測定を実行（全9プリセット既定条件＋物理モデル最大2種＋フォルマント比較2種／旧4種は作り込みOFF比較つき）";
 });
 
 /* ---------- 初期化 ---------- */
 buildAb(); buildPresets(); buildLyrics(); buildBattleLyrics(); buildVocalSeg(); buildCheerButtons(); buildPolishSeg(); buildChipSeg(); buildSeBank(); bindVolumes(); bindVoiceControls(); refreshChips(); refreshTransport();
-window.__lab = { measureAll, measurePreset, PRESETS, CHIP_MODES, CHIP_ORDER, state, ensureAudio, startBgm, stopBgm, setChip, setPolishUI, setVocalOnlyUI, scheduleBgmStep, cheerFor, announceBattle, SoundEngine, DEFAULT_VOICE, applyVoice, refreshVoiceUI };
+window.__lab = { measureAll, measurePreset, PRESETS, CHIP_MODES, CHIP_ORDER, state, ensureAudio, startBgm, stopBgm, setChip, setPolishUI, setVocalOnlyUI, scheduleBgmStep, cheerFor, announceBattle, SoundEngine, DEFAULT_VOICE, applyVoice, refreshVoiceUI, renderPhysicalMora, PHYS_MORA_CACHE };
 </script>
 </body>
 </html>
