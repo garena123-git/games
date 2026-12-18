@@ -131,6 +131,43 @@ input[type=range]{flex:1;min-width:0;height:36px;accent-color:var(--amber);curso
 .lyric-line .mora.cur{background:var(--pink);color:#fff}
 .vocal-note{font-size:12px;color:var(--sub);line-height:1.6;margin-top:8px}
 
+/* ---------- MC battle ---------- */
+.battle-panel{margin-top:14px;padding:14px;border:1.5px solid var(--violet);border-radius:16px;background:var(--panel2)}
+.battle-panel[hidden]{display:none}
+.vs-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin-bottom:10px}
+.mc-card{border:1.5px solid var(--line);border-radius:13px;padding:9px 10px;background:var(--panel);opacity:.62;transition:all .2s;min-width:0}
+.mc-card b{display:block;font-size:15px}
+.mc-card span{font-size:11px;color:var(--sub);line-height:1.4;display:block}
+.mc-card.mochi{border-color:var(--pink)} .mc-card.mochi b{color:var(--pink)}
+.mc-card.beep{border-color:#3a86ff} .mc-card.beep b{color:#3a86ff}
+.mc-card.turn{opacity:1;box-shadow:0 4px 14px rgba(0,0,0,.14);transform:translateY(-1px)}
+.vs-badge{align-self:center;font-family:"M PLUS Rounded 1c";font-weight:800;color:var(--sub);font-size:13px}
+.winner-banner{text-align:center;font-weight:900;font-size:14px;padding:9px 10px;border-radius:12px;background:var(--panel);border:1px dashed var(--line);margin-bottom:10px;line-height:1.5}
+.winner-banner.mochi{border-color:var(--pink);color:var(--pink);border-style:solid}
+.winner-banner.beep{border-color:#3a86ff;color:#3a86ff;border-style:solid}
+.cheer-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cheer-btn{min-height:58px;border-radius:14px;border:1.5px solid;font-weight:900;font-size:15px;background:var(--panel);transition:transform .06s;line-height:1.25;padding:8px 4px}
+.cheer-btn small{display:block;font-size:12px;font-variant-numeric:tabular-nums;opacity:.85}
+.cheer-btn.mochi{border-color:var(--pink);color:var(--pink)}
+.cheer-btn.beep{border-color:#3a86ff;color:#3a86ff}
+.cheer-btn:active{transform:scale(.95)}
+.cheer-btn.pulse{outline:3px solid var(--amber);outline-offset:1px}
+.cheer-meter{display:flex;height:12px;border-radius:7px;overflow:hidden;background:var(--line);margin:9px 0 12px}
+.cheer-meter i{display:block;height:100%;transition:width .25s}
+#cheerBarMochi{background:var(--pink);width:50%}
+#cheerBarBeep{background:#3a86ff;width:50%}
+.battle-lyrics{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.battle-line{display:flex;gap:6px;align-items:baseline;padding:4px 6px;border-radius:9px;font-size:14.5px;font-weight:700;line-height:1.5;letter-spacing:0}
+.battle-line.cur-line{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.battle-line .mc-tag{flex:none;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;color:#fff}
+.battle-line.mc-mochi .mc-tag{background:var(--pink)}
+.battle-line.mc-beep .mc-tag{background:#3a86ff}
+.battle-line .mora{padding:1px 1px;border-radius:5px;color:var(--sub);transition:background .08s,color .08s}
+.battle-line .mora.sung{color:var(--ink)}
+.battle-line.mc-mochi .mora.cur{background:var(--pink);color:#fff}
+.battle-line.mc-beep .mora.cur{background:#3a86ff;color:#fff}
+.battle-line .mora.rhyme{text-decoration:underline;text-underline-offset:3px}
+
 /* ---------- SE bank ---------- */
 .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:4px;gap:4px;margin-bottom:12px}
 .seg button{flex:1;min-height:42px;border:none;border-radius:10px;background:transparent;font-weight:900;font-size:13.5px;color:var(--sub)}
@@ -216,8 +253,8 @@ footer{
 
 <main>
   <section class="lead">
-    <h1>第4版：日本語ボーカルシンセを<br>フォルマント合成で歌わせる</h1>
-    <p>外部音源もTTSも使わず、声帯音源＋母音フォルマント（F1/F2/F3）＋子音ノイズの組み立てで、日本語のモーラを歌うトラックを追加しました。歌声のしょぼさはボカロっぽい薄さとして味に寄せています。既存7プリセットと「現代的作り込み」トグルはそのままで、全8プリセットになりました。実機での聴感はまだ未確認です。</p>
+    <h1>第5版：MCバトル<br>合成音声ラップで対戦</h1>
+    <p>第4版のフォルマント歌声を「歌う」から「韻を踏んで喋る」に振り、MCもち（高めの声）とMCビープ（低めの声・旧方式ビープ音の擬人化）が日本語ラップで対戦するトラックを追加しました。BPM92のブーンバップに乗せて行末の母音で韻を踏み合い、バース中の声援ボタンで観客判定ができます。既存8プリセットはそのままで、全9プリセットになりました。実機での聴感はまだ未確認です。</p>
     <span class="unlock" id="unlockBadge">最初のタップで音声を有効化します</span>
   </section>
 
@@ -230,7 +267,7 @@ footer{
 
   <section id="bgmSection">
     <div class="sec-head"><span class="sec-num">02</span><h2>BGMプリセット × 音源 × 作り込み</h2></div>
-    <p class="sec-desc">全8種、16小節の作曲ループ。再生中に別のプリセットを押すと次の小節頭で切り替わり、音源キャラクターと作り込みは再生中でもその場で切り替えられます。プリセットを選ぶと、その曲の既定音源に戻ります。ダンス系3種とボーカル曲は骨格を保ったまま伴奏の音色だけ音源で差し替わり、歌声自体は維持されます。</p>
+    <p class="sec-desc">全9種、16小節の作曲ループ。再生中に別のプリセットを押すと次の小節頭で切り替わり、音源キャラクターと作り込みは再生中でもその場で切り替えられます。プリセットを選ぶと、その曲の既定音源に戻ります。ダンス系3種・ボーカル曲・MCバトルは骨格を保ったまま伴奏の音色だけ音源で差し替わり、歌声・ラップ自体は維持されます。</p>
     <div class="chip-head"><b>現代的作り込み</b><span>既定ON・再生中切替可</span></div>
     <div class="seg chip-seg" id="polishSeg" role="group" aria-label="現代的作り込み">
       <button type="button" data-polish="on">ON：今っぽく</button>
@@ -255,6 +292,25 @@ footer{
         <button type="button" data-vocal="only">ボーカルだけ</button>
       </div>
       <p class="vocal-note">歌詞を見ながら聞くと聞き取りの助けになります。「ボーカルだけ」は伴奏を止めて歌声だけを評価するための切替で、再生中でも切り替えられます。強度を上げるとハモリと伴奏レイヤーが増えます。</p>
+    </div>
+    <div class="battle-panel" id="battlePanel" hidden>
+      <div class="vs-row">
+        <div class="mc-card mochi" id="mcCardMochi"><b>MCもち</b><span>高めの声・明るく弾むフロー</span></div>
+        <div class="vs-badge">VS</div>
+        <div class="mc-card beep" id="mcCardBeep"><b>MCビープ</b><span>低めの声・単発ビープのライバル</span></div>
+      </div>
+      <div class="winner-banner" id="winnerBanner">16小節の終わりに、声援数で勝者を発表します</div>
+      <div class="cheer-row">
+        <button type="button" class="cheer-btn mochi" data-cheer="mochi">もちに声援<small>声援 <span id="cheerCountMochi">0</span></small></button>
+        <button type="button" class="cheer-btn beep" data-cheer="beep">ビープに声援<small>声援 <span id="cheerCountBeep">0</span></small></button>
+      </div>
+      <div class="cheer-meter" aria-hidden="true"><i id="cheerBarMochi"></i><i id="cheerBarBeep"></i></div>
+      <div class="seg chip-seg" role="group" aria-label="ラップだけ切替" style="margin-bottom:10px">
+        <button type="button" data-battle-vocal="full">伴奏あり</button>
+        <button type="button" data-battle-vocal="only">ラップだけ</button>
+      </div>
+      <div class="battle-lyrics" id="battleLyrics"></div>
+      <p class="vocal-note">バース中に声援ボタンをタップすると歓声が上がり、メーターが反応します。16小節の終わりに声援数で勝者を発表し、次のループで声援はリセットされます。下線は韻を踏む語尾です。「ラップだけ」は伴奏を止めてフローの確認用に、強度はビートのレイヤーと歓声の厚みに効きます。</p>
     </div>
     <div class="intensity">
       <div class="slider-row">
@@ -290,7 +346,7 @@ footer{
     <div class="mix-row"><label for="volBgm">BGM</label><input type="range" id="volBgm" min="0" max="100" value="75"><output id="volBgmOut">75%</output></div>
     <div class="mix-row"><label for="volSe">SE／UI</label><input type="range" id="volSe" min="0" max="100" value="90"><output id="volSeOut">90%</output></div>
     <p class="mix-note">信号経路：BGM／SE／UIバス → リバーブ・ディレイのセンド → グルーコンプ → リミッター → 天井ゲイン。ブースト系のメイクアップは入れず、ヘッドルームを確保しています。</p>
-    <button class="wide-btn" id="measureBtn" type="button">オフライン測定を実行（全8プリセット・既定音源・作り込みON／旧4種はOFF比較つき）</button>
+    <button class="wide-btn" id="measureBtn" type="button">オフライン測定を実行（全9プリセット・既定音源・作り込みON／旧4種はOFF比較つき）</button>
     <div id="measureResult"></div>
   </section>
 
@@ -298,14 +354,14 @@ footer{
     <div class="sec-head"><span class="sec-num">05</span><h2>実機で確認してほしいこと</h2></div>
     <p class="sec-desc">測定で分かるのは音割れの有無まで。良し悪しは実機の耳でしか決められないので、聴いた感想をそのまま教えてください。</p>
     <ul class="check-list">
-      <li><span class="box"></span><div><b>歌詞がそれっぽく聞こえるか</b><span>カラオケ表示を見ながら「ほしぞらを わたって ゆくよ」がモーラのリズムと母音の違いで追えるか。歌詞なしでも何となく日本語に聞こえるかも。</span></div></li>
-      <li><span class="box"></span><div><b>歌声のしょぼさが味として許容範囲か</b><span>ボカロっぽい薄さとして楽しめるか、耳障りな成分（キンキン・ブツブツ・鼻にかかりすぎ）がないか。「ボーカルだけ」で素の歌声も確認を。</span></div></li>
-      <li><span class="box"></span><div><b>伴奏とのバランス</b><span>歌が伴奏に埋もれていないか、逆に浮きすぎていないか。強度を上げたときのハモリの量と、スマホスピーカーでも歌が聞き取れるかも。</span></div></li>
-      <li><span class="box"></span><div><b>ボーカル曲×音源キャラクター</b><span>NES／SNES／FMに切り替えて、歌声を維持したまま伴奏の音色差し替えとして成立しているか。</span></div></li>
+      <li><span class="box"></span><div><b>ラップとして成立しているか</b><span>MCバトルを再生して、16分グリッドのフローとアクセントで「喋って韻を踏んでいる」感じが出ているか。もち（高め）とビープ（低め）の声の区別がつくかも。</span></div></li>
+      <li><span class="box"></span><div><b>韻が聞き取れるか</b><span>カラオケ表示の下線（おわり／おどり／ひかり…、ビープ連呼、チップ）が、語尾の伸ばしとエコーで「踏んだ」感じに聞こえるか。歌詞なしでも母音の揃いが分かるかも。</span></div></li>
+      <li><span class="box"></span><div><b>声援判定の楽しさ</b><span>バース中に声援ボタンを連打して、歓声のスウェルとメーターの反応、パンチラインでの歓声、16小節終わりの勝者発表までが気持ちよく回るか。</span></div></li>
+      <li><span class="box"></span><div><b>MCバトル×音源・ラップだけ</b><span>NES／SNES／FMで伴奏（チョップ／ドラム／ベース）の音色差し替えとして成立しているか。「ラップだけ」でフロー単体も確認を。ビープの合いの手（ピッ・ポッ）がうるさすぎないかも。</span></div></li>
       <li><span class="box"></span><div><b>作り込みON/OFFの差と好み</b><span>再生しながらトグルを切り替えて、ONが「近年のレトロ音源系の今っぽさ」に寄ったか。チップ感が薄まっていないかも。</span></div></li>
       <li><span class="box"></span><div><b>ダンス系3種のジャンルらしさ</b><span>アートコアDnBのブレイク→ドロップ、デトロイトテクノの深さ、音ゲーEDMのビルド→ドロップがそれぞれ成立しているか。</span></div></li>
       <li><span class="box"></span><div><b>スマホスピーカーでの低音</b><span>リースベース、デトロイトのサブ、EDMのオフビートベースがスピーカーでも「聞こえる」か。イヤホンとの印象差も。</span></div></li>
-      <li><span class="box"></span><div><b>連打時の音割れ・SEとの共存</b><span>作り込みONのBGM（ボーカル曲含む）中に爆発やヒットを連打して、歪み・ブツブツ・埋もれがないか。</span></div></li>
+      <li><span class="box"></span><div><b>連打時の音割れ・SEとの共存</b><span>作り込みONのBGM（MCバトルで声援連打中を含む）中に爆発やヒットを連打して、歪み・ブツブツ・埋もれがないか。</span></div></li>
     </ul>
   </section>
 
@@ -323,6 +379,7 @@ footer{
         <li>現代的作り込み（既定ON）：サブサイン＋パンチ層、サイドチェイン風ポンピング、短い左右ディレイのワイドニング＋緩いコーラス、フレーズ末のディレイ・スロー、セクションのフィルタ開閉、ライザー／インパクト／ブレイク（12小節目末尾で音を抜く）／フィル変化、オクターブハモリ、±6msとベロシティのヒューマナイズ、BGMバスのみの軽いサチュレーション＋ビットクラッシュ味付け。OFFで第2版の純粋レトロに戻ります。マスター前ブーストは入れず、天井ゲインは維持しています。</li>
         <li>ダンス系3種：アートコアDnB（BPM174、アーメン風チョップ＋ゴーストスネア＋シャッフルハット、リースベース、ピアノ／ストリングス、ボーカルチョップ風フォルマント）、デトロイトテクノ（BPM128、四つ打ち＋裏拍オープンハット＋ライド、マイナー9thスタブ＋ディレイ、転がるサブ、緩いフィルタ開閉）、音ゲーEDM（BPM150、スーパーソウ、ポンピング、ライザー＋スネアロール＋無音のタメ→ドロップ）。音源切替ではリズムとプロダクションの骨格を保ち、リード／ベース／スタブの音色だけ差し替えます。</li>
         <li>日本語ボーカルシンセ（第4版）：声帯音源（ノコギリ波＋軽いローパス、デチューン重ねの薄いコーラス）→母音ごとの並列バンドパス3基（F1/F2/F3、女性寄りに約1.15倍、遷移は滑らかに補間）→エンベロープ。子音はさ行・しのハイパスノイズ、た・か行の破裂バースト＋無音のタメ、ま・な行の鼻音モーフ、ら行のタップ、は行の息ノイズで簡易表現し、促音「っ」は無音。遅れてかかるビブラート、音程間のポルタメント、フレーズ末の息継ぎ、リバーブ＋付点8分ディレイで薄さを味にしています。歌詞はオリジナルをモーラ単位で音符に割り当て、カラオケ表示と「ボーカルだけ」切替つき。強度で3度上のハモリと伴奏レイヤーが増えます。実機の聴感は未確認です。</li>
+        <li>MCバトル（第5版）：フォルマント合成をラップ用に調整（モーラを16分グリッド配置、アクセントでピッチと音量を跳ね上げ、子音ノイズ／バーストを強調、韻の語尾を伸ばしてエコー反響）。MCもち＝基本周波数約200Hz・フォルマント1.15倍、MCビープ＝約110Hz・0.85倍＋方形波寄りの声帯音源で合いの手に単発ビープ。BPM92ブーンバップ（太いキック／スネア、ジャズコードチョップ、サブベース、ヴァイナルノイズ、スクラッチ風ノイズ）、イントロ2小節→もち4→ビープ4→もち3→ビープ3小節で、行末母音の韻とキーワードの応酬は完全オリジナル歌詞。声援ボタンは歓声ノイズのスウェル＋メーター、16小節終わりに勝者発表してリセット。強度でビートのレイヤーと歓声の厚み、「ラップだけ」で伴奏ミュート、音源切替は伴奏側に効きます。実機の聴感は未確認です。</li>
         <li>タブが非表示になると自動で止まり、戻ると再開します。</li>
       </ul>
     </details>
@@ -380,7 +437,14 @@ const KANA_MAP = {   // かな -> [子音, 母音]
   "ば":["b","a"],"び":["b","i"],"ぶ":["b","u"],"べ":["b","e"],"ぼ":["b","o"],
   "ぱ":["p","a"],"ぴ":["p","i"],"ぷ":["p","u"],"ぺ":["p","e"],"ぽ":["p","o"],
   "リ":["r","i"],"ズ":["z","u"],"ム":["m","u"],
+  "ゃ":["y","a"],"ゅ":["y","u"],"ょ":["y","o"],
+  "ぁ":["","a"],"ぃ":["","i"],"ぅ":["","u"],"ぇ":["","e"],"ぉ":["","o"],
 };
+/* カタカナは対応するひらがなの読みを流用（ビープ／マイク等を表示用に） */
+for (const k of Object.keys(KANA_MAP)) {
+  const kata = String.fromCharCode(k.charCodeAt(0) + 0x60);
+  if (!KANA_MAP[kata]) KANA_MAP[kata] = KANA_MAP[k];
+}
 
 class SoundEngine {
   constructor(ctx, opts) {
@@ -600,42 +664,43 @@ class SoundEngine {
     if (cons === "Q") return;                    // 促音「っ」：無音のタメ
     const ctx = this.ctx, f = mf(midi);
     const dest = this.dest.bgmWet;               // リバーブ＋付点8分ディレイで薄く広げる
+    const cg = opts.consBoost || 1;              // ラップでは子音を強調して言葉の輪郭を出す
     /* 子音の長さと母音開始位置 */
-    const consDur = { s: .075, sh: .085, ch: .07, z: .05, ts: .06, t: .055, k: .06, p: .055,
-      h: .065, m: .075, n: .07, N: .09, r: .045, w: .04, y: .04, b: .04, d: .04, g: .045 }[cons] || 0;
+    const consDur = ({ s: .075, sh: .085, ch: .07, z: .05, ts: .06, t: .055, k: .06, p: .055,
+      h: .065, m: .075, n: .07, N: .09, r: .045, w: .04, y: .04, b: .04, d: .04, g: .045 }[cons] || 0) * (opts.rap ? .82 : 1);   // ラップは子音を締めて16分グリッドに乗せる
     const voicedEarly = ["z", "b", "d", "g", "m", "n", "N", "w", "y", "r"].includes(cons);
     const tv = t + (voicedEarly ? consDur * .45 : consDur);   // 母音の立ち上がり
     const end = t + Math.max(dur, consDur + .09);
     /* --- 子音の簡易表現 --- */
     if (cons === "s" || cons === "sh" || cons === "ch" || cons === "ts") {
-      this.noise({ t, dur: consDur + .03, gain: .055 * vel, dest, filterType: "highpass",
+      this.noise({ t, dur: consDur + .03, gain: .055 * cg * vel, dest, filterType: "highpass",
         freq: cons === "sh" || cons === "ch" ? 3400 : 5200, attack: .012, sustain: .6, decayTau: .03 });
       if (cons === "sh" || cons === "ch")
-        this.noise({ t, dur: consDur + .02, gain: .03 * vel, dest, filterType: "bandpass", freq: 2600, Q: 1.2, attack: .01 });
+        this.noise({ t, dur: consDur + .02, gain: .03 * cg * vel, dest, filterType: "bandpass", freq: 2600, Q: 1.2, attack: .01 });
     } else if (cons === "z") {
-      this.noise({ t, dur: consDur + .04, gain: .026 * vel, dest, filterType: "bandpass", freq: 4800, Q: .9, attack: .01 });
+      this.noise({ t, dur: consDur + .04, gain: .026 * cg * vel, dest, filterType: "bandpass", freq: 4800, Q: .9, attack: .01 });
     } else if (cons === "t" || cons === "k" || cons === "p") {
       // 破裂バースト（直前は無音のタメ）
-      this.noise({ t: tv - .012, dur: .035, gain: .06 * vel, dest, filterType: "bandpass",
+      this.noise({ t: tv - .012, dur: .035, gain: .06 * cg * vel, dest, filterType: "bandpass",
         freq: cons === "k" ? 2300 : cons === "p" ? 1100 : 3800, Q: 1.1, attack: .002 });
     } else if (cons === "h") {
-      this.noise({ t, dur: consDur + .05, gain: .034 * vel, dest, filterType: "bandpass",
+      this.noise({ t, dur: consDur + .05, gain: .034 * cg * vel, dest, filterType: "bandpass",
         freq: 1500, Q: .8, attack: .02, sustain: .5, decayTau: .04 });
     } else if (cons === "m" || cons === "n" || cons === "N") {
       // 鼻音モーフ：低域だけのうなりから母音へ
-      this.tone({ t, type: "triangle", freq: f, dur: consDur + .05, gain: .075 * vel, dest,
+      this.tone({ t, type: "triangle", freq: f, dur: consDur + .05, gain: .075 * cg * vel, dest,
         attack: .015, filterFreq: 520, sustain: .8, decayTau: .05, release: .04 });
-      this.tone({ t, type: "sine", freq: 250, dur: consDur + .04, gain: .03 * vel, dest, attack: .015, sustain: .7, release: .04 });
+      this.tone({ t, type: "sine", freq: 250, dur: consDur + .04, gain: .03 * cg * vel, dest, attack: .015, sustain: .7, release: .04 });
     } else if (cons === "r") {
-      this.noise({ t: t + .01, dur: .025, gain: .02 * vel, dest, filterType: "bandpass", freq: 2400, Q: 1.4 });
+      this.noise({ t: t + .01, dur: .025, gain: .02 * cg * vel, dest, filterType: "bandpass", freq: 2400, Q: 1.4 });
     } else if (cons === "b" || cons === "d" || cons === "g") {
-      this.tone({ t, type: "sine", freq: f, dur: consDur + .03, gain: .045 * vel, dest,
+      this.tone({ t, type: "sine", freq: f, dur: consDur + .03, gain: .045 * cg * vel, dest,
         attack: .01, filterFreq: 700, sustain: .7, release: .03 });
-      this.noise({ t: tv - .01, dur: .025, gain: .03 * vel, dest, filterType: "bandpass", freq: 2600, Q: 1.2 });
+      this.noise({ t: tv - .01, dur: .025, gain: .03 * cg * vel, dest, filterType: "bandpass", freq: 2600, Q: 1.2 });
     }
     /* --- 声帯音源 --- */
     const srcGain = ctx.createGain(); srcGain.gain.value = .85;
-    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5400; lp.Q.value = .4;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = opts.lpFreq || 5400; lp.Q.value = .4;
     srcGain.connect(lp);
     const oscs = [];
     const mkOsc = (type, detune, gain) => {
@@ -643,7 +708,7 @@ class SoundEngine {
       // ポルタメント：直前の音程から滑らかに移動。フレーズ頭は軽くしゃくり上げる
       const fromF = opts.prevMidi != null ? mf(opts.prevMidi) : f * .978;
       osc.frequency.setValueAtTime(fromF, tv);
-      osc.frequency.exponentialRampToValueAtTime(f, tv + Math.min(.09, dur * .35));
+      osc.frequency.exponentialRampToValueAtTime(f, tv + Math.min(opts.porta || .09, dur * .35));
       if (cons === "r") {   // ら行のタップ：音程が一瞬沈む
         osc.frequency.setValueAtTime(f * .93, tv);
         osc.frequency.exponentialRampToValueAtTime(f, tv + .05);
@@ -654,28 +719,29 @@ class SoundEngine {
       oscs.push(osc);
       return osc;
     };
-    const main = mkOsc("sawtooth", 0, .72);
-    if (!opts.harmony) mkOsc("sawtooth", 7, .34);        // 薄いコーラス層
+    const squareVoice = opts.wave === "square";          // MCビープ：方形波寄りの声帯音源
+    const main = mkOsc(squareVoice ? "square" : "sawtooth", 0, squareVoice ? .46 : .72);
+    if (!opts.harmony) mkOsc("sawtooth", 7, squareVoice ? .26 : .34);   // 薄いコーラス層
     mkOsc("triangle", 0, .30);                            // 基音の芯（スマホでも聞こえる）
     /* 遅れてかかるビブラート */
     const lfo = ctx.createOscillator(); lfo.frequency.value = 5.4;
     const lfoGain = ctx.createGain();
     lfoGain.gain.setValueAtTime(0, tv);
-    lfoGain.gain.linearRampToValueAtTime(dur > .45 ? 20 : 9, tv + .34);
+    lfoGain.gain.linearRampToValueAtTime(opts.rap ? (dur > .35 ? 8 : 0) : (dur > .45 ? 20 : 9), tv + (opts.rap ? .2 : .34));
     lfo.connect(lfoGain);
     for (const osc of oscs) lfoGain.connect(osc.detune);
     /* --- 母音フォルマント（並列バンドパス3基） --- */
     const out = ctx.createGain();
-    const peak = (opts.harmony ? .105 : .17) * vel;
-    const atk = vowel === "i" || vowel === "u" ? .02 : .03;
+    const peak = (opts.harmony ? .105 : opts.rap ? .185 : .17) * vel;
+    const atk = opts.rap ? .013 : (vowel === "i" || vowel === "u" ? .02 : .03);
     out.gain.setValueAtTime(0, tv);
     out.gain.linearRampToValueAtTime(peak, tv + atk);
     out.gain.setTargetAtTime(peak * .84, tv + atk, .09);
     out.gain.setTargetAtTime(0, Math.max(tv + atk, end - .055), .018);
-    const formants = VOWEL_FORMANTS[vowel].map(x => x * 1.15);
+    const formants = VOWEL_FORMANTS[vowel].map(x => x * (opts.formantScale || 1.15));
     const prevFormants = (VOWEL_FORMANTS[opts.prevVowel] ||
       (cons === "w" ? VOWEL_FORMANTS.u : cons === "y" ? VOWEL_FORMANTS.i : VOWEL_FORMANTS[vowel]))
-      .map(x => x * 1.15);
+      .map(x => x * (opts.formantScale || 1.15));
     const amps = [1, .52, .26], qs = [5.5, 8, 11];
     formants.forEach((freq, i) => {
       const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = qs[i];
@@ -684,10 +750,43 @@ class SoundEngine {
       const g = ctx.createGain(); g.gain.value = amps[i];
       lp.connect(bp); bp.connect(g); g.connect(out);
     });
-    this.route(out, dest, opts.harmony ? .28 : 0);
+    this.route(out, dest, opts.pan != null ? opts.pan : (opts.harmony ? .28 : 0));
     for (const osc of oscs) { osc.start(tv); osc.stop(end + .12); }
     lfo.start(tv); lfo.stop(end + .12);
     return main;
+  }
+
+  /* MCビープの合いの手：旧方式の単発ビープ（ピッ・ポッ） */
+  beepAdlib(t, freq, vel) {
+    this.tone({ t, type: "square", freq, dur: .09, gain: .085 * vel, dest: this.dest.bgmWet,
+      attack: .002, filterFreq: 3400, pan: .3 });
+    this.tone({ t, type: "sine", freq: freq * 2, dur: .06, gain: .025 * vel, dest: this.dest.bgmWet,
+      attack: .002, pan: .3 });
+  }
+
+  /* スクラッチ風ノイズ：バンドパスを往復させる */
+  scratch(t, vel) {
+    for (let i = 0; i < 4; i++) {
+      const up = i % 2 === 0;
+      this.noise({ t: t + i * .105, dur: .1, gain: .065 * vel, dest: this.dest.bgmWet,
+        filterType: "bandpass", freq: up ? 750 : 2500, freqEnd: up ? 2500 : 750, Q: 2.2,
+        attack: .012, sustain: .7, decayTau: .04, pan: i % 2 ? .25 : -.25 });
+    }
+    this.noise({ t, dur: .42, gain: .02 * vel, dest: this.dest.bgmWet,
+      filterType: "highpass", freq: 5200, attack: .02, sustain: .5, decayTau: .15 });
+  }
+
+  /* 観客の歓声：帯域ノイズのスウェル＋拍手＋口笛。dest省略時はBGMバス */
+  crowdCheer(t, vel, pan, dest) {
+    dest = dest || this.dest.bgmWet;
+    for (const [freq, g] of [[720, .05], [1150, .042], [1650, .03]])
+      this.noise({ t, dur: 1.15, gain: g * vel, dest, filterType: "bandpass", freq, Q: .55,
+        attack: .16, sustain: .55, decayTau: .34, pan: pan || 0 });
+    for (let i = 0; i < 6; i++)
+      this.noise({ t: t + .06 + i * .095 + (i % 3) * .017, dur: .045, gain: .02 * vel, dest,
+        filterType: "bandpass", freq: 1450, Q: 1.5, attack: .004, pan: (pan || 0) + (i % 2 ? .2 : -.2) });
+    this.tone({ t: t + .1, type: "sine", freq: 2150, freqEnd: 2650, slideDur: .28, dur: .34,
+      gain: .008 * vel, dest, attack: .05, pan: pan || 0 });
   }
 
   /* リースベース：デチューンしたノコギリ波＋ローパスのうねり＋サブ */
@@ -1625,10 +1724,83 @@ const PRESETS = [
     ],
     lyricLines: [[0,1],[2,3],[4,5],[6,7],[8,9],[10,11],[12,13],[14,15]],
   },
+  {
+    id: "mc", name: "MCバトル", color: "#ff5d8f", bpm: 92, keyPc: 2, chipDefault: "modern",
+    genre: "mc", group: "MCバトル（第5版で追加）",
+    desc: "MCもち（高めの声）vs MCビープ（低めの声・旧方式ビープ音のライバル）が、BPM92ブーンバップで日本語ラップ対戦。行末の母音で韻を踏み合い、声援ボタンで観客判定できます。音源切替は伴奏だけに効き、ラップは維持されます。既定音源はモダン。",
+    meta: "BPM 92 ・ Dマイナー ・ ブーンバップ＋フォルマントラップ ・ 既定 モダン",
+    icon: "M4 10v4h4l5 5V5L8 10H4zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM15 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z",
+    style: { drums: "boombap", bass: "sub", arp: "pluck", lead: "piano" },
+    layers: ["ラップ＋ジャズチョップ", "スウィングハット", "サブベース", "ブーンバップドラム", "歓声／スクラッチ"],
+    chords: [
+      CH("Dm9",2,50,"min9"), CH("Dm9",2,50,"min9"), CH("B♭maj9",10,46,"maj9"), CH("A7",9,45,"dom7"),
+      CH("Dm9",2,50,"min9"), CH("Dm9",2,50,"min9"), CH("B♭maj9",10,46,"maj9"), CH("A7",9,45,"dom7"),
+      CH("Gm9",7,43,"min9"), CH("B♭maj9",10,46,"maj9"), CH("Dm9",2,50,"min9"), CH("A7",9,45,"dom7"),
+      CH("Dm9",2,50,"min9"), CH("B♭maj9",10,46,"maj9"), CH("Gm9",7,43,"min9"), CH("A7",9,45,"dom7"),
+    ],
+    /* 完全オリジナル歌詞。イントロ2小節→もち4→ビープ4→もち3→ビープ3。
+       行末の母音で韻（おわり系／ビープ連呼／チップ）を踏み、
+       相手のキーワード（おわり・ひかり・ビープ・チップ）を受けて返す応酬。 */
+    rapLines: [
+      { mc: "mochi", intro: true, text: "えむしーもち さんじょう" },
+      { mc: "beep", intro: true, text: "えむしー ビープ とうじょう" },
+      { mc: "mochi", text: "たんぱつ ビープ じだいの おわり" },
+      { mc: "mochi", text: "マイク にぎれば フロアが おどり" },
+      { mc: "mochi", text: "フォルマント こえの ひかり" },
+      { mc: "mochi", punch: true, text: "しょぼさも あじだ もちが あがり" },
+      { mc: "beep", text: "おわりだなんて はやいぜ ビープ" },
+      { mc: "beep", text: "しかくい はで ささる ビープ" },
+      { mc: "beep", text: "ひかりの うらで ひびく ビープ" },
+      { mc: "beep", punch: true, text: "ふめつの でんせつ ビープ ビープ" },
+      { mc: "mochi", text: "ビープ ビープ うるさい チップ" },
+      { mc: "mochi", text: "ネスも エフエムも おなじ チップ" },
+      { mc: "mochi", punch: true, text: "しちょう ラボで きたえた チップ" },
+      { mc: "beep", text: "チップの ゆめを みせる ビープ" },
+      { mc: "beep", text: "ウェブ オーディオ ならす ビープ" },
+      { mc: "beep", punch: true, text: "こえの おおきさ きめる ビープ" },
+    ],
+  },
 ];
 /* ボーカル曲の melody は vocal から導出（他プリセットと同じ形に揃える） */
 for (const p of PRESETS) if (p.vocal)
   p.melody = p.vocal.map(bar => bar.map(([s, m, d]) => [s, m, d]));
+
+/* MCバトルの声：もち＝約200Hz・フォルマント1.15倍、ビープ＝約110Hz・0.85倍＋方形波寄り */
+const MC_VOICES = {
+  mochi: { name: "MCもち", base: 55, formantScale: 1.15, pan: -.18, wave: "sawtooth", lpFreq: 5600 },
+  beep: { name: "MCビープ", base: 45, formantScale: .85, pan: .18, wave: "square", lpFreq: 3800 },
+};
+/* 歌詞1行を16分グリッドのモーラ列に変換する。
+   本文はステップ0〜11に散らし（休符で跳ねる）、韻の語尾3モーラは12〜14に置いて伸ばす。 */
+function parseRapLine(line, bar) {
+  const morae = [];
+  for (const word of line.text.split(" "))
+    [...word].forEach((kana, i, arr) => morae.push({ kana, space: i === arr.length - 1 }));
+  const n = morae.length, rhymeCount = 3, body = n - rhymeCount;
+  const contour = line.mc === "mochi"
+    ? [0, 2, 1, 2, 0, 1, -1, 0, 2, 1, 0, 1, 2, 0, 1, 2]
+    : [0, 0, 1, 0, -1, 0, 0, 1, 0, -1, 0, 1, 0, 0, 1, 0];
+  const notes = morae.map((m, i) => {
+    const rhyme = i >= body;
+    let step;
+    if (line.intro) step = Math.round(i * 14 / Math.max(1, n - 1));
+    else if (rhyme) step = 12 + (i - body);
+    else step = body <= 1 ? 0 : Math.round(i * 11 / (body - 1));
+    const accent = step % 4 === 0 || rhyme;
+    let midi = MC_VOICES[line.mc].base + contour[i % contour.length] + (accent && !rhyme ? 2 : 0);
+    if (rhyme) midi = MC_VOICES[line.mc].base + [4, 2, line.punch ? 5 : 3][i - body];
+    return {
+      step, midi, kana: m.kana, space: m.space, rhyme, accent,
+      durSteps: i === n - 1 ? 2.2 : rhyme ? 1.15 : .95,
+      vel: (rhyme ? 1.14 : accent ? 1.1 : .93) * (line.mc === "beep" ? 1.04 : 1),
+    };
+  });
+  return { mc: line.mc, intro: !!line.intro, punch: !!line.punch, notes };
+}
+for (const p of PRESETS) if (p.rapLines) {
+  p.rapBars = p.rapLines.map((line, bar) => parseRapLine(line, bar));
+  p.melody = p.rapBars.map(b => b.notes.map(n => [n.step, n.midi, n.durSteps]));
+}
 
 /* 決定的な疑似乱数（ヒューマナイズ用。測定でも再現する） */
 function hash01(a, b, c) {
@@ -1923,6 +2095,112 @@ function scheduleVocalStep(engine, preset, bar, step, t, intensity, mode, polish
   }
 }
 
+/* MCバトル曲の編曲。BPM92ブーンバップ＋フォルマントラップ。
+   ラップの声は音源キャラクターによらず維持し、伴奏の音色だけ差し替える。
+   強度：ビートのレイヤーと歓声の厚み。「ラップだけ」で伴奏を止める。 */
+function scheduleMcStep(engine, preset, bar, step, t, intensity, mode, polish) {
+  const sec = 60 / preset.bpm / 4;
+  const chord = preset.chords[bar];
+  const nextChord = preset.chords[(bar + 1) % 16];
+  const pad = padMidis(chord);
+  const hatG = smooth(intensity, .08, .35);
+  const bassG = smooth(intensity, .22, .5);
+  const drumG = smooth(intensity, .35, .65);
+  const arpG = smooth(intensity, .5, .85);
+  const line = preset.rapBars[bar];
+  const voice = MC_VOICES[line.mc];
+  const swing = step % 2 ? sec * .16 : 0;          // ブーンバップのスウィング
+  const rapSwing = step % 2 ? sec * .07 : 0;
+  const D = (kind, vel, big, midi, dt) => engine.chipDrum(kind, t + (dt || 0), vel, mode, big, midi);
+  const capBass = m => { while (m > 50) m -= 12; return m; };
+  const root = capBass(chord.bass);
+  const approach = capBass(nextChord.bass - 1);
+  const crowdAmt = .35 + .65 * intensity;
+
+  /* --- ラップ（モーラ単位） --- */
+  const notes = line.notes;
+  const idx = notes.findIndex(n => n.step === step);
+  if (idx >= 0) {
+    const note = notes[idx];
+    let prev = idx > 0 ? notes[idx - 1] : null;
+    if (!prev && bar > 0 && preset.rapBars[bar - 1].mc === line.mc) {
+      const prevNotes = preset.rapBars[bar - 1].notes;
+      prev = prevNotes[prevNotes.length - 1];
+    }
+    const legato = prev && prev.kana !== "っ" && note.step - (idx > 0 ? prev.step : -2) <= 3;
+    const opts = {
+      rap: true, formantScale: voice.formantScale, pan: voice.pan, wave: voice.wave,
+      lpFreq: voice.lpFreq, consBoost: 1.7, porta: .035,
+      prevMidi: legato ? prev.midi : null,
+      prevVowel: legato && KANA_MAP[prev.kana] ? KANA_MAP[prev.kana][1] : null,
+    };
+    engine.singMora(t + rapSwing, note.midi, note.durSteps * sec * .98, note.kana, note.vel, opts);
+    /* 韻の語尾はディレイスローで反響させる */
+    if (idx === notes.length - 1 && note.kana !== "っ") {
+      engine.singMora(t + sec * 3, note.midi, sec * 1.7, note.kana, note.vel * .3,
+        { ...opts, pan: -voice.pan, prevMidi: note.midi });
+      if (line.punch)
+        engine.singMora(t + sec * 6, note.midi, sec * 1.7, note.kana, note.vel * .16,
+          { ...opts, pan: voice.pan, prevMidi: note.midi });
+    }
+  }
+  /* MCビープの合いの手（ピッ・ポッ）。もちのパンチラインには野次ビープ */
+  if (step === 15 && line.mc === "beep")
+    engine.beepAdlib(t, bar % 2 ? 1320 : 880, .85);
+  if (bar === 1 && step === 13) engine.beepAdlib(t, 880, .7);
+  if (bar === 5 && step === 15) engine.beepAdlib(t, 660, .55);
+
+  if (engine.vocalOnly) return;   // ラップだけ：伴奏を止める
+
+  /* --- 歓声：イントロとパンチライン --- */
+  if (bar === 0 && step === 0) engine.crowdCheer(t, .55 * crowdAmt, 0);
+  if (line.punch && step === 12)
+    engine.crowdCheer(t, (bar === 15 ? 1.05 : .8) * crowdAmt, voice.pan * 1.6);
+  /* スクラッチ：バースの切れ目 */
+  if ([1, 5, 9, 12, 15].includes(bar) && step === 14)
+    engine.scratch(t, (.45 + .55 * arpG) * (polish ? 1 : .7));
+
+  /* --- ブーンバップ伴奏 --- */
+  if (step === 0) {
+    engine.setBgmFilter(polish ? [5600, 6800, 8200, 7200][Math.floor(bar / 4)] : 18000, t);
+    /* ヴァイナルノイズ */
+    engine.noise({ t, dur: sec * 16, gain: .011 * crowdAmt, dest: engine.dest.bgmWet,
+      filterType: "lowpass", freq: 3800, attack: .05, sustain: .8, decayTau: .8 });
+  }
+  if (hash01(bar, step, 31) < .16)   // パチパチというクラックル
+    engine.noise({ t: t + swing, dur: .012, gain: .018 * crowdAmt, dest: engine.dest.bgmWet,
+      filterType: "highpass", freq: 4200 });
+  /* ジャズピアノ風コードチョップ（音源で音色差し替え） */
+  const chopSteps = bar % 2 ? [0, 6, 10] : [0, 7, 10];
+  if (chopSteps.includes(step)) {
+    const v = (.5 + .5 * intensity);
+    if (mode === "nes") {
+      const ai = [0, 2, 1, 3][chopSteps.indexOf(step) % 4];
+      engine.chipArp(t + swing, pad[ai % pad.length] + 12, .8 * v, mode, "pluck", step);
+    } else {
+      engine.chordStab(t + swing, pad.slice(0, 4), .95 * v, mode, 1700);
+    }
+  }
+  if (mode === "nes" && step % 2 === 0)   // NESは高速アルペジオで和音を暗示
+    engine.chipArp(t + swing, pad[[0, 1, 2, 3, 2, 1, 2, 3][step / 2] % pad.length] + 12,
+      .34 + .4 * arpG, mode, "pluck", step);
+  /* ドラム：太いキックとスネア、スウィングハット */
+  const drumBase = .32 + .68 * drumG;
+  if ([0, 7, 10].includes(step)) {
+    D("kick", (step === 7 ? .82 : 1) * drumBase, true, null, swing);
+    if (polish) engine.pump(t + swing, .12, sec * 3);
+  }
+  if (step === 4 || step === 12) D("snare", .98 * drumBase, true, null, swing);
+  if (bar % 4 === 3 && step === 15) D("snare", .3 * drumBase, false, null, swing);   // ゴースト
+  if (step % 2 === 0) D("hat", (step % 4 === 2 ? .9 : .55) * (.3 + .7 * hatG), step === 14, null, swing);
+  if (step % 2 === 1 && arpG > 0) D("hat", .34 * arpG, false, null, swing);
+  /* サブベース */
+  const bassBase = .35 + .65 * bassG;
+  if (step === 0) engine.chipBass(t, root, sec * 6.5, .95 * bassBase, mode, true);
+  if (step === 10) engine.chipBass(t + swing, root + (bar % 2 ? 3 : 0), sec * 3, .8 * bassBase, mode, true);
+  if (step === 14) engine.chipBass(t + swing, approach, sec * 1.8, .6 * bassBase, mode, true);
+}
+
 /* 1ステップ（16分音符）分の編曲をスケジュールする。
    強度でレイヤーが増減し、音源キャラクター（modern/nes/snes/fm）で
    音色と編曲ルールが切り替わる。作曲面は全モード共通：
@@ -1931,6 +2209,7 @@ function scheduleBgmStep(engine, preset, bar, step, t, intensity, mode, polish) 
   mode = mode || "modern";
   polish = polish !== false;
   if (preset.genre === "vocal") { scheduleVocalStep(engine, preset, bar, step, t, intensity, mode, polish); return; }
+  if (preset.genre === "mc") { scheduleMcStep(engine, preset, bar, step, t, intensity, mode, polish); return; }
   if (preset.genre) { scheduleGenreStep(engine, preset, bar, step, t, intensity, mode, polish); return; }
   const sec = 60 / preset.bpm / 4;
   const chord = preset.chords[bar];
@@ -2126,6 +2405,7 @@ const state = {
   chip: PRESETS[0].chipDefault,
   volumes: { master: .8, bgm: .75, se: .9 },
   step: 0, nextStepTime: 0, timer: null,
+  cheers: { mochi: 0, beep: 0 }, lastCheerAt: { mochi: 0, beep: 0 }, mcBars: 0,
 };
 try {
   const saved = JSON.parse(localStorage.getItem("soundLabVolumesV1") || "null");
@@ -2190,6 +2470,7 @@ function buildPresets() {
   document.querySelectorAll("[data-preset]").forEach(card => card.addEventListener("click", () => {
     const p = PRESETS.find(x => x.id === card.dataset.preset);
     ensureAudio();
+    if (p.rapLines && state.preset.id !== "mc") resetCheers();
     setChip(p.chipDefault, p);   // プリセットの既定音源に戻す
     if (!state.playing) { state.preset = p; startBgm(); }
     else if (p.id === state.preset.id) { state.pending = null; refreshTransport(); }
@@ -2235,12 +2516,109 @@ function setVocalOnlyUI(only) {
     btn.classList.toggle("sel", sel);
     btn.classList.toggle("new-sel", sel && only);
   });
+  document.querySelectorAll("[data-battle-vocal]").forEach(btn => {
+    const sel = (btn.dataset.battleVocal === "only") === only;
+    btn.classList.toggle("sel", sel);
+    btn.classList.toggle("new-sel", sel && only);
+  });
   if (state.engine) state.engine.vocalOnly = only;
 }
 function buildVocalSeg() {
   document.querySelectorAll("[data-vocal]").forEach(btn =>
     btn.addEventListener("click", () => { ensureAudio(); setVocalOnlyUI(btn.dataset.vocal === "only"); }));
+  document.querySelectorAll("[data-battle-vocal]").forEach(btn =>
+    btn.addEventListener("click", () => { ensureAudio(); setVocalOnlyUI(btn.dataset.battleVocal === "only"); }));
   setVocalOnlyUI(state.vocalOnly);
+}
+/* MCバトル：歌詞カラオケ表示・声援・勝者判定 */
+function buildBattleLyrics() {
+  const p = PRESETS.find(x => x.rapBars);
+  let order = 0;
+  $("battleLyrics").innerHTML = p.rapBars.map((line, bar) => {
+    let html = "";
+    for (const n of line.notes) {
+      html += `<span class="mora${n.rhyme ? " rhyme" : ""}" data-bmora="${bar}-${n.step}" data-order="${order++}">${n.kana}</span>`;
+      if (n.space) html += " ";
+    }
+    return `<div class="battle-line mc-${line.mc}" data-bline="${bar}">` +
+      `<span class="mc-tag">${line.mc === "mochi" ? "もち" : "ビープ"}</span><span>${html}</span></div>`;
+  }).join("");
+}
+function highlightBattle(bar, step) {
+  const cur = document.querySelector(`#battleLyrics .mora[data-bmora="${bar}-${step}"]`);
+  if (!cur) return;
+  const curOrder = +cur.dataset.order;
+  document.querySelectorAll("#battleLyrics .mora").forEach(sp => {
+    sp.classList.toggle("cur", sp === cur);
+    sp.classList.toggle("sung", +sp.dataset.order < curOrder);
+  });
+  document.querySelectorAll("#battleLyrics .battle-line").forEach(el =>
+    el.classList.toggle("cur-line", +el.dataset.bline === bar));
+}
+function clearBattleHighlight() {
+  document.querySelectorAll("#battleLyrics .mora").forEach(sp => sp.classList.remove("cur", "sung"));
+  document.querySelectorAll("#battleLyrics .battle-line").forEach(el => el.classList.remove("cur-line"));
+  $("mcCardMochi").classList.remove("turn");
+  $("mcCardBeep").classList.remove("turn");
+}
+function refreshBattlePanel() {
+  const p = state.pending || state.preset;
+  $("battlePanel").hidden = !p.rapBars;
+}
+function refreshCheerMeter() {
+  const { mochi, beep } = state.cheers;
+  $("cheerCountMochi").textContent = mochi;
+  $("cheerCountBeep").textContent = beep;
+  const total = mochi + beep;
+  $("cheerBarMochi").style.width = (total ? mochi / total * 100 : 50) + "%";
+  $("cheerBarBeep").style.width = (total ? beep / total * 100 : 50) + "%";
+}
+function resetCheers() {
+  state.cheers = { mochi: 0, beep: 0 };
+  const banner = $("winnerBanner");
+  banner.textContent = "16小節の終わりに、声援数で勝者を発表します";
+  banner.className = "winner-banner";
+  refreshCheerMeter();
+}
+function announceBattle() {
+  const { mochi, beep } = state.cheers;
+  const banner = $("winnerBanner");
+  if (mochi === beep) {
+    banner.textContent = `引き分け！（声援 もち ${mochi} - ビープ ${beep}）次のループで決着を`;
+    banner.className = "winner-banner";
+  } else if (mochi > beep) {
+    banner.textContent = `MCもちの勝ち！（声援 もち ${mochi} - ビープ ${beep}）次のループ開始`;
+    banner.className = "winner-banner mochi";
+  } else {
+    banner.textContent = `MCビープの勝ち！（声援 もち ${mochi} - ビープ ${beep}）次のループ開始`;
+    banner.className = "winner-banner beep";
+  }
+  state.cheers = { mochi: 0, beep: 0 };   // ループごとにリセット
+  refreshCheerMeter();
+}
+function cheerFor(mc) {
+  ensureAudio();
+  const p = PRESETS.find(x => x.rapBars);
+  if (!state.playing) {           // 停止中ならバトルを開始してから声援
+    state.preset = p; setChip(p.chipDefault, p); startBgm(); refreshTransport();
+  } else if (state.preset.id !== "mc" && (!state.pending || state.pending.id !== "mc")) {
+    state.pending = p; setChip(p.chipDefault, p); refreshTransport();
+  }
+  const now = performance.now();
+  if (now - state.lastCheerAt[mc] < 130) return;   // 連打時の歓声の重なりを抑える
+  state.lastCheerAt[mc] = now;
+  state.cheers[mc]++;
+  refreshCheerMeter();
+  const eng = state.engine;
+  eng.crowdCheer(eng.ctx.currentTime + .01, .55 + .65 * state.intensity,
+    mc === "mochi" ? -.3 : .3, eng.dest.seWet);
+  const btn = document.querySelector(`[data-cheer="${mc}"]`);
+  btn.classList.add("pulse"); setTimeout(() => btn.classList.remove("pulse"), 200);
+}
+function buildCheerButtons() {
+  document.querySelectorAll("[data-cheer]").forEach(btn =>
+    btn.addEventListener("click", () => cheerFor(btn.dataset.cheer)));
+  refreshCheerMeter();
 }
 function setChip(mode, forPreset) {
   state.chip = mode;
@@ -2300,6 +2678,7 @@ function buildSeBank() {
 const SECTION = bar => bar < 4 ? "A" : bar < 8 ? "A2" : bar < 12 ? "B" : "A′";
 function refreshTransport() {
   refreshVocalPanel();
+  refreshBattlePanel();
   $("playIcon").innerHTML = state.playing
     ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>'
     : '<path d="M8 5.5v13l11-6.5z"/>';
@@ -2324,7 +2703,14 @@ function refreshTransport() {
 function showBar(preset, bar) {
   if (!state.playing) return;
   $("nowTitle").textContent = preset.name + " 再生中";
-  $("nowMeta").textContent = (bar + 1) + "/16小節・" + SECTION(bar) + "・" + preset.chords[bar].name
+  const sectionLabel = preset.rapBars
+    ? (preset.rapBars[bar].intro ? "イントロ" : MC_VOICES[preset.rapBars[bar].mc].name + "のバース")
+    : SECTION(bar);
+  if (preset.rapBars) {
+    $("mcCardMochi").classList.toggle("turn", preset.rapBars[bar].mc === "mochi");
+    $("mcCardBeep").classList.toggle("turn", preset.rapBars[bar].mc === "beep");
+  }
+  $("nowMeta").textContent = (bar + 1) + "/16小節・" + sectionLabel + "・" + preset.chords[bar].name
     + "・" + CHIP_MODES[state.chip].name + (state.polish ? "・作り込みON" : "・作り込みOFF")
     + "・強度" + Math.round(state.intensity * 100) + "%";
   document.querySelectorAll("#barDots i").forEach((d, i) =>
@@ -2333,6 +2719,7 @@ function showBar(preset, bar) {
 }
 function refreshCardsOnly() {
   refreshVocalPanel();
+  refreshBattlePanel();
   document.querySelectorAll("[data-preset]").forEach(card => {
     const id = card.dataset.preset;
     card.classList.toggle("sel", id === (state.pending || state.preset).id);
@@ -2353,14 +2740,26 @@ function schedulerTick() {
     if (s === 0 && state.pending) {           // 小節頭でプリセット切替
       state.preset = state.pending; state.pending = null;
       state.engine.keyPc = state.preset.keyPc;
+      if (state.preset.rapBars) state.mcBars = 0;
     }
     const preset = state.preset;
+    if (s === 0 && preset.rapBars) {          // 16小節終わりに勝者発表
+      if (bar === 0 && state.mcBars >= 16) {
+        const delay = Math.max(0, (t - ctx.currentTime) * 1000);
+        setTimeout(() => { if (state.playing && state.preset.rapBars) announceBattle(); }, delay);
+        state.mcBars = 0;
+      }
+      state.mcBars++;
+    }
     if (s === 0) state.engine.setDelay(60 / preset.bpm / 4 * 3);   // 付点8分エコー
     if (t >= ctx.currentTime - .05) {          // 遅れたステップは飛ばす（一斉発音防止）
       scheduleBgmStep(state.engine, preset, bar, s, Math.max(t, ctx.currentTime + .01), state.intensity, state.chip, state.polish);
       if (s === 0) setTimeout(() => showBar(preset, bar), Math.max(0, (t - ctx.currentTime) * 1000));
       if (preset.vocal && preset.vocal[bar].some(n => n[0] === s))
         setTimeout(() => { if (state.playing && state.preset === preset) highlightMora(bar, s); },
+          Math.max(0, (t - ctx.currentTime) * 1000));
+      if (preset.rapBars && preset.rapBars[bar].notes.some(n => n.step === s))
+        setTimeout(() => { if (state.playing && state.preset === preset) highlightBattle(bar, s); },
           Math.max(0, (t - ctx.currentTime) * 1000));
     }
     state.nextStepTime += 60 / preset.bpm / 4;
@@ -2376,6 +2775,8 @@ function startBgm() {
   const g = state.engine.duck.gain, now = state.ctx.currentTime;
   g.cancelScheduledValues(now); g.setTargetAtTime(1, now, .03);
   state.step = 0;
+  state.mcBars = 0;
+  if (state.preset.rapBars) resetCheers();
   state.nextStepTime = state.ctx.currentTime + .07;
   state.timer = setInterval(schedulerTick, 50);
   schedulerTick();
@@ -2386,6 +2787,7 @@ function stopBgm() {
   state.playing = false;
   state.pending = null;
   clearMoraHighlight();
+  clearBattleHighlight();
   clearInterval(state.timer); state.timer = null;
   if (state.engine) {
     state.engine.bgmPlaying = false;
@@ -2461,7 +2863,7 @@ async function measurePreset(preset, bars, volumes, mode, polish) {
   mode = mode || preset.chipDefault;
   polish = polish !== false;
   bars = bars || 4;
-  const startBar = (preset.genre === "edm" || preset.genre === "artcore") ? 12 : 8;   // 盛り上がる区間で測る
+  const startBar = (preset.genre === "edm" || preset.genre === "artcore") ? 12 : preset.genre === "mc" ? 10 : 8;   // 盛り上がる区間で測る（MCはもち→ビープの応酬区間）
   const sec = 60 / preset.bpm / 4;
   const dur = bars * 16 * sec + 1.6;
   const rate = 32000;
@@ -2475,6 +2877,9 @@ async function measurePreset(preset, bars, volumes, mode, polish) {
   const spam = ["hit", "coin", "explosionS", "error", "slash", "explosionL", "jump", "powerup", "confirm"];
   for (let t = .12, i = 0; t < dur - 1.2; t += .22, i++)
     eng.playSe(spam[i % spam.length], "new", { force: true, at: t });
+  if (preset.genre === "mc")   // 声援連打の歓声最大想定も重ねる
+    for (let t = .2, i = 0; t < dur - 1.2; t += .45, i++)
+      eng.crowdCheer(t, 1.2, i % 2 ? .3 : -.3, eng.dest.seWet);
   const rendered = await off.startRendering();
   let peak = 0, maxDelta = 0, sumSq = 0, n = 0;
   for (let ch = 0; ch < 2; ch++) {
@@ -2496,7 +2901,7 @@ async function measurePreset(preset, bars, volumes, mode, polish) {
   };
 }
 async function measureAll(bars, volumes, onProgress) {
-  // 全8プリセット（既定音源・作り込みON）＋旧4プリセットの作り込みOFF比較
+  // 全9プリセット（既定音源・作り込みON）＋旧4プリセットの作り込みOFF比較
   const jobs = PRESETS.map(p => ({ preset: p, polish: true }))
     .concat(PRESETS.slice(0, 4).map(p => ({ preset: p, polish: false })));
   const out = [];
@@ -2525,16 +2930,16 @@ $("measureBtn").addEventListener("click", async () => {
         <td>${r.maxDelta.toFixed(3)}</td>
         <td class="${r.peak < .995 ? "ok" : "ng"}">${r.peak < .995 ? "割れなし" : "要確認"}</td></tr>`).join("")}
       </tbody></table>
-      <p class="measure-note">全8プリセット（既定音源・作り込みON、ボーカル曲は伴奏あり・強度最大）と旧4プリセットの作り込みOFF、計12通り。現在の音量設定・強度100%で、盛り上がる区間のBGMにSE連打（0.22秒間隔、爆発・エラー含む）を重ねた最悪ケースの測定です。最悪ピークは ${worst.toFixed(2)}dBFS。旧4種のON/OFF行を見比べれば、作り込みでピークが悪化していないか確認できます。段差は1kHzローパス後のサンプル間最大変化量で、キックや爆発の立ち上がり自体でも0.1〜0.2程度出るため、無音時のブツッというクリックとは区別して実機でも確認してください。</p>`;
+      <p class="measure-note">全9プリセット（既定音源・作り込みON、ボーカル曲は伴奏あり、MCバトルは歓声最大想定つき・強度最大）と旧4プリセットの作り込みOFF、計13通り。現在の音量設定・強度100%で、盛り上がる区間のBGMにSE連打（0.22秒間隔、爆発・エラー含む）を重ねた最悪ケースの測定です。最悪ピークは ${worst.toFixed(2)}dBFS。旧4種のON/OFF行を見比べれば、作り込みでピークが悪化していないか確認できます。段差は1kHzローパス後のサンプル間最大変化量で、キックや爆発の立ち上がり自体でも0.1〜0.2程度出るため、無音時のブツッというクリックとは区別して実機でも確認してください。</p>`;
   } catch (e) {
     $("measureResult").innerHTML = '<p class="measure-note">測定に失敗しました: ' + e.message + "</p>";
   }
-  btn.disabled = false; btn.textContent = "オフライン測定を実行（全8プリセット・既定音源・作り込みON／旧4種はOFF比較つき）";
+  btn.disabled = false; btn.textContent = "オフライン測定を実行（全9プリセット・既定音源・作り込みON／旧4種はOFF比較つき）";
 });
 
 /* ---------- 初期化 ---------- */
-buildAb(); buildPresets(); buildLyrics(); buildVocalSeg(); buildPolishSeg(); buildChipSeg(); buildSeBank(); bindVolumes(); refreshChips(); refreshTransport();
-window.__lab = { measureAll, measurePreset, PRESETS, CHIP_MODES, CHIP_ORDER, state, ensureAudio, startBgm, stopBgm, setChip, setPolishUI, setVocalOnlyUI, scheduleBgmStep };
+buildAb(); buildPresets(); buildLyrics(); buildBattleLyrics(); buildVocalSeg(); buildCheerButtons(); buildPolishSeg(); buildChipSeg(); buildSeBank(); bindVolumes(); refreshChips(); refreshTransport();
+window.__lab = { measureAll, measurePreset, PRESETS, CHIP_MODES, CHIP_ORDER, state, ensureAudio, startBgm, stopBgm, setChip, setPolishUI, setVocalOnlyUI, scheduleBgmStep, cheerFor, announceBattle };
 </script>
 </body>
 </html>
