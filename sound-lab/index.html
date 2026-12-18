@@ -130,6 +130,10 @@ input[type=range]{flex:1;min-width:0;height:36px;accent-color:var(--amber);curso
 .lyric-line .mora.sung{color:var(--ink)}
 .lyric-line .mora.cur{background:var(--pink);color:#fff}
 .vocal-note{font-size:12px;color:var(--sub);line-height:1.6;margin-top:8px}
+.voice-panel{margin-top:14px;padding:14px;border:1.5px solid var(--pink);border-radius:16px;background:var(--panel2)}
+.voice-panel[hidden]{display:none}
+.voice-readout{font-weight:900;font-size:15.5px;margin-top:9px;font-variant-numeric:tabular-nums}
+#voiceVolOut,#voiceClarityOut{font-size:17px}
 
 /* ---------- MC battle ---------- */
 .battle-panel{margin-top:14px;padding:14px;border:1.5px solid var(--violet);border-radius:16px;background:var(--panel2)}
@@ -253,8 +257,8 @@ footer{
 
 <main>
   <section class="lead">
-    <h1>第5版：MCバトル<br>合成音声ラップで対戦</h1>
-    <p>第4版のフォルマント歌声を「歌う」から「韻を踏んで喋る」に振り、MCもち（高めの声）とMCビープ（低めの声・旧方式ビープ音の擬人化）が日本語ラップで対戦するトラックを追加しました。BPM92のブーンバップに乗せて行末の母音で韻を踏み合い、バース中の声援ボタンで観客判定ができます。既存8プリセットはそのままで、全9プリセットになりました。実機での聴感はまだ未確認です。</p>
+    <h1>第6版：声を大きく、聞き取りやすく<br>ボーカル明瞭化</h1>
+    <p>実機で「声のボリュームが小さい・発声的に聞き取りにくい」と判定されたので、日本語ボーカルシンセとMCバトルの共通の声エンジンを改良しました。声専用バス（プレゼンスEQ＋コンプレッサー）で前に出し、発声中は伴奏を数dBダッキング、母音ごとの音量差を補正、子音を長く強くし、子音から母音への調音遷移（F2ローカス）も入れています。ボーカル系プリセットを選ぶと「ボーカル音量」「明瞭度」スライダーと明瞭化ON/OFFの聴き比べが表示されます。既存9プリセットはそのままです。実機での聴感はまだ未確認です。</p>
     <span class="unlock" id="unlockBadge">最初のタップで音声を有効化します</span>
   </section>
 
@@ -312,6 +316,17 @@ footer{
       <div class="battle-lyrics" id="battleLyrics"></div>
       <p class="vocal-note">バース中に声援ボタンをタップすると歓声が上がり、メーターが反応します。16小節の終わりに声援数で勝者を発表し、次のループで声援はリセットされます。下線は韻を踏む語尾です。「ラップだけ」は伴奏を止めてフローの確認用に、強度はビートのレイヤーと歓声の厚みに効きます。</p>
     </div>
+    <div class="voice-panel" id="voicePanel" hidden>
+      <div class="vocal-head"><b>声の校正（第6版・明瞭化）</b><span>ボーカル／MCバトル共通</span></div>
+      <div class="seg chip-seg" id="enhanceSeg" role="group" aria-label="明瞭化ON/OFF" style="margin-bottom:8px">
+        <button type="button" data-enhance="on">明瞭化 ON</button>
+        <button type="button" data-enhance="off">OFF：第5版相当</button>
+      </div>
+      <div class="mix-row"><label for="voiceVol">ボーカル音量</label><input type="range" id="voiceVol" min="0" max="100" step="1" value="75" aria-label="ボーカル音量"><output id="voiceVolOut">75</output></div>
+      <div class="mix-row"><label for="voiceClarity">明瞭度</label><input type="range" id="voiceClarity" min="0" max="100" step="1" value="70" aria-label="明瞭度"><output id="voiceClarityOut">70</output></div>
+      <p class="voice-readout" id="voiceReadout">現在の設定：音量 75 ／ 明瞭度 70 ／ 明瞭化 ON</p>
+      <p class="vocal-note">明瞭度は子音の強さ・2〜5kHzのプレゼンス・ドライ比率・伴奏ダッキングの深さを連動させます。OFFは第5版相当の声で、体感音量はなるべく揃えてあるので、差は主に聞き取りやすさで比べてください（完全な音量一致ではありません）。設定はこの端末に保存されます。好みの値が決まったら、上の数値をそのまま教えてください。</p>
+    </div>
     <div class="intensity">
       <div class="slider-row">
         <label for="intensity">強度</label>
@@ -345,8 +360,8 @@ footer{
     <div class="mix-row"><label for="volMaster">マスター</label><input type="range" id="volMaster" min="0" max="100" value="80"><output id="volMasterOut">80%</output></div>
     <div class="mix-row"><label for="volBgm">BGM</label><input type="range" id="volBgm" min="0" max="100" value="75"><output id="volBgmOut">75%</output></div>
     <div class="mix-row"><label for="volSe">SE／UI</label><input type="range" id="volSe" min="0" max="100" value="90"><output id="volSeOut">90%</output></div>
-    <p class="mix-note">信号経路：BGM／SE／UIバス → リバーブ・ディレイのセンド → グルーコンプ → リミッター → 天井ゲイン。ブースト系のメイクアップは入れず、ヘッドルームを確保しています。</p>
-    <button class="wide-btn" id="measureBtn" type="button">オフライン測定を実行（全9プリセット・既定音源・作り込みON／旧4種はOFF比較つき）</button>
+    <p class="mix-note">信号経路：BGM／SE／UIバス → リバーブ・ディレイのセンド → グルーコンプ → リミッター → 天井ゲイン。声は専用バス（プレゼンスEQ → ボーカルコンプ → 音量）を通り、発声中は伴奏側だけをダッキングします。マスター前ブーストは入れず、ヘッドルームを確保しています。</p>
+    <button class="wide-btn" id="measureBtn" type="button">オフライン測定を実行（全9プリセット既定条件＋声最大2種／旧4種は作り込みOFF比較つき）</button>
     <div id="measureResult"></div>
   </section>
 
@@ -354,14 +369,13 @@ footer{
     <div class="sec-head"><span class="sec-num">05</span><h2>実機で確認してほしいこと</h2></div>
     <p class="sec-desc">測定で分かるのは音割れの有無まで。良し悪しは実機の耳でしか決められないので、聴いた感想をそのまま教えてください。</p>
     <ul class="check-list">
-      <li><span class="box"></span><div><b>ラップとして成立しているか</b><span>MCバトルを再生して、16分グリッドのフローとアクセントで「喋って韻を踏んでいる」感じが出ているか。もち（高め）とビープ（低め）の声の区別がつくかも。</span></div></li>
-      <li><span class="box"></span><div><b>韻が聞き取れるか</b><span>カラオケ表示の下線（おわり／おどり／ひかり…、ビープ連呼、チップ）が、語尾の伸ばしとエコーで「踏んだ」感じに聞こえるか。歌詞なしでも母音の揃いが分かるかも。</span></div></li>
-      <li><span class="box"></span><div><b>声援判定の楽しさ</b><span>バース中に声援ボタンを連打して、歓声のスウェルとメーターの反応、パンチラインでの歓声、16小節終わりの勝者発表までが気持ちよく回るか。</span></div></li>
-      <li><span class="box"></span><div><b>MCバトル×音源・ラップだけ</b><span>NES／SNES／FMで伴奏（チョップ／ドラム／ベース）の音色差し替えとして成立しているか。「ラップだけ」でフロー単体も確認を。ビープの合いの手（ピッ・ポッ）がうるさすぎないかも。</span></div></li>
-      <li><span class="box"></span><div><b>作り込みON/OFFの差と好み</b><span>再生しながらトグルを切り替えて、ONが「近年のレトロ音源系の今っぽさ」に寄ったか。チップ感が薄まっていないかも。</span></div></li>
-      <li><span class="box"></span><div><b>ダンス系3種のジャンルらしさ</b><span>アートコアDnBのブレイク→ドロップ、デトロイトテクノの深さ、音ゲーEDMのビルド→ドロップがそれぞれ成立しているか。</span></div></li>
-      <li><span class="box"></span><div><b>スマホスピーカーでの低音</b><span>リースベース、デトロイトのサブ、EDMのオフビートベースがスピーカーでも「聞こえる」か。イヤホンとの印象差も。</span></div></li>
-      <li><span class="box"></span><div><b>連打時の音割れ・SEとの共存</b><span>作り込みONのBGM（MCバトルで声援連打中を含む）中に爆発やヒットを連打して、歪み・ブツブツ・埋もれがないか。</span></div></li>
+      <li><span class="box"></span><div><b>声の大きさ</b><span>日本語ボーカルシンセとMCバトルを再生して、伴奏に対して声が十分前に出ているか。スマホスピーカーとイヤホンの両方で。足りなければ「ボーカル音量」を上げて、好みの数値を教えてください（既定75）。</span></div></li>
+      <li><span class="box"></span><div><b>歌詞・ラップの聞き取りやすさ</b><span>カラオケ表示を見ずに、母音だけでなく子音（さ行・た行・か行・ま行・ら行）まで聞き分けられるか。韻の語尾（おわり／ビープ／チップ）が踏んだ感じに聞こえるかも。</span></div></li>
+      <li><span class="box"></span><div><b>明瞭化ON/OFFの差</b><span>再生中にトグルを切り替えて、ONが「大きく」だけでなく「聞き取りやすく」なっているか。ONで子音が耳に刺さったり、声が不自然に太くなったりしていないかも。OFF側は体感音量を揃え気味にしてあります。</span></div></li>
+      <li><span class="box"></span><div><b>スライダーの好みの値</b><span>「ボーカル音量」と「明瞭度」を動かして一番聞きやすい位置を探し、パネル内の「現在の設定：音量 ○○ ／ 明瞭度 ○○」の数値をそのまま報告してください。その値を既定に焼き込みます。</span></div></li>
+      <li><span class="box"></span><div><b>伴奏ダッキングの自然さ</b><span>声に合わせて伴奏が引っ込む動きが、ポンピングとして耳につかないか。声援連打やパンチラインの歓声で声が埋もれないかも。</span></div></li>
+      <li><span class="box"></span><div><b>作り込みON/OFFとダンス系3種</b><span>再生しながらトグルを切り替えてONの「今っぽさ」を。アートコアDnB／デトロイトテクノ／音ゲーEDMのジャンルらしさと、スマホスピーカーでの低音も引き続き。</span></div></li>
+      <li><span class="box"></span><div><b>連打時の音割れ・SEとの共存</b><span>ボーカル／MCバトル再生中（声援連打中を含む）に爆発やヒットを連打して、歪み・ブツブツ・埋もれがないか。ボーカル音量と明瞭度を最大にしても割れないかも。</span></div></li>
     </ul>
   </section>
 
@@ -380,6 +394,7 @@ footer{
         <li>ダンス系3種：アートコアDnB（BPM174、アーメン風チョップ＋ゴーストスネア＋シャッフルハット、リースベース、ピアノ／ストリングス、ボーカルチョップ風フォルマント）、デトロイトテクノ（BPM128、四つ打ち＋裏拍オープンハット＋ライド、マイナー9thスタブ＋ディレイ、転がるサブ、緩いフィルタ開閉）、音ゲーEDM（BPM150、スーパーソウ、ポンピング、ライザー＋スネアロール＋無音のタメ→ドロップ）。音源切替ではリズムとプロダクションの骨格を保ち、リード／ベース／スタブの音色だけ差し替えます。</li>
         <li>日本語ボーカルシンセ（第4版）：声帯音源（ノコギリ波＋軽いローパス、デチューン重ねの薄いコーラス）→母音ごとの並列バンドパス3基（F1/F2/F3、女性寄りに約1.15倍、遷移は滑らかに補間）→エンベロープ。子音はさ行・しのハイパスノイズ、た・か行の破裂バースト＋無音のタメ、ま・な行の鼻音モーフ、ら行のタップ、は行の息ノイズで簡易表現し、促音「っ」は無音。遅れてかかるビブラート、音程間のポルタメント、フレーズ末の息継ぎ、リバーブ＋付点8分ディレイで薄さを味にしています。歌詞はオリジナルをモーラ単位で音符に割り当て、カラオケ表示と「ボーカルだけ」切替つき。強度で3度上のハモリと伴奏レイヤーが増えます。実機の聴感は未確認です。</li>
         <li>MCバトル（第5版）：フォルマント合成をラップ用に調整（モーラを16分グリッド配置、アクセントでピッチと音量を跳ね上げ、子音ノイズ／バーストを強調、韻の語尾を伸ばしてエコー反響）。MCもち＝基本周波数約200Hz・フォルマント1.15倍、MCビープ＝約110Hz・0.85倍＋方形波寄りの声帯音源で合いの手に単発ビープ。BPM92ブーンバップ（太いキック／スネア、ジャズコードチョップ、サブベース、ヴァイナルノイズ、スクラッチ風ノイズ）、イントロ2小節→もち4→ビープ4→もち3→ビープ3小節で、行末母音の韻とキーワードの応酬は完全オリジナル歌詞。声援ボタンは歓声ノイズのスウェル＋メーター、16小節終わりに勝者発表してリセット。強度でビートのレイヤーと歓声の厚み、「ラップだけ」で伴奏ミュート、音源切替は伴奏側に効きます。実機の聴感は未確認です。</li>
+        <li>声の明瞭化（第6版）：実機で「声が小さい・聞き取りにくい」と判定された改修。声を伴奏バスから分離して専用バス（2〜5kHzプレゼンスEQ＋ハイシェルフ → ボーカルコンプレッサー → 音量）を通し、発声中は伴奏側だけを数dBダッキング。フォルマントはF1ゲイン増＋帯域幅を広げてエネルギーを確保し、ローパスした声帯音源のドライ芯層とオクターブ上下の補助層で倍音密度を補強。母音ごとのラウドネス補正（い・うを持ち上げ）、子音は持続と音量を増やし、破裂音の前に短い無音ギャップ（母音ゲートのディップ）と気音を追加。子音から母音へ入るときF2を調音位置のローカス周波数から遷移させるコアーティキュレーションも実装。リバーブ／ディレイはドライ中心に弱め、ラップはモーラ密度を落として韻の語尾を伸ばし、エコー反響も弱めました。「ボーカル音量」「明瞭度」スライダー（明瞭度は子音・プレゼンス・ドライ比率・ダッキング深さを連動）と明瞭化ON/OFF（OFFは第5版相当、体感音量は揃え気味）で校正でき、設定は端末に保存されます。マスター前ブーストは入れず、声を上げる分は伴奏ダッキングとボーカルコンプで吸収しています。実機の聴感は未確認です。</li>
         <li>タブが非表示になると自動で止まり、戻ると再開します。</li>
       </ul>
     </details>
@@ -454,6 +469,7 @@ class SoundEngine {
     this.keyPc = 0;                 // BGMのキー（SEの追従用）
     this.bgmPlaying = false;
     this.vocalOnly = false;         // ボーカル曲で伴奏を止める
+    this.voice = { volume: .75, clarity: .7, enhance: true };   // 第6版：声の校正（0..1）
     this.activeSe = 0;
     this.lastSeAt = {};             // クールダウン管理
 
@@ -490,12 +506,14 @@ class SoundEngine {
 
     // --- バス: BGM(dry/wet) / SE(dry/wet) / UI
     this.duck = ctx.createGain();                       // SE時にBGMを引っ込める
+    this.voiceDuck = ctx.createGain();                  // 声の発声中に伴奏だけ引っ込める（第6版）
     this.pumpGain = ctx.createGain();                   // サイドチェイン風ポンピング
     this.bgmFilter = ctx.createBiquadFilter();          // セクションのフィルタ開閉
     this.bgmFilter.type = "lowpass"; this.bgmFilter.frequency.value = 18000; this.bgmFilter.Q.value = .5;
     this.shaper = ctx.createWaveShaper();               // 軽いサチュレーション＋ビットクラッシュ味付け
     this.bgmVol = ctx.createGain();
-    this.duck.connect(this.pumpGain); this.pumpGain.connect(this.bgmFilter);
+    this.duck.connect(this.voiceDuck); this.voiceDuck.connect(this.pumpGain);
+    this.pumpGain.connect(this.bgmFilter);
     this.bgmFilter.connect(this.shaper); this.shaper.connect(this.bgmVol);
     this.bgmVol.connect(this.master);
     this.seVol = ctx.createGain(); this.seVol.connect(this.master);
@@ -514,6 +532,33 @@ class SoundEngine {
       seWet:  mkBus(this.seVol, .26, .10),
       ui:     mkBus(this.seVol, .18, .06),
     };
+
+    // --- 声専用バス（第6版）：プレゼンスEQ -> ボーカルコンプ -> 音量 -> BGM音量へ。
+    //     伴奏バス（duck/pump/filter/shaper）を通らないので、SEダッキングや
+    //     作り込みの歪みで声が潰れず、発声中は伴奏側だけを引っ込められる。
+    this.vocalIn = ctx.createGain();                    // 子音・息など声の入口
+    this.vowelGate = ctx.createGain();                  // 破裂音前の無音ギャップ用（母音だけ通す）
+    this.vowelGate.connect(this.vocalIn);
+    this.vocalPresence = ctx.createBiquadFilter();      // 2〜5kHz プレゼンス
+    this.vocalPresence.type = "peaking"; this.vocalPresence.frequency.value = 3200;
+    this.vocalPresence.Q.value = .8; this.vocalPresence.gain.value = 0;
+    this.vocalShelf = ctx.createBiquadFilter();
+    this.vocalShelf.type = "highshelf"; this.vocalShelf.frequency.value = 6500;
+    this.vocalShelf.gain.value = 0;
+    this.vocalComp = ctx.createDynamicsCompressor();    // モーラごとの音量を均す
+    this.vocalComp.threshold.value = -20; this.vocalComp.knee.value = 14;
+    this.vocalComp.ratio.value = 4; this.vocalComp.attack.value = .003;
+    this.vocalComp.release.value = .12;
+    this.vocalGain = ctx.createGain();                  // ボーカル音量スライダー
+    this.vocalGate = ctx.createGain();                  // 停止時のフェード用
+    this.vocalIn.connect(this.vocalPresence); this.vocalPresence.connect(this.vocalShelf);
+    this.vocalShelf.connect(this.vocalComp); this.vocalComp.connect(this.vocalGain);
+    this.vocalGain.connect(this.vocalGate); this.vocalGate.connect(this.bgmVol);
+    this.vocalRevSend = ctx.createGain();               // ウェットはドライ中心に弱く（輪郭優先）
+    this.vocalGain.connect(this.vocalRevSend); this.vocalRevSend.connect(this.reverbIn);
+    this.vocalDelSend = ctx.createGain();
+    this.vocalGain.connect(this.vocalDelSend); this.vocalDelSend.connect(this.delayIn);
+    this.setVoice(this.voice);
 
     // --- ステレオワイドニング（短い左右ディレイ＋緩いコーラス。モノラルでも崩れない低レベル）
     this.wideIn = ctx.createGain(); this.wideIn.gain.value = 0;
@@ -561,6 +606,34 @@ class SoundEngine {
     this.master.gain.setTargetAtTime(this.volumes.master, t, .03);
     this.bgmVol.gain.setTargetAtTime(this.volumes.bgm, t, .03);
     this.seVol.gain.setTargetAtTime(this.volumes.se, t, .03);
+  }
+
+  /* 声の校正（第6版）。volume/clarity は 0..1。
+     明瞭度はプレゼンスEQ・ウェット量を連動させ、子音の強さ・ドライ比率・
+     ダッキング深さは singMora / duckForVoice 側で clarity を参照する。
+     明瞭化OFFは第5版相当の声に戻し、体感音量が揃うようゲインだけ持ち上げる
+     （完全な一致ではなく、差は主に聞き取りやすさで比べるための近似）。 */
+  setVoice(v) {
+    if (v) this.voice = { ...this.voice, ...v };
+    const { volume, clarity, enhance } = this.voice;
+    const t = this.ctx.currentTime;
+    const base = Math.pow(clamp(volume, 0, 1), 1.15) * 2.0;
+    this.vocalGain.gain.setTargetAtTime(base * (enhance ? 1 : 1.55), t, .03);
+    this.vocalPresence.gain.setTargetAtTime(enhance ? 2 + 5 * clarity : 0, t, .03);
+    this.vocalShelf.gain.setTargetAtTime(enhance ? 1 + 2.5 * clarity : 0, t, .03);
+    this.vocalComp.threshold.setTargetAtTime(enhance ? -20 : 0, t, .03);
+    this.vocalComp.ratio.setTargetAtTime(enhance ? 4 : 1, t, .03);
+    this.vocalRevSend.gain.setTargetAtTime(enhance ? .15 - .085 * clarity : .20, t, .03);
+    this.vocalDelSend.gain.setTargetAtTime(enhance ? .085 - .05 * clarity : .10, t, .03);
+  }
+
+  /* 発声中だけ伴奏を数dB引っ込める（声専用バスは通らないので声はそのまま） */
+  duckForVoice(t, dur) {
+    if (!this.voice.enhance) return;
+    const g = this.voiceDuck.gain;
+    const depth = .68 - .16 * this.voice.clarity;      // 約 -3.3〜-5.7dB
+    g.setTargetAtTime(depth, Math.max(0, t - .015), .018);
+    g.setTargetAtTime(1, t + Math.max(.05, dur - .04), .07);
   }
 
   /* テンポ同期エコー（付点8分など） */
@@ -648,8 +721,9 @@ class SoundEngine {
   }
 
   /* フレーズ末の息継ぎ */
-  breath(t, vel) {
-    this.noise({ t, dur: .2, gain: .028 * vel, dest: this.dest.bgmWet,
+  breath(t, vel, dest, dur) {
+    this.noise({ t, dur: dur || .2, gain: (this.voice.enhance ? .05 : .028) * vel,
+      dest: dest || this.dest.bgmWet,
       filterType: "bandpass", freq: 1700, Q: .7, attack: .05, sustain: .5, decayTau: .07 });
   }
 
@@ -657,61 +731,87 @@ class SoundEngine {
      声帯音源（ノコギリ波＋軽いローパス、デチューン重ねで薄いコーラス感）
      → 母音ごとの並列バンドパス3基（F1/F2/F3、遷移は滑らかに補間）
      → ゲインエンベロープ。子音はノイズ／バースト／鼻音モーフ／タップで簡易表現。
-     opts: { prevMidi, prevVowel, harmony } */
+     第6版（明瞭化ON）：声専用バスへ送り、伴奏ダッキング、母音ラウドネス補正、
+     F1強化＋帯域幅拡大、ドライ芯層、オクターブ補助層、子音の長さ・強さ増、
+     破裂音前の無音ギャップ、F2ローカスからの調音遷移を入れる。
+     明瞭化OFFでは第5版相当のパラメータに戻る（音量だけ近似で揃える）。
+     opts: { prevMidi, prevVowel, harmony, rap, formantScale, pan, wave, lpFreq,
+             consBoost, porta, noDuck } */
   singMora(t, midi, dur, kana, vel, opts) {
     opts = opts || {};
     const [cons, vowel] = KANA_MAP[kana] || ["", "a"];
     if (cons === "Q") return;                    // 促音「っ」：無音のタメ
     const ctx = this.ctx, f = mf(midi);
-    const dest = this.dest.bgmWet;               // リバーブ＋付点8分ディレイで薄く広げる
-    const cg = opts.consBoost || 1;              // ラップでは子音を強調して言葉の輪郭を出す
-    /* 子音の長さと母音開始位置 */
+    const enh = this.voice.enhance, cl = enh ? this.voice.clarity : 0;
+    const dest = this.vocalIn;                   // 声専用バス（伴奏バスを通らない）
+    const cg = (opts.consBoost || 1) * (enh ? 1 + .55 * cl : 1);   // 子音の強調
+    /* 子音の長さと母音開始位置（明瞭化では子音を長く取る） */
     const consDur = ({ s: .075, sh: .085, ch: .07, z: .05, ts: .06, t: .055, k: .06, p: .055,
-      h: .065, m: .075, n: .07, N: .09, r: .045, w: .04, y: .04, b: .04, d: .04, g: .045 }[cons] || 0) * (opts.rap ? .82 : 1);   // ラップは子音を締めて16分グリッドに乗せる
+      h: .065, m: .075, n: .07, N: .09, r: .045, w: .04, y: .04, b: .04, d: .04, g: .045 }[cons] || 0)
+      * (opts.rap ? .82 : 1) * (enh ? 1 + .4 * cl : 1);
     const voicedEarly = ["z", "b", "d", "g", "m", "n", "N", "w", "y", "r"].includes(cons);
     const tv = t + (voicedEarly ? consDur * .45 : consDur);   // 母音の立ち上がり
-    const end = t + Math.max(dur, consDur + .09);
+    const end = t + Math.max(dur, consDur + .1);
+    if (!opts.noDuck) this.duckForVoice(t, end - t);          // 発声中は伴奏を引っ込める
+    /* 破裂音の前の短い無音ギャップ：直前の母音を一瞬切って輪郭を作る */
+    if (enh && !opts.noDuck && ["t", "k", "p", "b", "d", "g"].includes(cons)) {
+      const g = this.vowelGate.gain;
+      g.setTargetAtTime(.16, Math.max(0, t - .035), .007);
+      g.setTargetAtTime(1, Math.max(0, tv - .01), .006);
+    }
     /* --- 子音の簡易表現 --- */
     if (cons === "s" || cons === "sh" || cons === "ch" || cons === "ts") {
-      this.noise({ t, dur: consDur + .03, gain: .055 * cg * vel, dest, filterType: "highpass",
-        freq: cons === "sh" || cons === "ch" ? 3400 : 5200, attack: .012, sustain: .6, decayTau: .03 });
+      this.noise({ t, dur: consDur + .04, gain: .055 * cg * vel * (enh ? 1.35 : 1), dest, filterType: "highpass",
+        freq: cons === "sh" || cons === "ch" ? 3400 : 5200, attack: .012, sustain: .65, decayTau: .035 });
       if (cons === "sh" || cons === "ch")
-        this.noise({ t, dur: consDur + .02, gain: .03 * cg * vel, dest, filterType: "bandpass", freq: 2600, Q: 1.2, attack: .01 });
+        this.noise({ t, dur: consDur + .03, gain: .03 * cg * vel * (enh ? 1.4 : 1), dest, filterType: "bandpass", freq: 2600, Q: 1.2, attack: .01 });
     } else if (cons === "z") {
-      this.noise({ t, dur: consDur + .04, gain: .026 * cg * vel, dest, filterType: "bandpass", freq: 4800, Q: .9, attack: .01 });
+      this.noise({ t, dur: consDur + .05, gain: .026 * cg * vel * (enh ? 1.55 : 1), dest, filterType: "bandpass", freq: 4800, Q: .9, attack: .01 });
     } else if (cons === "t" || cons === "k" || cons === "p") {
-      // 破裂バースト（直前は無音のタメ）
-      this.noise({ t: tv - .012, dur: .035, gain: .06 * cg * vel, dest, filterType: "bandpass",
+      // 破裂バースト＋気音（直前は無音ギャップ）
+      this.noise({ t: tv - .012, dur: .04, gain: .06 * cg * vel * (enh ? 1.5 : 1), dest, filterType: "bandpass",
         freq: cons === "k" ? 2300 : cons === "p" ? 1100 : 3800, Q: 1.1, attack: .002 });
+      if (enh)
+        this.noise({ t: tv - .002, dur: .05, gain: .028 * cg * vel, dest, filterType: "bandpass",
+          freq: 1900, Q: .7, attack: .004, sustain: .5, decayTau: .02 });
     } else if (cons === "h") {
-      this.noise({ t, dur: consDur + .05, gain: .034 * cg * vel, dest, filterType: "bandpass",
-        freq: 1500, Q: .8, attack: .02, sustain: .5, decayTau: .04 });
+      this.noise({ t, dur: consDur + .06, gain: .034 * cg * vel * (enh ? 1.5 : 1), dest, filterType: "bandpass",
+        freq: enh ? VOWEL_FORMANTS[vowel][1] * (opts.formantScale || 1.15) : 1500,
+        Q: .8, attack: .02, sustain: .55, decayTau: .04 });
     } else if (cons === "m" || cons === "n" || cons === "N") {
       // 鼻音モーフ：低域だけのうなりから母音へ
-      this.tone({ t, type: "triangle", freq: f, dur: consDur + .05, gain: .075 * cg * vel, dest,
-        attack: .015, filterFreq: 520, sustain: .8, decayTau: .05, release: .04 });
-      this.tone({ t, type: "sine", freq: 250, dur: consDur + .04, gain: .03 * cg * vel, dest, attack: .015, sustain: .7, release: .04 });
+      this.tone({ t, type: "triangle", freq: f, dur: consDur + .06, gain: .075 * cg * vel * (enh ? 1.55 : 1), dest,
+        attack: .015, filterFreq: 520, sustain: .85, decayTau: .05, release: .04 });
+      this.tone({ t, type: "sine", freq: 250, dur: consDur + .05, gain: .03 * cg * vel * (enh ? 1.5 : 1), dest, attack: .015, sustain: .75, release: .04 });
+      if (enh)   // 鼻音の共鳴（約1kHz）で存在感を足す
+        this.tone({ t, type: "sine", freq: 980, dur: consDur + .04, gain: .022 * cg * vel, dest, attack: .02, sustain: .7, release: .04 });
     } else if (cons === "r") {
-      this.noise({ t: t + .01, dur: .025, gain: .02 * cg * vel, dest, filterType: "bandpass", freq: 2400, Q: 1.4 });
+      this.noise({ t: t + .01, dur: enh ? .035 : .025, gain: .02 * cg * vel * (enh ? 2.1 : 1), dest, filterType: "bandpass", freq: 2400, Q: 1.4 });
+      if (enh)   // タップの二度打ちで「ら」らしさを出す
+        this.noise({ t: t + .032, dur: .022, gain: .026 * cg * vel, dest, filterType: "bandpass", freq: 2100, Q: 1.4 });
     } else if (cons === "b" || cons === "d" || cons === "g") {
-      this.tone({ t, type: "sine", freq: f, dur: consDur + .03, gain: .045 * cg * vel, dest,
-        attack: .01, filterFreq: 700, sustain: .7, release: .03 });
-      this.noise({ t: tv - .01, dur: .025, gain: .03 * cg * vel, dest, filterType: "bandpass", freq: 2600, Q: 1.2 });
+      this.tone({ t, type: "sine", freq: f, dur: consDur + .04, gain: .045 * cg * vel * (enh ? 1.55 : 1), dest,
+        attack: .01, filterFreq: 700, sustain: .75, release: .03 });
+      this.noise({ t: tv - .01, dur: .03, gain: .03 * cg * vel * (enh ? 1.65 : 1), dest, filterType: "bandpass", freq: 2600, Q: 1.2 });
+      if (enh)
+        this.noise({ t: tv, dur: .04, gain: .018 * cg * vel, dest, filterType: "bandpass",
+          freq: 1800, Q: .7, attack: .004, sustain: .5, decayTau: .018 });
     }
     /* --- 声帯音源 --- */
     const srcGain = ctx.createGain(); srcGain.gain.value = .85;
     const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = opts.lpFreq || 5400; lp.Q.value = .4;
     srcGain.connect(lp);
     const oscs = [];
-    const mkOsc = (type, detune, gain) => {
+    const mkOsc = (type, detune, gain, semi) => {
       const osc = ctx.createOscillator(); osc.type = type;
+      const sf = mf(midi + (semi || 0));
       // ポルタメント：直前の音程から滑らかに移動。フレーズ頭は軽くしゃくり上げる
-      const fromF = opts.prevMidi != null ? mf(opts.prevMidi) : f * .978;
+      const fromF = opts.prevMidi != null ? mf(opts.prevMidi + (semi || 0)) : sf * .978;
       osc.frequency.setValueAtTime(fromF, tv);
-      osc.frequency.exponentialRampToValueAtTime(f, tv + Math.min(opts.porta || .09, dur * .35));
-      if (cons === "r") {   // ら行のタップ：音程が一瞬沈む
-        osc.frequency.setValueAtTime(f * .93, tv);
-        osc.frequency.exponentialRampToValueAtTime(f, tv + .05);
+      osc.frequency.exponentialRampToValueAtTime(sf, tv + Math.min(opts.porta || .09, dur * .35));
+      if (cons === "r" && !semi) {   // ら行のタップ：音程が一瞬沈む
+        osc.frequency.setValueAtTime(sf * .93, tv);
+        osc.frequency.exponentialRampToValueAtTime(sf, tv + .05);
       }
       osc.detune.value = detune;
       const g = ctx.createGain(); g.gain.value = gain;
@@ -722,7 +822,11 @@ class SoundEngine {
     const squareVoice = opts.wave === "square";          // MCビープ：方形波寄りの声帯音源
     const main = mkOsc(squareVoice ? "square" : "sawtooth", 0, squareVoice ? .46 : .72);
     if (!opts.harmony) mkOsc("sawtooth", 7, squareVoice ? .26 : .34);   // 薄いコーラス層
-    mkOsc("triangle", 0, .30);                            // 基音の芯（スマホでも聞こえる）
+    mkOsc("triangle", 0, enh ? .36 : .30);                // 基音の芯（スマホでも聞こえる）
+    if (enh && !opts.harmony) {
+      mkOsc("sawtooth", 4, .10, 12);                      // オクターブ上：倍音密度を補う
+      if (midi < 62) mkOsc("sine", 0, .07, -12);          // 低い声にはオクターブ下の胴
+    }
     /* 遅れてかかるビブラート */
     const lfo = ctx.createOscillator(); lfo.frequency.value = 5.4;
     const lfoGain = ctx.createGain();
@@ -732,25 +836,45 @@ class SoundEngine {
     for (const osc of oscs) lfoGain.connect(osc.detune);
     /* --- 母音フォルマント（並列バンドパス3基） --- */
     const out = ctx.createGain();
-    const peak = (opts.harmony ? .105 : opts.rap ? .185 : .17) * vel;
-    const atk = opts.rap ? .013 : (vowel === "i" || vowel === "u" ? .02 : .03);
+    const vowelGain = enh ? { a: 1, e: 1.14, i: 1.42, u: 1.48, o: 1.18 }[vowel] : 1;   // 母音ラウドネス補正
+    const peak = (opts.harmony ? (enh ? .125 : .105) : opts.rap ? (enh ? .30 : .185) : (enh ? .28 : .17)) * vel * vowelGain;
+    const atk = enh ? (opts.rap ? .01 : .016) : (opts.rap ? .013 : (vowel === "i" || vowel === "u" ? .02 : .03));
     out.gain.setValueAtTime(0, tv);
     out.gain.linearRampToValueAtTime(peak, tv + atk);
-    out.gain.setTargetAtTime(peak * .84, tv + atk, .09);
-    out.gain.setTargetAtTime(0, Math.max(tv + atk, end - .055), .018);
-    const formants = VOWEL_FORMANTS[vowel].map(x => x * (opts.formantScale || 1.15));
+    out.gain.setTargetAtTime(peak * (enh ? .9 : .84), tv + atk, .09);
+    out.gain.setTargetAtTime(0, Math.max(tv + atk, end - (enh ? .04 : .055)), .016);
+    const scale = opts.formantScale || 1.15;
+    const formants = VOWEL_FORMANTS[vowel].map(x => x * scale);
     const prevFormants = (VOWEL_FORMANTS[opts.prevVowel] ||
       (cons === "w" ? VOWEL_FORMANTS.u : cons === "y" ? VOWEL_FORMANTS.i : VOWEL_FORMANTS[vowel]))
-      .map(x => x * (opts.formantScale || 1.15));
-    const amps = [1, .52, .26], qs = [5.5, 8, 11];
+      .map(x => x * scale);
+    /* 調音遷移：F2は子音の調音位置（ローカス）から母音へ滑らせる。
+       破裂・鼻音ではF1を閉鎖位置の低い値から立ち上げる。 */
+    const locus = { k: 2300, g: 2300, t: 1700, d: 1700, s: 1700, z: 1700, sh: 2000, ch: 2000,
+      ts: 1700, p: 720, b: 720, m: 720, n: 1700, N: 1700, r: 1600, w: 600, y: 2300 }[cons];
+    const starts = formants.map((freq, i) => {
+      if (!enh) return prevFormants[i];
+      if (i === 1 && locus) return locus * scale;
+      if (i === 0 && ["t", "k", "p", "b", "d", "g", "m", "n", "N"].includes(cons))
+        return Math.min(prevFormants[0], 260 * scale);
+      return prevFormants[i];
+    });
+    const amps = enh ? [1.35, .66, .36] : [1, .52, .26];       // F1を強めて母音の山をはっきり
+    const qs = enh ? [3.4 + 1.2 * cl, 5 + 2 * cl, 8 + 2 * cl] : [5.5, 8, 11];   // 帯域を広げてエネルギーを確保
     formants.forEach((freq, i) => {
       const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = qs[i];
-      bp.frequency.setValueAtTime(prevFormants[i], tv);
-      bp.frequency.exponentialRampToValueAtTime(freq, tv + .065);   // 母音遷移
+      bp.frequency.setValueAtTime(starts[i], tv);
+      bp.frequency.exponentialRampToValueAtTime(freq, tv + (enh ? .085 : .065));   // 母音遷移
       const g = ctx.createGain(); g.gain.value = amps[i];
       lp.connect(bp); bp.connect(g); g.connect(out);
     });
-    this.route(out, dest, opts.pan != null ? opts.pan : (opts.harmony ? .28 : 0));
+    if (enh) {   // ドライ芯層：ローパスした声帯音源を並列で足して芯を作る
+      const dryLp = ctx.createBiquadFilter(); dryLp.type = "lowpass";
+      dryLp.frequency.value = 1500; dryLp.Q.value = .5;
+      const dryG = ctx.createGain(); dryG.gain.value = .10 + .15 * cl;
+      srcGain.connect(dryLp); dryLp.connect(dryG); dryG.connect(out);
+    }
+    this.route(out, this.vowelGate, opts.pan != null ? opts.pan : (opts.harmony ? .28 : 0));
     for (const osc of oscs) { osc.start(tv); osc.stop(end + .12); }
     lfo.start(tv); lfo.stop(end + .12);
     return main;
@@ -1688,7 +1812,7 @@ const PRESETS = [
   {
     id: "vocal", name: "日本語ボーカルシンセ", color: "#d94f7a", bpm: 132, keyPc: 0, chipDefault: "modern",
     genre: "vocal", group: "ボーカル（第4版で追加）",
-    desc: "フォルマント合成の歌声がオリジナル歌詞をモーラ単位で歌う明るいポップス。歌詞のカラオケ表示と「ボーカルだけ」切替つき。音源切替は伴奏だけに効き、歌声は維持されます。既定音源はモダン。",
+    desc: "フォルマント合成の歌声がオリジナル歌詞をモーラ単位で歌う明るいポップス。第6版で声専用バス＋伴奏ダッキング＋子音強化の明瞭化を入れ、音量・明瞭度スライダーで校正できます。歌詞のカラオケ表示と「ボーカルだけ」切替つき。音源切替は伴奏だけに効き、歌声は維持されます。既定音源はモダン。",
     meta: "BPM 132 ・ Cメジャー ・ フォルマント歌声＋ポップス伴奏 ・ 既定 モダン",
     icon: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm7 8a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.9V22h2v-2.1A9 9 0 0 0 21 11z",
     style: { drums: "cute", bass: "bounce", arp: "pluck", lead: "piano" },
@@ -1727,7 +1851,7 @@ const PRESETS = [
   {
     id: "mc", name: "MCバトル", color: "#ff5d8f", bpm: 92, keyPc: 2, chipDefault: "modern",
     genre: "mc", group: "MCバトル（第5版で追加）",
-    desc: "MCもち（高めの声）vs MCビープ（低めの声・旧方式ビープ音のライバル）が、BPM92ブーンバップで日本語ラップ対戦。行末の母音で韻を踏み合い、声援ボタンで観客判定できます。音源切替は伴奏だけに効き、ラップは維持されます。既定音源はモダン。",
+    desc: "MCもち（高めの声）vs MCビープ（低めの声・旧方式ビープ音のライバル）が、BPM92ブーンバップで日本語ラップ対戦。第6版で声を大きく聞き取りやすくし、モーラ密度を落として韻の語尾を伸ばしました。行末の母音で韻を踏み合い、声援ボタンで観客判定できます。音源切替は伴奏だけに効き、ラップは維持されます。既定音源はモダン。",
     meta: "BPM 92 ・ Dマイナー ・ ブーンバップ＋フォルマントラップ ・ 既定 モダン",
     icon: "M4 10v4h4l5 5V5L8 10H4zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM15 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z",
     style: { drums: "boombap", bass: "sub", arp: "pluck", lead: "piano" },
@@ -1771,7 +1895,8 @@ const MC_VOICES = {
   beep: { name: "MCビープ", base: 45, formantScale: .85, pan: .18, wave: "square", lpFreq: 3800 },
 };
 /* 歌詞1行を16分グリッドのモーラ列に変換する。
-   本文はステップ0〜11に散らし（休符で跳ねる）、韻の語尾3モーラは12〜14に置いて伸ばす。 */
+   第6版で密度を落とした：本文はステップ0〜10に散らしてモーラ間に休符を作り、
+   韻の語尾3モーラは12〜14に置いてしっかり伸ばす（ステップ11は息継ぎ）。 */
 function parseRapLine(line, bar) {
   const morae = [];
   for (const word of line.text.split(" "))
@@ -1783,15 +1908,15 @@ function parseRapLine(line, bar) {
   const notes = morae.map((m, i) => {
     const rhyme = i >= body;
     let step;
-    if (line.intro) step = Math.round(i * 14 / Math.max(1, n - 1));
+    if (line.intro) step = Math.round(i * 13 / Math.max(1, n - 1));
     else if (rhyme) step = 12 + (i - body);
-    else step = body <= 1 ? 0 : Math.round(i * 11 / (body - 1));
+    else step = body <= 1 ? 0 : Math.round(i * 10 / (body - 1));
     const accent = step % 4 === 0 || rhyme;
     let midi = MC_VOICES[line.mc].base + contour[i % contour.length] + (accent && !rhyme ? 2 : 0);
     if (rhyme) midi = MC_VOICES[line.mc].base + [4, 2, line.punch ? 5 : 3][i - body];
     return {
       step, midi, kana: m.kana, space: m.space, rhyme, accent,
-      durSteps: i === n - 1 ? 2.2 : rhyme ? 1.15 : .95,
+      durSteps: i === n - 1 ? 2.4 : rhyme ? 1.3 : .88,
       vel: (rhyme ? 1.14 : accent ? 1.1 : .93) * (line.mc === "beep" ? 1.04 : 1),
     };
   });
@@ -2047,12 +2172,12 @@ function scheduleVocalStep(engine, preset, bar, step, t, intensity, mode, polish
       const scale = [0, 2, 4, 5, 7, 9, 11];
       let hm = midi + 4;
       while (!scale.includes(((hm % 12) + 12) % 12)) hm--;
-      engine.singMora(t, hm, dur, kana, .5 * harmAmt, { ...opts, harmony: true,
+      engine.singMora(t, hm, dur, kana, .5 * harmAmt, { ...opts, harmony: true, noDuck: true,
         prevMidi: opts.prevMidi != null ? opts.prevMidi + (hm - midi) : null });
     }
   }
   /* フレーズ末の息継ぎ（奇数小節の末尾、最終小節を除く） */
-  if (bar % 2 === 1 && bar < 15 && step === 14) engine.breath(t, .9);
+  if (bar % 2 === 1 && bar < 15 && step === 14) engine.breath(t, .9, engine.vocalIn);
 
   if (solo) return;   // ボーカルだけ：伴奏を止める
 
@@ -2135,13 +2260,14 @@ function scheduleMcStep(engine, preset, bar, step, t, intensity, mode, polish) {
       prevVowel: legato && KANA_MAP[prev.kana] ? KANA_MAP[prev.kana][1] : null,
     };
     engine.singMora(t + rapSwing, note.midi, note.durSteps * sec * .98, note.kana, note.vel, opts);
-    /* 韻の語尾はディレイスローで反響させる */
+    /* 韻の語尾はディレイスローで反響させる（第6版で弱めて輪郭優先） */
     if (idx === notes.length - 1 && note.kana !== "っ") {
-      engine.singMora(t + sec * 3, note.midi, sec * 1.7, note.kana, note.vel * .3,
-        { ...opts, pan: -voice.pan, prevMidi: note.midi });
+      const echoAmt = engine.voice.enhance ? .18 : .3;
+      engine.singMora(t + sec * 3, note.midi, sec * 1.7, note.kana, note.vel * echoAmt,
+        { ...opts, pan: -voice.pan, prevMidi: note.midi, noDuck: true });
       if (line.punch)
-        engine.singMora(t + sec * 6, note.midi, sec * 1.7, note.kana, note.vel * .16,
-          { ...opts, pan: voice.pan, prevMidi: note.midi });
+        engine.singMora(t + sec * 6, note.midi, sec * 1.7, note.kana, note.vel * echoAmt * .55,
+          { ...opts, pan: voice.pan, prevMidi: note.midi, noDuck: true });
     }
   }
   /* MCビープの合いの手（ピッ・ポッ）。もちのパンチラインには野次ビープ */
@@ -2149,6 +2275,9 @@ function scheduleMcStep(engine, preset, bar, step, t, intensity, mode, polish) {
     engine.beepAdlib(t, bar % 2 ? 1320 : 880, .85);
   if (bar === 1 && step === 13) engine.beepAdlib(t, 880, .7);
   if (bar === 5 && step === 15) engine.beepAdlib(t, 660, .55);
+  /* 韻の前の息継ぎ（ステップ11の休符） */
+  if (step === 11 && !line.intro && engine.voice.enhance)
+    engine.breath(t, .4, engine.vocalIn, .12);
 
   if (engine.vocalOnly) return;   // ラップだけ：伴奏を止める
 
@@ -2404,6 +2533,7 @@ const state = {
   preset: PRESETS[0], pending: null, intensity: .7, seMode: "new", polish: true, vocalOnly: false,
   chip: PRESETS[0].chipDefault,
   volumes: { master: .8, bgm: .75, se: .9 },
+  voice: { volume: 75, clarity: 70, enhance: true },   // 第6版：声の校正（既定は推奨値）
   step: 0, nextStepTime: 0, timer: null,
   cheers: { mochi: 0, beep: 0 }, lastCheerAt: { mochi: 0, beep: 0 }, mcBars: 0,
 };
@@ -2412,6 +2542,15 @@ try {
   if (saved) for (const k of ["master", "bgm", "se"])
     if (typeof saved[k] === "number") state.volumes[k] = clamp(saved[k], 0, 1);
 } catch (e) { /* 保存が読めなくても既定値で動く */ }
+try {
+  const savedVoice = JSON.parse(localStorage.getItem("soundLabVoiceV1") || "null");
+  if (savedVoice) {
+    if (typeof savedVoice.volume === "number") state.voice.volume = clamp(Math.round(savedVoice.volume), 0, 100);
+    if (typeof savedVoice.clarity === "number") state.voice.clarity = clamp(Math.round(savedVoice.clarity), 0, 100);
+    if (typeof savedVoice.enhance === "boolean") state.voice.enhance = savedVoice.enhance;
+  }
+} catch (e) { /* 同上 */ }
+const DEFAULT_VOICE = { volume: 75, clarity: 70, enhance: true };
 
 function ensureAudio() {
   if (!state.ctx) {
@@ -2422,6 +2561,7 @@ function ensureAudio() {
     state.engine.keyPc = state.preset.keyPc;
     state.engine.vocalOnly = state.vocalOnly;
     state.engine.setPolish(state.polish);
+    applyVoice();
     state.engine.applyVolumes();
     startMeter();
   }
@@ -2615,6 +2755,50 @@ function cheerFor(mc) {
   const btn = document.querySelector(`[data-cheer="${mc}"]`);
   btn.classList.add("pulse"); setTimeout(() => btn.classList.remove("pulse"), 200);
 }
+/* 声の校正UI（第6版）：ボーカル音量／明瞭度／明瞭化ON-OFF。ボーカル系選択時のみ表示 */
+function applyVoice() {
+  if (state.engine) state.engine.setVoice({
+    volume: state.voice.volume / 100,
+    clarity: state.voice.clarity / 100,
+    enhance: state.voice.enhance,
+  });
+}
+function saveVoice() {
+  try { localStorage.setItem("soundLabVoiceV1", JSON.stringify(state.voice)); } catch (err) {}
+}
+function refreshVoiceUI() {
+  $("voiceVol").value = state.voice.volume;
+  $("voiceVolOut").textContent = state.voice.volume;
+  $("voiceClarity").value = state.voice.clarity;
+  $("voiceClarityOut").textContent = state.voice.clarity;
+  document.querySelectorAll("[data-enhance]").forEach(btn => {
+    const sel = (btn.dataset.enhance === "on") === state.voice.enhance;
+    btn.classList.toggle("sel", sel);
+    btn.classList.toggle("new-sel", sel && state.voice.enhance);
+  });
+  $("voiceReadout").textContent = "現在の設定：音量 " + state.voice.volume
+    + " ／ 明瞭度 " + state.voice.clarity
+    + " ／ 明瞭化 " + (state.voice.enhance ? "ON" : "OFF（第5版相当）");
+}
+function refreshVoicePanel() {
+  const p = state.pending || state.preset;
+  $("voicePanel").hidden = !(p.vocal || p.rapBars);
+}
+function bindVoiceControls() {
+  $("voiceVol").addEventListener("input", e => {
+    state.voice.volume = +e.target.value; saveVoice(); refreshVoiceUI(); applyVoice();
+  });
+  $("voiceClarity").addEventListener("input", e => {
+    state.voice.clarity = +e.target.value; saveVoice(); refreshVoiceUI(); applyVoice();
+  });
+  document.querySelectorAll("[data-enhance]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      ensureAudio();
+      state.voice.enhance = btn.dataset.enhance === "on";
+      saveVoice(); refreshVoiceUI(); applyVoice();
+    }));
+  refreshVoiceUI();
+}
 function buildCheerButtons() {
   document.querySelectorAll("[data-cheer]").forEach(btn =>
     btn.addEventListener("click", () => cheerFor(btn.dataset.cheer)));
@@ -2679,6 +2863,7 @@ const SECTION = bar => bar < 4 ? "A" : bar < 8 ? "A2" : bar < 12 ? "B" : "A′";
 function refreshTransport() {
   refreshVocalPanel();
   refreshBattlePanel();
+  refreshVoicePanel();
   $("playIcon").innerHTML = state.playing
     ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>'
     : '<path d="M8 5.5v13l11-6.5z"/>';
@@ -2720,6 +2905,7 @@ function showBar(preset, bar) {
 function refreshCardsOnly() {
   refreshVocalPanel();
   refreshBattlePanel();
+  refreshVoicePanel();
   document.querySelectorAll("[data-preset]").forEach(card => {
     const id = card.dataset.preset;
     card.classList.toggle("sel", id === (state.pending || state.preset).id);
@@ -2772,8 +2958,12 @@ function startBgm() {
   state.playing = true;
   state.engine.bgmPlaying = true;
   state.engine.keyPc = state.preset.keyPc;
-  const g = state.engine.duck.gain, now = state.ctx.currentTime;
-  g.cancelScheduledValues(now); g.setTargetAtTime(1, now, .03);
+  const now = state.ctx.currentTime;
+  for (const node of [state.engine.duck, state.engine.voiceDuck,
+                      state.engine.vowelGate, state.engine.vocalGate]) {
+    node.gain.cancelScheduledValues(now);
+    node.gain.setTargetAtTime(1, now, .03);
+  }
   state.step = 0;
   state.mcBars = 0;
   if (state.preset.rapBars) resetCheers();
@@ -2791,8 +2981,11 @@ function stopBgm() {
   clearInterval(state.timer); state.timer = null;
   if (state.engine) {
     state.engine.bgmPlaying = false;
-    const g = state.engine.duck.gain, now = state.ctx.currentTime;
-    g.cancelScheduledValues(now); g.setTargetAtTime(0, now, .035);   // 先読み分をフェード
+    const now = state.ctx.currentTime;
+    for (const node of [state.engine.duck, state.engine.vocalGate]) {
+      node.gain.cancelScheduledValues(now);
+      node.gain.setTargetAtTime(0, now, .035);   // 先読み分（伴奏と声）をフェード
+    }
   }
   refreshTransport();
 }
@@ -2859,9 +3052,10 @@ function startMeter() {
 }
 
 /* ---------- オフライン測定 ---------- */
-async function measurePreset(preset, bars, volumes, mode, polish) {
+async function measurePreset(preset, bars, volumes, mode, polish, voice) {
   mode = mode || preset.chipDefault;
   polish = polish !== false;
+  voice = voice || DEFAULT_VOICE;
   bars = bars || 4;
   const startBar = (preset.genre === "edm" || preset.genre === "artcore") ? 12 : preset.genre === "mc" ? 10 : 8;   // 盛り上がる区間で測る（MCはもち→ビープの応酬区間）
   const sec = 60 / preset.bpm / 4;
@@ -2870,6 +3064,7 @@ async function measurePreset(preset, bars, volumes, mode, polish) {
   const off = new OfflineAudioContext(2, Math.ceil(rate * dur), rate);
   const eng = new SoundEngine(off, { reverbDur: 1.0 });
   eng.volumes = { ...volumes }; eng.setPolish(polish); eng.applyVolumes();
+  eng.setVoice({ volume: voice.volume / 100, clarity: voice.clarity / 100, enhance: voice.enhance });
   eng.keyPc = preset.keyPc; eng.bgmPlaying = true;
   eng.setDelay(sec * 3);
   for (let step = 0; step < bars * 16; step++)
@@ -2896,19 +3091,25 @@ async function measurePreset(preset, bars, volumes, mode, polish) {
   }
   const rms = Math.sqrt(sumSq / n);
   return {
-    id: preset.id, name: preset.name, mode, modeName: CHIP_MODES[mode].name, polish, peak,
+    id: preset.id, name: preset.name, mode, modeName: CHIP_MODES[mode].name, polish,
+    voiceLabel: voice.volume >= 100 ? "声最大" : "声既定", peak,
     peakDb: 20 * Math.log10(peak), maxDelta, rmsDb: 20 * Math.log10(rms),
   };
 }
 async function measureAll(bars, volumes, onProgress) {
-  // 全9プリセット（既定音源・作り込みON）＋旧4プリセットの作り込みOFF比較
-  const jobs = PRESETS.map(p => ({ preset: p, polish: true }))
-    .concat(PRESETS.slice(0, 4).map(p => ({ preset: p, polish: false })));
+  // 全9プリセット（既定音源・作り込みON・声は既定値）＋旧4プリセットの作り込みOFF比較
+  // ＋ボーカル系2種はボーカル音量・明瞭度最大でも測定（第6版）
+  const voiceMax = { volume: 100, clarity: 100, enhance: true };
+  const jobs = PRESETS.map(p => ({ preset: p, polish: true, voice: DEFAULT_VOICE }))
+    .concat(PRESETS.slice(0, 4).map(p => ({ preset: p, polish: false, voice: DEFAULT_VOICE })))
+    .concat(PRESETS.filter(p => p.vocal || p.rapBars)
+      .map(p => ({ preset: p, polish: true, voice: voiceMax })));
   const out = [];
   for (let i = 0; i < jobs.length; i++) {
-    const { preset, polish } = jobs[i];
-    if (onProgress) onProgress(preset, preset.chipDefault, i, jobs.length, polish);
-    out.push(await measurePreset(preset, bars || 4, volumes || state.volumes, preset.chipDefault, polish));
+    const { preset, polish, voice } = jobs[i];
+    if (onProgress) onProgress(preset, preset.chipDefault, i, jobs.length, polish, voice);
+    out.push(await measurePreset(preset, bars || 4, volumes || state.volumes,
+      preset.chipDefault, polish, voice));
   }
   return out;
 }
@@ -2917,29 +3118,31 @@ $("measureBtn").addEventListener("click", async () => {
   btn.disabled = true;
   if (state.playing) stopBgm();
   try {
-    const rows = await measureAll(4, null, (p, mode, i, n, polish) => {
+    const rows = await measureAll(4, null, (p, mode, i, n, polish, voice) => {
       btn.textContent = "測定中… " + p.name + "／" + CHIP_MODES[mode].name
-        + "／作り込み" + (polish ? "ON" : "OFF") + "（" + (i + 1) + "/" + n + "）";
+        + "／作り込み" + (polish ? "ON" : "OFF")
+        + (voice && voice.volume >= 100 ? "／声最大" : "")
+        + "（" + (i + 1) + "/" + n + "）";
     });
     const worst = Math.max(...rows.map(r => r.peakDb));
     $("measureResult").innerHTML = `
       <table><thead><tr><th>プリセット／音源</th><th>作り込み</th><th>ピーク</th><th>RMS</th><th>段差</th><th>判定</th></tr></thead>
-      <tbody>${rows.map(r => `<tr><td>${r.name}<small>${r.modeName}</small></td>
+      <tbody>${rows.map(r => `<tr><td>${r.name}<small>${r.modeName}・${r.voiceLabel}</small></td>
         <td>${r.polish ? "ON" : "OFF"}</td>
         <td>${r.peakDb.toFixed(2)}dB</td><td>${r.rmsDb.toFixed(1)}dB</td>
         <td>${r.maxDelta.toFixed(3)}</td>
         <td class="${r.peak < .995 ? "ok" : "ng"}">${r.peak < .995 ? "割れなし" : "要確認"}</td></tr>`).join("")}
       </tbody></table>
-      <p class="measure-note">全9プリセット（既定音源・作り込みON、ボーカル曲は伴奏あり、MCバトルは歓声最大想定つき・強度最大）と旧4プリセットの作り込みOFF、計13通り。現在の音量設定・強度100%で、盛り上がる区間のBGMにSE連打（0.22秒間隔、爆発・エラー含む）を重ねた最悪ケースの測定です。最悪ピークは ${worst.toFixed(2)}dBFS。旧4種のON/OFF行を見比べれば、作り込みでピークが悪化していないか確認できます。段差は1kHzローパス後のサンプル間最大変化量で、キックや爆発の立ち上がり自体でも0.1〜0.2程度出るため、無音時のブツッというクリックとは区別して実機でも確認してください。</p>`;
+      <p class="measure-note">全9プリセット（既定音源・作り込みON・声は既定値 音量75/明瞭度70、ボーカル曲は伴奏あり、MCバトルは歓声最大想定つき・強度最大）、旧4プリセットの作り込みOFF、ボーカル系2種のボーカル音量・明瞭度最大、計15通り。現在の音量設定・強度100%で、盛り上がる区間のBGMにSE連打（0.22秒間隔、爆発・エラー含む）を重ねた最悪ケースの測定です。最悪ピークは ${worst.toFixed(2)}dBFS。声最大の行でピークが割れていないか確認してください。段差は1kHzローパス後のサンプル間最大変化量で、キックや爆発の立ち上がり自体でも0.1〜0.2程度出るため、無音時のブツッというクリックとは区別して実機でも確認してください。</p>`;
   } catch (e) {
     $("measureResult").innerHTML = '<p class="measure-note">測定に失敗しました: ' + e.message + "</p>";
   }
-  btn.disabled = false; btn.textContent = "オフライン測定を実行（全9プリセット・既定音源・作り込みON／旧4種はOFF比較つき）";
+  btn.disabled = false; btn.textContent = "オフライン測定を実行（全9プリセット既定条件＋声最大2種／旧4種は作り込みOFF比較つき）";
 });
 
 /* ---------- 初期化 ---------- */
-buildAb(); buildPresets(); buildLyrics(); buildBattleLyrics(); buildVocalSeg(); buildCheerButtons(); buildPolishSeg(); buildChipSeg(); buildSeBank(); bindVolumes(); refreshChips(); refreshTransport();
-window.__lab = { measureAll, measurePreset, PRESETS, CHIP_MODES, CHIP_ORDER, state, ensureAudio, startBgm, stopBgm, setChip, setPolishUI, setVocalOnlyUI, scheduleBgmStep, cheerFor, announceBattle };
+buildAb(); buildPresets(); buildLyrics(); buildBattleLyrics(); buildVocalSeg(); buildCheerButtons(); buildPolishSeg(); buildChipSeg(); buildSeBank(); bindVolumes(); bindVoiceControls(); refreshChips(); refreshTransport();
+window.__lab = { measureAll, measurePreset, PRESETS, CHIP_MODES, CHIP_ORDER, state, ensureAudio, startBgm, stopBgm, setChip, setPolishUI, setVocalOnlyUI, scheduleBgmStep, cheerFor, announceBattle, SoundEngine, DEFAULT_VOICE, applyVoice, refreshVoiceUI };
 </script>
 </body>
 </html>
