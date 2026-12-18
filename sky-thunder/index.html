@@ -978,6 +978,7 @@
         <button class="pm-btn" id="pmResume" type="button">再開</button>
         <div class="set-row"><span class="set-label">軽量モード</span><button class="tgl" id="pmLite" type="button" role="switch" aria-checked="false" aria-label="軽量モード"><span class="tgl-thumb"><svg class="ic-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.4 4.4L19 7.4" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span></button></div>
         <div class="set-row"><span class="set-label">FPS表示</span><button class="tgl" id="pmFps" type="button" role="switch" aria-checked="false" aria-label="FPS表示"><span class="tgl-thumb"><svg class="ic-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.4 4.4L19 7.4" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span></button></div>
+        <div class="set-row"><span class="set-label">BGMリッチ化</span><button class="tgl" id="pmRich" type="button" role="switch" aria-checked="true" aria-label="BGMリッチ化"><span class="tgl-thumb"><svg class="ic-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.4 4.4L19 7.4" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span></button></div>
         <div class="set-row"><span class="set-label">BGM音量</span><input class="vol-slider" id="pmBgmVol" type="range" min="0" max="100" step="1" value="100" aria-label="BGM音量"><span class="vol-val" id="pmBgmVolVal">100%</span></div>
         <div class="set-row"><span class="set-label">効果音量</span><input class="vol-slider" id="pmSeVol" type="range" min="0" max="100" step="1" value="100" aria-label="効果音量"><span class="vol-val" id="pmSeVolVal">100%</span></div>
         <button class="pm-btn to-title" id="pmTitle" type="button">タイトルに戻る</button>
@@ -987,6 +988,7 @@
         <div class="pm-sub">オプション</div>
         <div class="set-row"><span class="set-label">軽量モード</span><button class="tgl" id="optLite" type="button" role="switch" aria-checked="false" aria-label="軽量モード"><span class="tgl-thumb"><svg class="ic-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.4 4.4L19 7.4" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span></button></div>
         <div class="set-row"><span class="set-label">FPS表示</span><button class="tgl" id="optFps" type="button" role="switch" aria-checked="false" aria-label="FPS表示"><span class="tgl-thumb"><svg class="ic-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.4 4.4L19 7.4" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span></button></div>
+        <div class="set-row"><span class="set-label">BGMリッチ化</span><button class="tgl" id="optRich" type="button" role="switch" aria-checked="true" aria-label="BGMリッチ化"><span class="tgl-thumb"><svg class="ic-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.4 4.4L19 7.4" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span></button></div>
         <div class="set-row"><span class="set-label">BGM音量</span><input class="vol-slider" id="optBgmVol" type="range" min="0" max="100" step="1" value="100" aria-label="BGM音量"><span class="vol-val" id="optBgmVolVal">100%</span></div>
         <div class="set-row"><span class="set-label">効果音量</span><input class="vol-slider" id="optSeVol" type="range" min="0" max="100" step="1" value="100" aria-label="効果音量"><span class="vol-val" id="optSeVolVal">100%</span></div>
         <button class="pm-btn danger" id="resetBtn" type="button">データリセット</button>
@@ -1202,6 +1204,21 @@ try {
   const sv = parseInt(localStorage.getItem('skythunder_sevol'), 10);
   if (!isNaN(sv)) seVol = Math.min(100, Math.max(0, sv)) / 100;
 } catch (e) { /* storage unavailable — stay at 100 % */ }
+/* BGMリッチ化 (rich BGM): ON unless a saved setting says
+   OFF. While ON, EVERY track gains a composed main melody
+   over the shipped sub line, a strings-pad foundation and
+   a short generated reverb; the stage and boss tracks also
+   gain arrangement layers whose intensity follows the fight
+   (mid-boss / boss form), the stage tracks and the title
+   extend to an 8-bar loop with a B section, and the music
+   ducks sidechain-style under the bomb and the boss's big
+   explosion — see the RICH BGM block in the audio code.
+   With this OFF every track sounds exactly as shipped.
+   Saved in localStorage ('skythunder_bgmrich'), toggled
+   from the pause menu and the title OPTION panel (see
+   setBgmRich). */
+let bgmRich = true;
+try { bgmRich = localStorage.getItem('skythunder_bgmrich') !== '0'; } catch (e) { /* storage unavailable — stay ON */ }
 /* rbW / rbH: the pixel size of the display canvas's backing
    store. render() and the scroll quantization read these to
    derive their device-pixel steps. */
@@ -1307,7 +1324,16 @@ window.addEventListener('resize', resize);
    the arrangement's density is bounded by construction. */
 let AC = null, muted = false, lastShotSnd = 0;
 let masterBus = null, sfxBus = null, bgmGain = null, noiseBuf = null;
-let bgmDelay = null, bgmDelayIn = null;
+let bgmDelay = null, bgmDelayIn = null, bgmDelayFb = null;
+/* rich-BGM nodes (built with the graph, driven by the RICH BGM
+   block below): bgmDuck sits between bgmGain and the master
+   bus so the whole music mix can dip under a big explosion
+   without touching the volume sliders' gain; richBus[0..3]
+   are the rich-arrangement buses (strings / drive / peak /
+   main melody) feeding bgmGain; richVerbIn is the send into the
+   short generated-impulse reverb. All of it is silent unless
+   BGMリッチ化 is ON and a rich track is playing. */
+let bgmDuck = null, richBus = null, richVerbIn = null;
 let sfxVoices = 0;
 const SFX_VOICE_MAX = 30;
 const sfxGate = (priority) => priority || sfxVoices < SFX_VOICE_MAX;
@@ -1367,15 +1393,39 @@ function buildAudioGraph(){
   comp.attack.value = 0.003; comp.release.value = 0.24;
   masterBus.connect(comp); comp.connect(AC.destination);
   sfxBus = AC.createGain(); sfxBus.gain.value = 0.95; sfxBus.connect(masterBus);
-  bgmGain = AC.createGain(); bgmGain.gain.value = muted ? 0 : 0.5; bgmGain.connect(masterBus);
+  bgmGain = AC.createGain(); bgmGain.gain.value = muted ? 0 : 0.5;
+  /* the duck gain: unity except for the brief dips the rich
+     arrangement takes under the bomb / boss explosion, so
+     with BGMリッチ化 OFF this node is inaudible */
+  bgmDuck = AC.createGain(); bgmDuck.gain.value = 1;
+  bgmGain.connect(bgmDuck); bgmDuck.connect(masterBus);
   applyVolumes(); /* the saved BGM / SE slider levels land on the fresh buses */
   /* dotted-eighth echo send for the BGM lead / arp voices */
   bgmDelayIn = AC.createGain();
   bgmDelay = AC.createDelay(1); bgmDelay.delayTime.value = 0.34;
-  const fb = AC.createGain(); fb.gain.value = 0.34;
+  const fb = AC.createGain(); fb.gain.value = 0.34; bgmDelayFb = fb;
   const wet = AC.createGain(); wet.gain.value = 0.5;
   bgmDelayIn.connect(bgmDelay); bgmDelay.connect(fb); fb.connect(bgmDelay);
   bgmDelay.connect(wet); wet.connect(bgmGain);
+  /* rich-BGM layer buses + short generated-impulse reverb.
+     The impulse is 0.9 s of decaying stereo noise — long
+     enough to give the strings / counter line a hall to sit
+     in, short enough to stay cheap on a Pixel 6a-class CPU
+     (a convolver's cost scales with impulse length). Only
+     rich-layer voices send to it, and only while
+     BGMリッチ化 is ON, so the shipped mix never hears it. */
+  richBus = [0, 1, 2, 3].map(() => { const g = AC.createGain(); g.gain.value = 0; g.connect(bgmGain); return g; });
+  richVerbIn = AC.createGain(); richVerbIn.gain.value = 1;
+  const verb = AC.createConvolver();
+  const irLen = Math.floor(AC.sampleRate * 0.9);
+  const ir = AC.createBuffer(2, irLen, AC.sampleRate);
+  for (let ch = 0; ch < 2; ch++){
+    const cd = ir.getChannelData(ch);
+    for (let i = 0; i < irLen; i++) cd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2.6);
+  }
+  verb.buffer = ir;
+  const verbWet = AC.createGain(); verbWet.gain.value = 0.42;
+  richVerbIn.connect(verb); verb.connect(verbWet); verbWet.connect(bgmGain);
   /* the one shared noise buffer */
   const len = AC.sampleRate * 2;
   noiseBuf = AC.createBuffer(1, len, AC.sampleRate);
@@ -1576,6 +1626,7 @@ const sndBoom = (big) => {
     S(t, 60 * pv, 0.74, 'triangle', 0.20, 22, 0.025);
     N(t + 0.08, 0.44, 0.15, 'lowpass', 380 * pv, 70, 0.7); /* rolling rumble tail */
   } else {
+    bgmDuckHit(t, 0.58); /* rich BGM only: the music dips under the boss's big explosion (SE itself unchanged) */
     O(t, 1750 * pv, 0.21, 'triangle', 0.23, 110);
     O(t, 1050 * pv, 0.17, 'sine', 0.13, 95);
     R(t, 1.12, 0.42, 640 * pv, 4100 * pv, 52, 0.09);
@@ -1660,6 +1711,7 @@ const sndBomb = () => { if (!AC || muted) return; buildAudioGraph();
   oscAt(t, 60, 0.22, 'square', 0.08, 440);
   noiseAt(t, 0.16, 0.12, 'highpass', 4000, 7000, 0.7);
   const t2 = t + 0.16;
+  bgmDuckHit(t2, 0.5); /* rich BGM only: sidechain-style dip timed to the detonation, not the ignition charge */
   /* the detonation takes a boom-budget slot for its full tail,
      so the 46 chain blasts and the burn's mass kills trickle in
      as a spaced rolling rumble UNDER it instead of stacking on
@@ -1889,36 +1941,39 @@ function bgmScene(){
   if (G.bossActive) return G.stage >= 6 ? 'bossS' : 'bossG';
   return G.stage >= 6 ? 'stageS' : 'stageG';
 }
-/* ---- BGM voice primitives ---- */
-function bgmOsc(t, freq, dur, type, vol, slideTo){
+/* ---- BGM voice primitives ----
+   The optional dest routes a voice into one of the rich-BGM
+   layer buses instead of straight into bgmGain; every shipped
+   call omits it and sounds exactly as before. */
+function bgmOsc(t, freq, dur, type, vol, slideTo, dest){
   const o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(Math.max(20, freq), t);
   if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(bgmGain); o.start(t); o.stop(t + dur + 0.03);
+  o.connect(g); g.connect(dest || bgmGain); o.start(t); o.stop(t + dur + 0.03);
 }
-function bgmNoise(t, dur, vol, type, f0, f1, Q){
+function bgmNoise(t, dur, vol, type, f0, f1, Q, dest){
   const src = AC.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
   const f = AC.createBiquadFilter(); f.type = type; f.Q.value = Q || 0.9;
   f.frequency.setValueAtTime(Math.max(40, f0), t);
   if (f1) f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
   const g = AC.createGain();
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f); f.connect(g); g.connect(bgmGain);
+  src.connect(f); f.connect(g); g.connect(dest || bgmGain);
   src.start(t, Math.random() * 1.2); src.stop(t + dur + 0.03);
 }
 /* ---- the kit ---- */
-function bgmKick(t, vol){
+function bgmKick(t, vol, dest){
   const o = AC.createOscillator(), g = AC.createGain();
   o.type = 'sine';
   o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.10);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-  o.connect(g); g.connect(bgmGain); o.start(t); o.stop(t + 0.18);
-  bgmNoise(t, 0.02, vol * 0.35, 'highpass', 3000, null, 0.7);   /* beater click */
+  o.connect(g); g.connect(dest || bgmGain); o.start(t); o.stop(t + 0.18);
+  bgmNoise(t, 0.02, vol * 0.35, 'highpass', 3000, null, 0.7, dest);   /* beater click */
 }
-function bgmSnare(t, vol){
-  bgmNoise(t, 0.13, vol, 'bandpass', 1900, 900, 0.8);
-  bgmOsc(t, 196, 0.07, 'triangle', vol * 0.6);
+function bgmSnare(t, vol, dest){
+  bgmNoise(t, 0.13, vol, 'bandpass', 1900, 900, 0.8, dest);
+  bgmOsc(t, 196, 0.07, 'triangle', vol * 0.6, null, dest);
 }
 function bgmClap(t, vol){
   for (let i = 0; i < 3; i++) bgmNoise(t + i * 0.018, 0.045, vol * 0.7, 'bandpass', 1300, 950, 1.4);
@@ -1926,12 +1981,12 @@ function bgmClap(t, vol){
 }
 function bgmHat(t, open, vol){ bgmNoise(t, open ? 0.16 : 0.04, vol, 'highpass', 8200, null, 0.7); }
 /* ---- bass: enveloped saw + sine sub ---- */
-function bgmBassNote(freq, t, dur, vol){
+function bgmBassNote(freq, t, dur, vol, dest){
   const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 2.2;
   f.frequency.setValueAtTime(950, t); f.frequency.exponentialRampToValueAtTime(220, t + dur);
   const g = AC.createGain();
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  f.connect(g); g.connect(bgmGain);
+  f.connect(g); g.connect(dest || bgmGain);
   const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq;
   o.connect(f); o.start(t); o.stop(t + dur + 0.03);
   const s = AC.createOscillator(); s.type = 'sine'; s.frequency.value = freq;
@@ -1981,10 +2036,485 @@ function bgmArpNote(freq, t, dur, vol){
   if (bgmDelayIn){ const send = AC.createGain(); send.gain.value = 0.3; g.connect(send); send.connect(bgmDelayIn); }
   o.start(t); o.stop(t + dur + 0.03);
 }
+/* ============================================================
+   RICH BGM (BGMリッチ化) — an arrangement layer over the
+   shipped band, on EVERY track; with the toggle OFF all ten
+   sound exactly as shipped. The shipped lead line stays as
+   the sub / harmony line (played a little quieter so it sits
+   under the new part), and on top of it sits a composed MAIN
+   MELODY — a sustained lead synth with a clear attack, held
+   notes, vibrato on long tones and light portamento between
+   connected stepwise notes — so each tune has a front line
+   instead of only pad-coloured sub-melody. The stage tracks
+   (1–5 and 6–8) and the title also grow from a 4-bar loop to
+   8 bars: the shipped A section, then a B section with its
+   own sub line, a varied main melody and a slightly lifted
+   layer configuration (see RICH_B). The boss, tally, result
+   and cinema tracks keep their 4-bar loop — the game-over
+   and all-clear lines are composed close to their shipped
+   contour so their character survives, only sung by the new
+   lead over the strings foundation. Intensity layers:
+
+     level 0  base, every track: a strings pad (detuned saws
+              an octave over the pad chord, slow bloom, reverb
+              send) + a soft chord-top sparkle (not on the
+              calm game-over track) under the shipped parts.
+              Title / tally / result / cinema tracks stay
+              here — their scene is fixed
+     level 1  mid-boss fight, and every boss fight from its
+              first bar: + drive layer — shaker 16ths, off-beat
+              kick push, ghost snare, tambourine, and a
+              counter-melody plucking chord tones on 8ths
+              (delay + reverb sends); strings open up a step
+     level 2  boss form 2 (stage 5 and stages 6–8 transform;
+              stages 1–4 have no second form, so their bosses
+              escalate at half HP instead — music only, no
+              gameplay reads it): + peak layer — ride 8ths,
+              low bass stabs, a high strings octave, and an
+              octave-up shimmer doubling the lead; the echo
+              feedback lengthens a touch
+     level 3  stage-8 boss form 3 only: the peak layer pushed
+              hotter — ride 16ths, extra bass stabs, drive and
+              strings a step up, echo longer still. No other
+              track can reach it, so their mix is untouched
+
+   Intensity follows the fight, read fresh on every scheduler
+   tick (midbossPresent / the boss's phase + HP), and layer
+   gains move on BAR boundaries with exponential ramps spread
+   over ~2 bars, so layers breathe in and out with no step or
+   click. The main-melody bus stays at unity at every level
+   (a touch hotter at level 2) so the front line is never
+   buried by the layers coming and going. Toggling the
+   arrangement itself (main melody + the 8-bar form) also
+   lands on a bar boundary — an 8-bar track's phrase restarts
+   from bar 1 there — so the harmony never jumps mid-bar;
+   richArrange is the applied state, bgmRich the switch.
+   Voices are only scheduled while their layer is up
+   or still fading, keeping the added voice count bounded
+   (strings 6/bar, counter 1/8th, perc 1–2/16th, main melody
+   one note at a time).
+   The reverb is the 0.9 s generated impulse in
+   buildAudioGraph. Ducking: bgmDuckHit dips the whole music
+   mix under the bomb detonation and the boss's size-3
+   explosion, sidechain-style; the SE voices are untouched.
+   Pause behaviour is the shipped one (the BGM keeps playing
+   behind the pause menu) — layers ride the same audio clock
+   and scheduler, so nothing can drift on resume.
+   ============================================================ */
+const RICH_GAINS = [[0.5, 0, 0, 1], [0.8, 0.75, 0, 1.02], [0.95, 0.95, 0.85, 1.06], [1.02, 1.05, 1.08, 1.08]]; /* per level: [strings, drive, peak, main melody] bus gains; level 3 is the stage-8 boss's final form only, trimmed so max intensity + SE spam keeps peak headroom */
+let richLevel = -2;               /* applied intensity (-1 = rich layers off, -2 = not yet applied) */
+let richForce = null;             /* measurement override via __bgmRich.force — never set by the game */
+let richArrange = bgmRich;        /* applied arrangement state (main melody + 8-bar form); flips on a bar boundary in the scheduler */
+const richBusOn = [false, false, false, false];
+const richFadeUntil = [0, 0, 0, 0];  /* audio-clock time each layer stops being scheduled after a fade-out */
+let richVoices = 0;               /* live rich-layer oscillator voices (measurement) */
+let richMainCount = 0;            /* main-melody notes scheduled (measurement) */
+let richMainLast = null;          /* last main-melody note {track, step, midi, len, section} (measurement) */
+/* B sections (bars 5–8 of the rich 8-bar loop) for the tracks
+   that grow one: both stage tracks and the title. stageG:
+   F–G–Am–E continuing the A section's Am–Am–F–E, resolving
+   back to Am at the seam. stageS: the same F–G–Am–E lift
+   after its Am–G–F–E A section, sub line kept in the space
+   stages' high register. title: the A section's Am–F–C–G
+   again under an answering melody, so the title loop reads
+   as a phrase and its reply instead of a 4-bar repeat.
+   `lead` is the sub/harmony line in the shipped lead timbre,
+   sparse under the main melody. */
+const RICH_B = {
+  stageG: {
+    chords: [[53, 57, 60], [55, 59, 62], [57, 60, 64], [52, 56, 59]],
+    bass: [29, 31, 33, 28],
+    lead: [77,0,0,0, 0,0,72,0, 0,0,69,0, 72,0,0,0,  74,0,0,0, 71,0,0,0, 74,0,0,0, 79,0,0,0,
+           76,0,0,0, 0,0,72,0, 69,0,0,0, 72,0,0,0,  76,0,0,0, 71,0,0,68, 0,69,0,0, 0,0,0,0]
+  },
+  stageS: {
+    chords: [[53, 57, 60], [55, 59, 62], [57, 60, 64], [52, 56, 59]],
+    bass: [29, 31, 33, 28],
+    lead: [81,0,0,0, 0,0,77,0, 0,0,72,0, 0,0,0,0,  79,0,0,0, 0,0,74,0, 0,0,71,0, 74,0,0,0,
+           76,0,0,0, 0,0,72,0, 69,0,0,0, 72,0,0,0,  76,0,0,0, 71,0,0,68, 0,69,0,0, 0,0,0,0]
+  },
+  title: {
+    chords: [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]],
+    bass: [33, 29, 36, 31],
+    lead: [69,0,0,0, 0,0,0,0, 72,0,0,0, 0,0,0,0,  65,0,0,0, 0,0,69,0, 0,0,0,0, 72,0,0,0,
+           76,0,0,0, 0,0,72,0, 0,0,67,0, 0,0,0,0,  74,0,0,0, 0,0,71,0, 0,0,67,0, 0,0,0,0]
+  }
+};
+/* the composed main melodies, one per track:
+   [stepInLoop, midi, lenSteps, accent]. The 8-bar tracks
+   (stageG / stageS / title) run 128 steps; the rest keep
+   their shipped 64-step loop. Notes are held for their full
+   length with real rests between phrases; a note that starts
+   exactly where the previous ended, a step or small leap
+   away, glides in (portamento) instead of re-attacking. The
+   game-over and all-clear lines follow their shipped lead's
+   contour closely (held, mostly unaccented) so those scenes
+   keep their character — the enrichment there is the lead
+   timbre, the strings foundation and the reverb depth. */
+const RICH_MAIN = {
+  stageG: [
+    [0,69,2,1],[2,72,2,0],[4,76,4,1],[10,74,2,0],[12,72,3,0],          /* A1 Am */
+    [16,76,3,1],[19,79,4,0],[24,76,2,0],[26,74,2,0],[28,72,3,0],       /* A2 Am */
+    [32,77,5,1],[38,76,2,0],[40,74,2,0],[42,72,2,0],[44,69,3,0],       /* A3 F  */
+    [48,71,3,1],[52,68,2,0],[54,71,2,0],[56,76,8,1],                   /* A4 E  */
+    [64,77,2,1],[66,81,5,1],[72,79,2,0],[74,77,2,0],[76,76,3,0],       /* B5 F  */
+    [80,74,3,1],[84,71,2,0],[86,74,2,0],[88,79,3,1],[92,76,3,0],       /* B6 G  */
+    [96,81,5,1],[102,79,2,0],[104,76,3,0],[108,74,2,0],[110,72,2,0],   /* B7 Am */
+    [112,71,5,1],[118,68,2,0],[120,71,2,0],[122,76,4,1]                /* B8 E → rest + fill, seam to Am */
+  ],
+  bossG: [
+    [0,69,1,1],[2,69,1,0],[4,72,2,0],[6,76,3,1],[10,74,2,0],[12,72,1,0],[14,71,2,0],  /* Am */
+    [16,71,3,1],[20,74,2,0],[22,71,1,0],[24,68,5,0],[30,71,2,0],                      /* G#dim */
+    [32,72,2,1],[34,77,5,1],[40,76,2,0],[42,74,1,0],[44,72,3,0],                      /* F */
+    [48,76,2,1],[51,74,1,0],[52,71,3,0],[56,68,2,0],[58,69,1,0],[60,71,2,0],[62,76,2,1] /* E → seam */
+  ],
+  stageS: [
+    [0,76,2,1],[2,79,2,0],[4,81,5,1],[10,79,2,0],[12,76,3,0],          /* A1 Am */
+    [16,74,3,1],[20,79,3,0],[24,76,2,0],[26,74,2,0],[28,71,3,0],       /* A2 G  */
+    [32,77,5,1],[38,76,2,0],[40,72,2,0],[44,69,3,0],                    /* A3 F  */
+    [48,71,3,1],[52,68,2,0],[54,71,2,0],[56,76,7,1],                    /* A4 E  */
+    [64,81,3,1],[68,77,2,0],[70,79,2,0],[72,81,4,1],                    /* B5 F  */
+    [80,79,3,1],[84,74,2,0],[86,76,2,0],[88,79,5,1],                    /* B6 G  */
+    [96,84,4,1],[100,81,3,0],[104,79,2,0],[106,76,3,0],[110,74,2,0],   /* B7 Am — the loop's peak */
+    [112,71,5,1],[118,68,2,0],[120,71,2,0],[122,76,4,1]                /* B8 E → rest + fill, seam to Am */
+  ],
+  bossS: [
+    [0,76,2,1],[3,74,1,0],[4,72,2,0],[6,69,2,0],[8,72,2,0],[10,76,3,1],[14,79,2,0], /* Am */
+    [16,81,3,1],[20,79,2,0],[22,76,2,0],[24,74,2,0],[26,72,2,0],[28,71,3,0],        /* Am */
+    [32,70,3,1],[36,74,3,0],[40,77,3,1],[44,74,2,0],[46,70,2,0],                     /* Bb */
+    [48,71,2,1],[51,68,1,0],[52,71,3,0],[56,76,3,1],[60,80,2,0],[62,83,2,1]         /* E → seam */
+  ],
+  title: [
+    [0,69,4,1],[6,72,2,0],[8,76,5,1],[14,74,2,0],                       /* A1 Am */
+    [16,72,4,1],[22,69,2,0],[24,65,4,0],[30,69,2,0],                    /* A2 F  */
+    [32,72,3,1],[36,76,3,0],[40,79,5,1],[46,76,2,0],                    /* A3 C  */
+    [48,74,4,1],[54,71,2,0],[56,69,3,0],[60,67,4,0],                    /* A4 G  */
+    [64,76,4,1],[70,74,2,0],[72,72,3,0],[76,69,3,0],                    /* B5 Am — the reply, falling */
+    [80,77,5,1],[86,76,2,0],[88,72,3,0],[92,69,3,0],                    /* B6 F  */
+    [96,79,4,1],[102,76,2,0],[104,72,3,0],[108,74,3,0],                 /* B7 C  */
+    [112,74,3,1],[116,71,3,0],[120,67,7,0]                               /* B8 G → held, seam to Am */
+  ],
+  tally: [
+    [0,76,3,1],[4,79,3,0],[8,76,2,0],[10,74,2,0],[12,72,3,0],           /* C  */
+    [16,74,3,1],[20,79,4,1],[26,76,2,0],[28,74,3,0],                    /* G  */
+    [32,76,3,1],[36,81,4,1],[42,79,2,0],[44,76,3,0],                    /* Am */
+    [48,77,4,1],[54,74,2,0],[56,72,7,0]                                  /* F → seam */
+  ],
+  clear: [
+    [0,72,3,1],[4,76,3,0],[8,79,5,1],[14,76,2,0],                       /* C  */
+    [16,74,3,1],[20,79,3,0],[24,81,3,1],[28,79,2,0],[30,76,2,0],        /* G  */
+    [32,76,4,1],[38,81,4,1],[44,79,2,0],[46,76,2,0],                    /* Am */
+    [48,77,5,1],[54,76,2,0],[56,72,3,0],[60,76,4,0]                      /* F → seam */
+  ],
+  over: [
+    [0,69,8,0],[10,64,6,0],                                              /* Am */
+    [16,65,7,0],[25,69,7,0],                                             /* F  */
+    [32,72,6,1],[40,69,4,0],[44,64,4,0],                                 /* Am */
+    [48,68,7,0],[57,69,7,0]                                              /* E — suspension into the seam */
+  ],
+  home5: [
+    [0,72,4,1],[6,76,2,0],[8,79,5,1],[14,76,2,0],                       /* C  */
+    [16,81,4,1],[22,79,2,0],[24,76,4,0],[30,72,2,0],                    /* Am */
+    [32,77,5,1],[38,76,2,0],[40,72,3,0],[44,69,3,0],                    /* F  */
+    [48,74,4,1],[54,79,3,0],[58,76,6,0]                                  /* G → seam */
+  ],
+  home8: [
+    [0,76,6,1],[8,72,6,0],                                               /* C  */
+    [16,77,5,0],[22,81,3,1],[26,79,5,0],                                 /* F  */
+    [32,79,5,1],[38,76,3,0],[42,72,5,0],                                 /* C  */
+    [48,74,5,0],[55,71,3,0],[59,72,5,0]                                  /* G → seam */
+  ]
+};
+/* main-melody level trim for the quiet scenes — the front
+   line still sings, a step back from the battle tracks */
+const RICH_MAIN_VOL = { over: 0.8, home8: 0.9 };
+const richMainAt = {}; /* "track:stepInLoop" -> note, with glideFrom resolved */
+for (const trId of Object.keys(RICH_MAIN)){
+  let prev = null;
+  for (const n of RICH_MAIN[trId]){
+    const note = { step: n[0], midi: n[1], len: n[2], accent: !!n[3], glideFrom: 0 };
+    if (prev && prev.step + prev.len === note.step){
+      const iv = Math.abs(note.midi - prev.midi);
+      if (iv >= 1 && iv <= 2) note.glideFrom = prev.midi; /* stepwise connections glide; leaps re-attack */
+    }
+    richMainAt[trId + ':' + note.step] = note;
+    prev = note;
+  }
+}
+function richTrack(){ return !!RICH_MAIN[bgmTrackId]; } /* every track carries the arrangement; false only before the first scene pick */
+function richTargetLevel(){
+  if (!bgmRich || !richTrack()) return -1;
+  if (richForce !== null) return richForce;
+  if (bgmTrackId === 'stageG' || bgmTrackId === 'stageS') return midbossPresent() ? 1 : 0;
+  if (bgmTrackId !== 'bossG' && bgmTrackId !== 'bossS') return 0; /* title / tally / result / cinema: fixed scene, base layer only */
+  const b = enemies.find(e => e.type === 'boss' && !e.dead);
+  if (!b) return 1;
+  if (bgmTrackId === 'bossS'){
+    /* the form IS the intensity: enter at 1, each
+       transformation a step up — stages 6/7 top out at 2,
+       the stage-8 boss's third form reaches 3. transformT
+       covers the transformation itself (pendingPhase is the
+       form being entered, so the music rises as the armour
+       blows off); outside it, phase is the settled form */
+    const form = b.transformT > 0 ? (b.pendingPhase || b.phase + 1) : b.phase;
+    return Math.min(3, Math.max(1, form));
+  }
+  /* bossG, as prototyped: form 2+ (transformT covers the
+     transformation itself, so the music rises as the armour
+     blows off; pendingPhase is NOT read — it is initialised
+     to 2 at spawn) or, on the stages whose boss has no
+     second form, half HP */
+  return (b.phase >= 2 || b.transformT > 0 || b.hp <= b.maxHp * 0.5) ? 2 : 1;
+}
+function bgmRichApply(level, at, tau){
+  if (!richBus) return;
+  const gains = level < 0 ? [0, 0, 0, 0] : RICH_GAINS[level];
+  for (let i = 0; i < richBus.length; i++){
+    const g = richBus[i].gain;
+    g.cancelScheduledValues(at);
+    g.setTargetAtTime(gains[i], at, tau);
+    if (gains[i] > 0) richBusOn[i] = true;
+    else { richBusOn[i] = false; richFadeUntil[i] = at + tau * 4 + 0.3; }
+  }
+  if (bgmDelayFb){ bgmDelayFb.gain.cancelScheduledValues(at); bgmDelayFb.gain.setTargetAtTime(level >= 3 ? 0.46 : level >= 2 ? 0.42 : 0.34, at, tau); }
+  richLevel = level;
+}
+/* called on every scheduler tick, before steps are scheduled:
+   if the fight's intensity changed, move the layer gains on
+   the next bar boundary (scene switches restart the phrase,
+   so their boundary is the new track's first step) */
+function bgmRichTick(stepDur, sceneSwitched){
+  if (!AC || !richBus) return;
+  const target = richTargetLevel();
+  if (target === richLevel) return;
+  const barDur = stepDur * 16, now = AC.currentTime;
+  if (sceneSwitched || richLevel === -2){
+    bgmRichApply(target, Math.max(bgmNextT, now + 0.02), barDur * 0.45);
+  } else if (target < 0){
+    bgmRichApply(target, now + 0.02, 0.22);
+  } else {
+    const nextBarStep = Math.ceil((bgmStep + 1) / 16) * 16;
+    let tBar = bgmNextT + (nextBarStep - bgmStep) * stepDur;
+    while (tBar < now + 0.06) tBar += barDur;
+    bgmRichApply(target, tBar, barDur * 0.55);
+  }
+}
+/* sidechain-style duck: the music dips under a big SE and
+   breathes back, on every track that can be playing while
+   the bomb / boss explosion fires. Toggle ON only — with
+   BGMリッチ化 off bgmDuck stays at unity and the mix is
+   the shipped one. */
+function bgmDuckHit(at, depth){
+  if (!bgmRich || !bgmDuck || !richTrack()) return;
+  const g = bgmDuck.gain;
+  g.cancelScheduledValues(at);
+  g.setTargetAtTime(depth, at, 0.012);
+  g.setTargetAtTime(1, at + 0.14, 0.18);
+}
+/* ---- rich-layer voices ---- */
+function richSend(from, sendGain, dest){
+  if (!dest) return;
+  const s = AC.createGain(); s.gain.value = sendGain;
+  from.connect(s); s.connect(dest);
+}
+function richStrings(chord, t, dur, oct, vol, dest, verbSend){
+  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 0.6;
+  f.frequency.value = oct >= 24 ? 2600 : 1700;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35);
+  g.gain.setValueAtTime(vol, t + dur * 0.74);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  f.connect(g); g.connect(dest); richSend(g, verbSend, richVerbIn);
+  for (const cn of chord){
+    const freq = midiHz(cn + oct);
+    for (const dt of (oct >= 24 ? [4] : [-5, 5])){
+      const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq; o.detune.value = dt;
+      o.connect(f); richVoices++; o.onended = () => { richVoices--; };
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+  }
+}
+function richPluck(freq, t, dur, vol, dest){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest);
+  richSend(g, 0.28, bgmDelayIn); richSend(g, 0.25, richVerbIn);
+  richVoices++; o.onended = () => { richVoices--; };
+  o.start(t); o.stop(t + dur + 0.03);
+  const s = AC.createOscillator(), sg = AC.createGain();
+  s.type = 'sine'; s.frequency.value = freq * 2;
+  sg.gain.setValueAtTime(vol * 0.35, t); sg.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.7);
+  s.connect(sg); sg.connect(dest);
+  richVoices++; s.onended = () => { richVoices--; };
+  s.start(t); s.stop(t + dur + 0.03);
+}
+/* the MAIN MELODY voice — deliberately a different animal
+   from the pad / sub lead: one saw + a quiet square sub
+   through a resonant lowpass that opens on the attack and
+   settles, a fast attack into a HELD sustain (not the sub
+   lead's immediate exponential decay), vibrato that blooms
+   in on long tones, and a short portamento glide when the
+   line connects stepwise. Accented notes speak louder and
+   brighter. One note at a time: 2 oscillators (+1 LFO on
+   long notes). */
+function richMainLead(note, t, stepDur){
+  const dur = note.len * stepDur;
+  const end = t + Math.max(0.09, dur - 0.015);
+  const peak = (note.accent ? 0.088 : 0.076) * (RICH_MAIN_VOL[bgmTrackId] || 1);
+  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 1.6;
+  f.frequency.setValueAtTime(note.accent ? 4600 : 3900, t);
+  f.frequency.exponentialRampToValueAtTime(2100, t + Math.min(0.28, dur));
+  const g = AC.createGain();
+  const rel = Math.max(t + 0.1, end - 0.07);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.008);              /* clear attack */
+  g.gain.exponentialRampToValueAtTime(peak * 0.68, t + Math.min(0.11, dur * 0.4)); /* settle to sustain */
+  g.gain.setValueAtTime(peak * 0.68, rel);                           /* hold — the note has length */
+  g.gain.exponentialRampToValueAtTime(0.0001, end);                  /* short release, no click */
+  f.connect(g); g.connect(richBus[3]);
+  richSend(g, 0.2, bgmDelayIn); richSend(g, 0.3, richVerbIn);
+  const freq = midiHz(note.midi);
+  const o = AC.createOscillator(); o.type = 'sawtooth';
+  const sub = AC.createOscillator(); sub.type = 'square';
+  const sg = AC.createGain(); sg.gain.value = 0.22;
+  if (note.glideFrom){                                                /* portamento into connected notes */
+    o.frequency.setValueAtTime(midiHz(note.glideFrom), t);
+    o.frequency.exponentialRampToValueAtTime(freq, t + 0.065);
+    sub.frequency.setValueAtTime(midiHz(note.glideFrom) / 2, t);
+    sub.frequency.exponentialRampToValueAtTime(freq / 2, t + 0.065);
+  } else {
+    o.frequency.setValueAtTime(freq, t);
+    sub.frequency.setValueAtTime(freq / 2, t);
+  }
+  o.connect(f); sub.connect(sg); sg.connect(f);
+  richVoices += 2;
+  o.onended = () => { richVoices--; };
+  sub.onended = () => { richVoices--; };
+  o.start(t); o.stop(end + 0.03);
+  sub.start(t); sub.stop(end + 0.03);
+  if (dur > 0.32){                                                    /* vibrato blooms on long tones */
+    const lfo = AC.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 5.6;
+    const lg = AC.createGain();
+    lg.gain.setValueAtTime(0, t);
+    lg.gain.setValueAtTime(0, t + 0.16);
+    lg.gain.linearRampToValueAtTime(14, t + 0.38);                    /* ±14 cents */
+    lfo.connect(lg); lg.connect(o.detune); lg.connect(sub.detune);
+    richVoices++; lfo.onended = () => { richVoices--; };
+    lfo.start(t); lfo.stop(end + 0.03);
+  }
+}
+function richOctLead(freq, t, dur, dest){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine'; o.frequency.value = freq * 2;
+  g.gain.setValueAtTime(0.02, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest); richSend(g, 0.4, richVerbIn);
+  richVoices++; o.onended = () => { richVoices--; };
+  o.start(t); o.stop(t + dur + 0.03);
+}
+/* the added parts for one step — scheduled only while their
+   layer is up or fading out, so a quiet scene costs just the
+   strings, and with the toggle OFF nothing is scheduled */
+function bgmRichStep(t, chord, bass, s16, stepDur, lead, step, bar){
+  if (!richBus || !richTrack()) return;
+  const gate = i => richBusOn[i] || t < richFadeUntil[i];
+  const inB = !!RICH_B[bgmTrackId] && bar >= 4; /* B section: lifted layer config */
+  const drums = (BGM_TRACKS[bgmTrackId] || BGM_TRACKS.stageG).drums;
+  /* the main melody — present at every intensity level, on
+     its own unity bus, whenever the arrangement is applied */
+  if (bgmRich && richArrange && gate(3)){
+    const loopSteps = RICH_B[bgmTrackId] ? 128 : 64;
+    const stepInLoop = ((step % loopSteps) + loopSteps) % loopSteps;
+    const note = richMainAt[bgmTrackId + ':' + stepInLoop];
+    if (note){
+      richMainLead(note, t, stepDur);
+      richMainCount++;
+      richMainLast = { track: bgmTrackId, step: stepInLoop, midi: note.midi, len: note.len,
+        section: RICH_B[bgmTrackId] ? (bar >= 4 ? 'B' : 'A')
+          : (bgmTrackId === 'bossG' || bgmTrackId === 'bossS') ? 'boss' : null };
+    }
+  }
+  if (!bgmRich) return; /* intensity layers stop with the switch; the B harmony rides to the bar line in bgmScheduleStep */
+  if (gate(0)){
+    if (s16 === 0) richStrings(chord, t, stepDur * 17, 12, inB ? 0.026 : 0.02, richBus[0], 0.55);
+    if (drums !== 'calm' && (s16 === 6 || s16 === 14 || (inB && s16 === 10))) richPluck(midiHz(chord[2] + 24), t, 0.18, 0.011, richBus[0]); /* sparkle — kept off the game-over track */
+    if (inB && drums === 'full' && bar === 4 && s16 === 0) bgmNoise(t, 0.45, 0.016, 'highpass', 7200, null, 0.7, richBus[0]); /* soft crash into the B section */
+    if (inB && drums === 'full' && (s16 === 4 || s16 === 12)) bgmNoise(t, 0.07, 0.01, 'bandpass', 6800, 5200, 1.6, richBus[0]); /* B-section tambourine lift */
+    if (inB && drums === 'full' && (s16 === 7 || s16 === 15)) bgmKick(t, 0.16, richBus[0]); /* B-section off-beat push, under the drive layer's own */
+  }
+  if (gate(1)){
+    if (s16 % 2 === 1) bgmNoise(t, 0.03, 0.015, 'highpass', 9800, null, 0.7, richBus[1]); /* shaker 16ths */
+    if (s16 === 7 || s16 === 15) bgmKick(t, 0.30, richBus[1]);                            /* off-beat push */
+    if (s16 === 14) bgmSnare(t, 0.07, richBus[1]);                                         /* ghost snare */
+    if (s16 === 4 || s16 === 12) bgmNoise(t, 0.07, 0.018, 'bandpass', 6800, 5200, 1.6, richBus[1]); /* tambourine */
+    if (s16 % 2 === 0){
+      const pat = inB ? [0, 2, 1, 2, 0, 1, 2, 1] : [2, 1, 0, 1, 2, 1, 0, 2];
+      richPluck(midiHz(chord[pat[s16 / 2]] + 12), t, stepDur * 1.7, 0.03, richBus[1]);     /* counter-melody, under the main line */
+    }
+  }
+  if (gate(2)){
+    const peak3 = richLevel >= 3; /* stage-8 final form: the peak layer pushed hotter */
+    if (s16 % 2 === 0 || peak3) bgmNoise(t, 0.055, 0.011, 'highpass', 6200, null, 0.7, richBus[2]); /* ride 8ths, 16ths at level 3 */
+    if (s16 === 3 || s16 === 11 || (peak3 && (s16 === 7 || s16 === 15))) bgmBassNote(midiHz(bass + 24), t, 0.09, 0.055, richBus[2]); /* low stabs */
+    if (s16 === 0) richStrings(chord, t, stepDur * 17, 24, peak3 ? 0.009 : 0.007, richBus[2], 0.6); /* high strings */
+    if (lead) richOctLead(midiHz(lead), t, stepDur * 1.9, richBus[2]);                       /* lead shimmer */
+  }
+}
+/* measurement / verification hook, in the spirit of __perf:
+   read the layer state, force an intensity, fire the duck /
+   big SEs through their real paths, and measure the master
+   peak in dBFS. Nothing in the game reads it. */
+let richPeak = null;
+window.__bgmRich = {
+  state(){
+    let bossPhase = null, mid = null;
+    try { mid = midbossPresent(); const b = enemies.find(e => e.type === 'boss' && !e.dead); if (b) bossPhase = b.phase; } catch (e) {}
+    const richForm = richArrange && !!RICH_B[bgmTrackId];
+    const barNow = ((bgmStep / 16) | 0) % (richForm ? 8 : 4);
+    return { rich: bgmRich, arrange: richArrange, track: bgmTrackId, level: richLevel, target: richTargetLevel(),
+      gains: richBus ? richBus.map(b => +b.gain.value.toFixed(3)) : [],
+      duck: bgmDuck ? +bgmDuck.gain.value.toFixed(3) : 1,
+      voices: richVoices, sfxVoices, midboss: mid, bossPhase, force: richForce,
+      step: bgmStep, bar: barNow, loopBars: richForm ? 8 : 4,
+      section: RICH_B[bgmTrackId] ? (barNow >= 4 ? 'B' : 'A') : null,
+      mainCount: richMainCount, mainLast: richMainLast,
+      acState: AC ? AC.state : null };
+  },
+  force(n){ richForce = (n === null || n === undefined) ? null : n; },
+  duck(){ if (AC) bgmDuckHit(AC.currentTime, 0.5); },
+  boom(sz){ sndBoom(sz); },
+  bomb(){ sndBomb(); },
+  peakStart(){
+    if (!AC || !masterBus || richPeak) return false;
+    const an = AC.createAnalyser(); an.fftSize = 2048;
+    masterBus.connect(an);
+    const buf = new Float32Array(an.fftSize);
+    richPeak = { an, peak: 0, timer: setInterval(() => {
+      an.getFloatTimeDomainData(buf);
+      for (let i = 0; i < buf.length; i++){ const a = Math.abs(buf[i]); if (a > richPeak.peak) richPeak.peak = a; }
+    }, 4) };
+    return true;
+  },
+  peakStop(){
+    if (!richPeak) return null;
+    clearInterval(richPeak.timer);
+    try { masterBus.disconnect(richPeak.an); } catch (e) {}
+    const p = richPeak.peak; richPeak = null;
+    return { peak: +p.toFixed(4), dBFS: p > 0 ? +(20 * Math.log10(p)).toFixed(2) : null };
+  }
+};
 function bgmScheduleStep(step, t){
   const tr = BGM_TRACKS[bgmTrackId] || BGM_TRACKS.stageG;
-  const bar = ((step / 16) | 0) % 4, s16 = step % 16;
-  const chord = tr.chords[bar], bass = tr.bass[bar];
+  /* rich 8-bar form (stage tracks + title): the shipped 4
+     bars (A) plus the composed B section. Every other case
+     (toggle OFF, the 4-bar tracks) is the shipped form,
+     note for note. */
+  const richB = richArrange ? RICH_B[bgmTrackId] : null;
+  const bar = ((step / 16) | 0) % (richB ? 8 : 4), s16 = step % 16;
+  const inB = !!richB && bar >= 4;
+  const chord = inB ? richB.chords[bar - 4] : tr.chords[bar];
+  const bass = inB ? richB.bass[bar - 4] : tr.bass[bar];
   const boss = bgmTrackId === 'bossG' || bgmTrackId === 'bossS';
   const stepDur = 60 / tr.bpm / 4;
   /* ---- drums, voiced per track family ---- */
@@ -2027,18 +2557,26 @@ function bgmScheduleStep(step, t){
     bgmArpNote(midiHz(chord[arpPat[s16 % 4]] + 24), t, 0.09, 0.02);
   else if (tr.drums === 'soft' && s16 % 2 === 0)
     bgmArpNote(midiHz(chord[arpPat[(s16 / 2) % 4]] + 24), t, 0.11, 0.017);
-  /* phrase fill into the next loop (full drums only): a snare
-     roll climbing under a rising arp figure */
-  if (tr.drums === 'full' && bar === 3 && s16 >= 12){
+  /* phrase fill into the next section / loop (full drums
+     only): a snare roll climbing under a rising arp figure —
+     bar 4 into the B section, bar 8 across the loop seam */
+  if (tr.drums === 'full' && (bar === 3 || bar === 7) && s16 >= 12){
     bgmSnare(t, 0.05 + (s16 - 12) * 0.02);
     bgmArpNote(midiHz(bass + 31 - (s16 - 12) * 3 + 12), t, 0.09, 0.026);
   }
   /* ---- THE LEAD — the composed melody, in front of everything.
      Note length reaches toward the next step so phrases read as
-     sung lines, not blips. ---- */
-  const lead = tr.lead[bar * 16 + s16];
-  if (lead) bgmLeadNote(midiHz(lead), t, stepDur * 1.9, 0.105);
+     sung lines, not blips. With BGMリッチ化 ON this line
+     becomes the SUB / harmony line under the rich main melody
+     on every track: same notes (a B section plays its own sub
+     line), a step quieter so the front line reads first. ---- */
+  const lead = inB ? richB.lead[(bar - 4) * 16 + s16] : tr.lead[bar * 16 + s16];
+  const leadVol = (bgmRich && richTrack()) ? (boss ? 0.052 : 0.055) : 0.105;
+  if (lead) bgmLeadNote(midiHz(lead), t, stepDur * 1.9, leadVol);
   if (boss && (s16 === 6 || s16 === 14)) bgmBassNote(midiHz(bass + 24), t, 0.09, 0.09); /* low stabs under the boss lead */
+  /* rich-BGM layers + main melody ride the same step (no-op
+     with the toggle OFF) */
+  bgmRichStep(t, chord, bass, s16, stepDur, lead, step, bar);
 }
 function bgmStart(){
   if (!AC || bgmTimer) return;
@@ -2049,10 +2587,20 @@ function bgmStart(){
     /* scene switch: restart the new track's phrase from step 0
        so its melody always enters on its own first bar */
     const sc = bgmScene();
-    if (sc !== bgmTrackId){ bgmTrackId = sc; bgmStep = 0; }
+    const sceneSwitched = sc !== bgmTrackId;
+    if (sceneSwitched){ bgmTrackId = sc; bgmStep = 0; }
     const stepDur = 60 / (BGM_TRACKS[bgmTrackId] || BGM_TRACKS.stageG).bpm / 4;
+    bgmRichTick(stepDur, sceneSwitched); /* intensity layers follow the fight, bar-aligned */
     if (bgmDelay) bgmDelay.delayTime.setTargetAtTime(stepDur * 3, AC.currentTime, 0.05); /* dotted-eighth echo */
     while (bgmNextT < AC.currentTime + 0.14){
+      /* the rich arrangement (main melody + 8-bar form) flips
+         only on a bar boundary, restarting an 8-bar track's
+         phrase from bar 1, so toggling never jumps the
+         harmony mid-bar or lands mid-phrase */
+      if (bgmStep % 16 === 0 && richArrange !== bgmRich){
+        richArrange = bgmRich;
+        if (RICH_B[bgmTrackId]) bgmStep = 0;
+      }
       bgmScheduleStep(bgmStep, bgmNextT);
       bgmStep++; bgmNextT += stepDur;
     }
@@ -15027,6 +15575,26 @@ function setFpsShow(on){
 }
 $('pmFps').addEventListener('click', () => { audioInit(); setFpsShow(!fpsShow); });
 $('optFps').addEventListener('click', () => { audioInit(); setFpsShow(!fpsShow); });
+/* BGMリッチ化 ON/OFF — the rich arrangement on every track
+   (see the RICH BGM block in the audio code). OFF returns
+   all tracks to the shipped sound: layers and the main
+   melody fade out fast, ducking stops, and the 8-bar forms
+   return to the 4-bar loop on the next bar boundary. ON
+   re-applies the current intensity and the arrangement on
+   the next bar boundary via the scheduler. Saved exactly
+   like the other settings. */
+function syncRichBtn(){ syncTgl('pmRich', bgmRich); syncTgl('optRich', bgmRich); }
+function setBgmRich(on){
+  bgmRich = !!on;
+  try { localStorage.setItem('skythunder_bgmrich', bgmRich ? '1' : '0'); } catch (e) { /* storage unavailable — applies for this session only */ }
+  if (AC && richBus){
+    if (bgmRich) richLevel = -2; /* force the tick to re-apply the live intensity */
+    else bgmRichApply(-1, AC.currentTime + 0.02, 0.09);
+  }
+  syncRichBtn();
+}
+$('pmRich').addEventListener('click', () => { audioInit(); setBgmRich(!bgmRich); });
+$('optRich').addEventListener('click', () => { audioInit(); setBgmRich(!bgmRich); });
 /* BGM音量 / 効果音量 — sliders in BOTH menus bound to the one
    pair of settings, like the toggles above: moving either
    slider saves, re-applies the bus gains at once (applyVolumes)
@@ -15399,6 +15967,7 @@ buildTerrain(true);
 loadSave();
 syncLiteBtn();
 syncFpsBtn();
+syncRichBtn();
 syncVolUI();
 refreshStageSel();
 updateHUD();
