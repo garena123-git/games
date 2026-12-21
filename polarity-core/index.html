@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Polarity-Core — 磁極の錬金炉</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #050812;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hidden {
+      display: none !important;
+    }
+    #canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .glass-panel {
+      background: rgba(12, 18, 34, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    /* HUD */
+    #hud {
+      pointer-events: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 8px;
+      gap: 6px;
+    }
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-right {
+      pointer-events: auto;
+    }
+    .hud-box {
+      border-radius: 12px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .hud-label-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hud-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+    .chain-pill {
+      font-size: 9px;
+      font-weight: 800;
+      color: #020617;
+      background: #fbbf24;
+      border-radius: 9999px;
+      padding: 0 5px;
+      line-height: 1.3;
+    }
+    .hud-val {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+    .c-cyan { color: #38bdf8; }
+    .c-amber { color: #fbbf24; }
+    .c-rose { color: #fb7185; }
+    .c-emerald { color: #34d399; }
+    .progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: #1e293b;
+    }
+    #hud-wave-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #fb7185);
+      transition: width 150ms ease;
+    }
+    #hud-lives {
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .heart-svg {
+      width: 14px;
+      height: 14px;
+    }
+    .icon-btn {
+      border-radius: 12px;
+      padding: 8px;
+      color: #e2e8f0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease;
+    }
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+    .icon-svg {
+      width: 18px;
+      height: 18px;
+    }
+    /* Bottom Status Pill */
+    #bottom-controls {
+      pointer-events: none;
+      position: absolute;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 0 16px;
+    }
+    #polarity-pill {
+      border-radius: 9999px;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #f8fafc;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #polarity-pill.attract {
+      border-color: rgba(56, 189, 248, 0.7);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35), 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+    #polarity-pill.repulse {
+      border-color: rgba(251, 113, 133, 0.75);
+      box-shadow: 0 0 20px rgba(251, 113, 133, 0.4), 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+    .pol-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+    .pol-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: #94a3b8;
+      border-left: 1px solid #475569;
+      padding-left: 8px;
+    }
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay-title { z-index: 20; }
+    .overlay-modal {
+      z-index: 30;
+      background: rgba(2, 6, 23, 0.74);
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+    }
+    .card-sm {
+      max-width: 320px;
+    }
+    .pill-tag {
+      display: inline-block;
+      border-radius: 9999px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+    }
+    .hero-frame {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #38bdf8, #fb7185);
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.42), 0 0 18px rgba(251, 113, 133, 0.25);
+    }
+    .hero-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #0b1120;
+    }
+    .hero-cameo {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #38bdf8, #fb7185);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+    .hero-cameo img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+    .pol-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+      flex-shrink: 0;
+    }
+    #polarity-pill.repulse .pol-avatar {
+      border-color: #fb7185;
+      box-shadow: 0 0 10px rgba(251, 113, 133, 0.7);
+    }
+    #rina-speech {
+      max-width: 92vw;
+      border-radius: 9999px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e0f2fe;
+      background: rgba(12, 24, 48, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    #rina-speech.warn {
+      color: #ffe4e6;
+      border-color: rgba(251, 113, 133, 0.65);
+    }
+    #rina-speech.gold {
+      color: #fef3c7;
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+    .hero-quote {
+      margin: 6px 0 0;
+      font-size: 11px;
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+    .game-title {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24, #fb7185);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .game-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+    .guide-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: left;
+    }
+    .guide-item {
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      padding: 10px;
+    }
+    .guide-head {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .guide-body {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #cbd5e1;
+    }
+    .best-row {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .best-row strong {
+      color: #ffffff;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .primary-btn {
+      margin-top: 18px;
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #0ea5e9, #f43f5e);
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.3);
+      transition: transform 0.1s ease;
+    }
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+    .secondary-btn {
+      width: 100%;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .resume-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #38bdf8;
+      color: #020617;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .modal-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .modal-actions {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stats-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .stat-box {
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      padding: 10px;
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .stat-val-sm {
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rank-badge {
+      display: inline-block;
+      border-radius: 9999px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+    }
+    .upgrade-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+    .upgrade-btn {
+      width: 100%;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 12px 14px;
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.1s ease;
+    }
+    .upgrade-btn:active {
+      transform: scale(0.97);
+    }
+    .upgrade-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin-bottom: 2px;
+    }
+    .upgrade-desc {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+    .upgrade-lv {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 800;
+      color: #020617;
+      background: #fbbf24;
+      border-radius: 9999px;
+      padding: 3px 9px;
+    }
+    .new-best-badge {
+      display: inline-block;
+      border-radius: 9999px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.18);
+      color: #fcd34d;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top HUD -->
+    <header id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="glass-panel hud-box">
+          <div class="hud-label-row">
+            <span class="hud-label">Score</span>
+            <span id="hud-chain" class="chain-pill hidden">x2</span>
+          </div>
+          <span id="hud-score" class="hud-val">0</span>
+        </div>
+        <div class="glass-panel hud-box">
+          <span class="hud-label c-cyan">Stage</span>
+          <span id="hud-stage" class="hud-val c-cyan">1</span>
+          <div class="progress-track">
+            <div id="hud-wave-bar"></div>
+          </div>
+        </div>
+        <div class="glass-panel hud-box">
+          <span class="hud-label c-amber">Wave</span>
+          <span id="hud-wave" class="hud-val c-amber">1/3</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div id="hud-lives" class="glass-panel" aria-label="Lives"></div>
+        <button id="btn-mute" type="button" class="glass-panel icon-btn" aria-label="Toggle Sound">
+          <svg id="icon-sound-on" class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="icon-svg hidden c-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btn-pause" type="button" class="glass-panel icon-btn" aria-label="Pause Game">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Polarity Status -->
+    <div id="bottom-controls" class="hidden">
+      <div id="rina-speech" class="hidden"></div>
+      <div id="polarity-pill" class="glass-panel">
+        <img id="img-hero-hud" class="pol-avatar" alt="リナ" />
+        <span id="pol-dot" class="pol-dot"></span>
+        <span id="pol-label">STANDBY</span>
+        <span id="pol-hint" class="pol-hint">長押しでN極吸引 / 離してS極弾き！</span>
+      </div>
+    </div>
+
+    <!-- Title Screen -->
+    <section id="screen-title" class="overlay overlay-title">
+      <div class="glass-panel card">
+        <div class="hero-frame"><img id="img-hero-title" alt="リナ（磁極の錬金術師）" /></div>
+        <div class="pill-tag">ORIGINAL MAGNETIC ACTION</div>
+        <h1 class="game-title">Polarity-Core</h1>
+        <p class="game-sub">磁極の錬金炉 — 引力と斥力の連鎖衝突</p>
+
+        <div class="guide-grid">
+          <div class="guide-item">
+            <div class="guide-head c-cyan">1. 長押し吸引</div>
+            <p class="guide-body">画面に触れるとN極展開！敵や起爆結晶を軌道に引き寄せる</p>
+          </div>
+          <div class="guide-item">
+            <div class="guide-head c-rose">2. 離して弾き</div>
+            <p class="guide-body">指を離すとS極反転！捕獲した敵を弾丸にしてぶつけろ</p>
+          </div>
+          <div class="guide-item">
+            <div class="guide-head c-amber">3. 近接リスク</div>
+            <p class="guide-body">核ギリギリで威力2倍！1体でも壁に叩きつけて撃破できる</p>
+          </div>
+        </div>
+
+        <div class="best-row">
+          BEST SCORE: <strong id="title-best">0</strong>
+        </div>
+
+        <button id="btn-start" type="button" class="primary-btn">
+          実験を開始する
+        </button>
+      </div>
+    </section>
+
+    <!-- Pause Modal -->
+    <section id="screen-pause" class="overlay overlay-modal hidden">
+      <div class="glass-panel card card-sm">
+        <h2 class="modal-title">PAUSED</h2>
+        <p class="modal-sub">一時停止中</p>
+        <div class="modal-actions">
+          <button id="btn-resume" type="button" class="resume-btn">再開する</button>
+          <button id="btn-restart-pause" type="button" class="secondary-btn">最初からやり直す</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upgrade Modal -->
+    <section id="screen-upgrade" class="overlay overlay-modal hidden">
+      <div class="glass-panel card">
+        <div class="hero-cameo"><img id="img-hero-upg" alt="リナ" /></div>
+        <div class="pill-tag">CORE EVOLUTION</div>
+        <h2 class="modal-title">磁極強化</h2>
+        <p class="modal-sub">コアのモジュールを1つ選択して次の実験へ</p>
+        <div id="upgrade-list" class="upgrade-list"></div>
+      </div>
+    </section>
+
+    <!-- Game Over Modal -->
+    <section id="screen-gameover" class="overlay overlay-modal hidden">
+      <div class="glass-panel card">
+        <div class="hero-cameo"><img id="img-hero-over" alt="リナ" /></div>
+        <div class="badge-row">
+          <span id="badge-rank" class="rank-badge">RANK B</span>
+          <span id="badge-new-best" class="new-best-badge hidden">NEW HIGH SCORE!</span>
+        </div>
+        <h2 class="modal-title">CORE OVERLOAD</h2>
+        <p class="modal-sub">磁極コアが臨界に達しました</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">SCORE</div>
+            <div id="over-score" class="stat-val">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">BEST</div>
+            <div id="over-best" class="stat-val c-cyan">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">STAGE</div>
+            <div id="over-stage" class="stat-val-sm c-amber">1</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">MAX SMASH</div>
+            <div id="over-smash" class="stat-val-sm c-rose">x1</div>
+          </div>
+        </div>
+
+        <button id="btn-retry" type="button" class="primary-btn">
+          もう一度挑む
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+ * GameSoundEngine v1.1 — Shared Procedural Web Audio Engine for Weekly Mobile Games
+ * Zero external dependencies.
+ * v1.1 Upgrades:
+ *  - Fixed BGM scheduler stopping permanently on pause / mute / upgrade modal
+ *  - Fixed bass frequency transposition pitch-drop during boss mood
+ *  - Added subtle stereo ambience delay bus for richer BGM & chimes
+ *  - Added optional stereo panning (pan: -1..1) for impact SFX
+ *  - Added 'bossIntro' and 'upgrade' SFX
+ */
+window.GameSoundEngine = (() => {
+  const PRESETS = {
+    scifi: {
+      bpm: 126,
+      bossBpm: 142,
+      melody: [440, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 392.0, 440, 523.25, 659.25, 880.0, 783.99, 659.25, 523.25, 587.33],
+      bossMelody: [493.88, 587.33, 739.99, 880.0, 783.99, 659.25, 587.33, 493.88, 523.25, 659.25, 783.99, 987.77, 880.0, 739.99, 659.25, 587.33],
+      bass: [110, 0, 110, 110, 98, 0, 98, 130.81, 110, 0, 110, 146.83, 98, 0, 82.41, 98],
+      chords: [
+        [220, 261.63, 329.63],
+        [196, 246.94, 293.66],
+        [174.61, 220, 261.63],
+        [196, 246.94, 329.63]
+      ],
+      scale: [440, 493.88, 523.25, 587.33, 659.25, 783.99, 880, 1046.5]
+    },
+    kagura: {
+      bpm: 118,
+      bossBpm: 136,
+      melody: [392.0, 440.0, 523.25, 587.33, 659.25, 587.33, 523.25, 440.0, 392.0, 329.63, 392.0, 440.0, 587.33, 523.25, 440.0, 329.63],
+      bossMelody: [440.0, 523.25, 659.25, 783.99, 880.0, 783.99, 659.25, 523.25, 587.33, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 523.25],
+      bass: [130.81, 0, 130.81, 0, 146.83, 0, 164.81, 0, 130.81, 0, 110.0, 0, 146.83, 0, 130.81, 0],
+      chords: [
+        [261.63, 329.63, 392.0],
+        [293.66, 349.23, 440.0],
+        [220.0, 261.63, 329.63],
+        [246.94, 293.66, 392.0]
+      ],
+      scale: [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51]
+    },
+    aether: {
+      bpm: 108,
+      bossBpm: 124,
+      melody: [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 739.99, 523.25, 659.25, 880.0, 1046.5, 987.77, 783.99, 659.25, 587.33],
+      bossMelody: [587.33, 739.99, 880.0, 1174.66, 987.77, 880.0, 739.99, 587.33, 659.25, 783.99, 987.77, 1318.51, 1174.66, 987.77, 783.99, 659.25],
+      bass: [130.81, 0, 0, 130.81, 146.83, 0, 0, 146.83, 110.0, 0, 0, 110.0, 123.47, 0, 146.83, 0],
+      chords: [
+        [261.63, 329.63, 493.88],
+        [293.66, 369.99, 440.0],
+        [220.0, 261.63, 392.0],
+        [246.94, 329.63, 392.0]
+      ],
+      scale: [523.25, 587.33, 659.25, 739.99, 783.99, 880.0, 987.77, 1046.5]
+    }
+  };
+
+  let ctx = null;
+  let master = null;
+  let compressor = null;
+  let bgmGain = null;
+  let sfxGain = null;
+  let delayNode = null;
+  let delayFeedback = null;
+  let delayMix = null;
+  let noiseBuffer = null;
+
+  let muted = false;
+  let bgmTimer = null;
+  let bgmRunning = false;
+  let bgmStep = 0;
+  let bgmPreset = PRESETS.scifi;
+  let bgmMood = 'normal'; // 'normal' | 'boss' | 'paused'
+  let scale = PRESETS.scifi.scale;
+
+  function ensureContext() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      ctx = new AudioCtx();
+      compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-14, ctx.currentTime);
+      compressor.knee.setValueAtTime(18, ctx.currentTime);
+      compressor.ratio.setValueAtTime(6, ctx.currentTime);
+      compressor.attack.setValueAtTime(0.004, ctx.currentTime);
+      compressor.release.setValueAtTime(0.18, ctx.currentTime);
+
+      master = ctx.createGain();
+      master.gain.setValueAtTime(muted ? 0 : 0.9, ctx.currentTime);
+
+      bgmGain = ctx.createGain();
+      bgmGain.gain.setValueAtTime(0.42, ctx.currentTime);
+
+      sfxGain = ctx.createGain();
+      sfxGain.gain.setValueAtTime(0.88, ctx.currentTime);
+
+      // Subtle ambience delay bus (spacious sparkle without mud)
+      if (typeof ctx.createDelay === 'function') {
+        delayNode = ctx.createDelay(0.5);
+        delayNode.delayTime.setValueAtTime(0.22, ctx.currentTime);
+        delayFeedback = ctx.createGain();
+        delayFeedback.gain.setValueAtTime(0.28, ctx.currentTime);
+        delayMix = ctx.createGain();
+        delayMix.gain.setValueAtTime(0.18, ctx.currentTime);
+        delayNode.connect(delayFeedback);
+        delayFeedback.connect(delayNode);
+        delayNode.connect(delayMix);
+        delayMix.connect(compressor);
+      }
+
+      bgmGain.connect(compressor);
+      sfxGain.connect(compressor);
+      compressor.connect(master);
+      master.connect(ctx.destination);
+
+      const bufSize = Math.floor(ctx.sampleRate * 1.0);
+      noiseBuffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function routeDest(dest, pan = 0, sendDelay = false) {
+    if (!ctx) return dest;
+    let node = dest;
+    if (pan !== 0 && typeof ctx.createStereoPanner === 'function') {
+      const panner = ctx.createStereoPanner();
+      panner.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), ctx.currentTime);
+      panner.connect(dest);
+      node = panner;
+    }
+    if (sendDelay && delayNode) {
+      node.connect(delayNode);
+    }
+    return node;
+  }
+
+  function playNoiseBurst(dest, duration, filterFreq, filterType = 'bandpass', vol = 0.2, pitchEnd = 0, pan = 0) {
+    if (!ctx || !noiseBuffer) return;
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.setValueAtTime(filterFreq, now);
+    if (pitchEnd > 0) {
+      filter.frequency.exponentialRampToValueAtTime(pitchEnd, now + duration);
+    }
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(routeDest(dest, pan, false));
+    src.start(now);
+    src.stop(now + duration + 0.02);
+  }
+
+  function playTone(dest, freq, duration, type = 'sine', vol = 0.14, freqEnd = 0, delay = 0, pan = 0, sendDelay = false) {
+    if (!ctx) return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (freqEnd > 0) {
+      osc.frequency.exponentialRampToValueAtTime(freqEnd, t + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(vol, t + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    osc.connect(gain);
+    if (pan !== 0 && typeof ctx.createStereoPanner === 'function') {
+      const panner = ctx.createStereoPanner();
+      panner.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), t);
+      gain.connect(panner);
+      panner.connect(dest);
+      if (sendDelay && delayNode) panner.connect(delayNode);
+    } else {
+      gain.connect(dest);
+      if (sendDelay && delayNode) gain.connect(delayNode);
+    }
+    osc.start(t);
+    osc.stop(t + duration + 0.02);
+  }
+
+  function playKick(dest, vol = 0.26) {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(145, t);
+    osc.frequency.exponentialRampToValueAtTime(38, t + 0.12);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    osc.connect(gain);
+    gain.connect(dest);
+    osc.start(t);
+    osc.stop(t + 0.16);
+  }
+
+  function scheduleNextTick(delayMs) {
+    if (bgmTimer) {
+      clearTimeout(bgmTimer);
+      bgmTimer = null;
+    }
+    if (!bgmRunning) return;
+    bgmTimer = setTimeout(tickBgm, delayMs);
+  }
+
+  function tickBgm() {
+    if (!bgmRunning) return;
+    const isBoss = bgmMood === 'boss';
+    const bpm = isBoss ? bgmPreset.bossBpm : bgmPreset.bpm;
+    const msPerStep = (60 / bpm / 2) * 1000;
+
+    // Keep scheduler alive during mute/pause so resume/unmute continues seamlessly
+    if (muted || bgmMood === 'paused' || !ctx || ctx.state === 'suspended') {
+      scheduleNextTick(msPerStep);
+      return;
+    }
+
+    const step = bgmStep % 16;
+
+    if (step % 4 === 0 || (isBoss && step === 14)) {
+      playKick(bgmGain, isBoss ? 0.24 : 0.18);
+    }
+
+    if (step % 2 === 1 || (isBoss && step % 4 === 2)) {
+      playNoiseBurst(bgmGain, isBoss ? 0.05 : 0.04, isBoss ? 6800 : 5600, 'highpass', isBoss ? 0.065 : 0.045, 0, (step % 4 === 1 ? -0.25 : 0.25));
+    }
+
+    const bFreq = bgmPreset.bass[step];
+    if (bFreq > 0) {
+      const bf = isBoss ? bFreq * 1.122 : bFreq;
+      playTone(bgmGain, bf, 0.2, 'sawtooth', isBoss ? 0.08 : 0.06, bf * 0.97);
+    }
+
+    if (step % 4 === 0) {
+      const chord = bgmPreset.chords[Math.floor(step / 4) % bgmPreset.chords.length];
+      const mult = isBoss ? 1.122 : 1.0;
+      chord.forEach((f, idx) => {
+        playTone(bgmGain, f * mult, 0.72, 'triangle', 0.036, 0, 0, (idx - 1) * 0.35);
+      });
+    }
+
+    const melArr = isBoss ? bgmPreset.bossMelody : bgmPreset.melody;
+    const mFreq = melArr[step];
+    if (mFreq > 0) {
+      playTone(bgmGain, mFreq, 0.18, isBoss ? 'triangle' : 'sine', isBoss ? 0.08 : 0.06, 0, 0, Math.sin(step * 0.8) * 0.3, true);
+    }
+
+    bgmStep += 1;
+    scheduleNextTick(msPerStep);
+  }
+
+  return {
+    version: '1.1',
+    init() {
+      ensureContext();
+    },
+    setMuted(m) {
+      muted = Boolean(m);
+      if (master && ctx) {
+        master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.03);
+      }
+      if (!muted && bgmRunning && !bgmTimer) {
+        tickBgm();
+      }
+    },
+    isMuted() {
+      return muted;
+    },
+    toggleMute() {
+      this.setMuted(!muted);
+      return muted;
+    },
+    setPreset(name) {
+      bgmPreset = PRESETS[name] || PRESETS.scifi;
+      scale = bgmPreset.scale;
+    },
+    setMood(mood) {
+      bgmMood = mood;
+      if (bgmRunning && mood !== 'paused' && !bgmTimer) {
+        tickBgm();
+      }
+    },
+    startBgm(presetName = 'scifi') {
+      ensureContext();
+      this.setPreset(presetName);
+      bgmMood = 'normal';
+      bgmStep = 0;
+      if (bgmRunning) {
+        if (!bgmTimer) tickBgm();
+        return;
+      }
+      bgmRunning = true;
+      tickBgm();
+    },
+    stopBgm() {
+      bgmRunning = false;
+      if (bgmTimer) {
+        clearTimeout(bgmTimer);
+        bgmTimer = null;
+      }
+    },
+    playSfx(type, opts = {}) {
+      if (muted) return;
+      ensureContext();
+      if (!ctx) return;
+
+      const chain = opts.chain || 1;
+      const pan = typeof opts.pan === 'number' ? opts.pan : 0;
+      switch (type) {
+        case 'ui':
+          playTone(sfxGain, 740, 0.07, 'sine', 0.12, 980, 0, 0, false);
+          break;
+        case 'capture':
+          playTone(sfxGain, 660, 0.09, 'triangle', 0.1, 1320, 0, pan, true);
+          playTone(sfxGain, 990, 0.08, 'sine', 0.06, 1485, 0.025, pan, true);
+          break;
+        case 'repulse': {
+          const cnt = Math.min(6, opts.count || 0);
+          playTone(sfxGain, 260 + cnt * 30, 0.2, 'sawtooth', 0.18, 68, 0, pan);
+          playNoiseBurst(sfxGain, 0.14, 1800, 'lowpass', 0.16, 260, pan);
+          break;
+        }
+        case 'smash': {
+          const freq = scale[Math.min(Math.max(0, chain - 1), scale.length - 1)];
+          playTone(sfxGain, freq, 0.16, 'triangle', 0.19, freq * 1.18, 0, pan, chain >= 3);
+          playNoiseBurst(sfxGain, 0.07, 2400 + chain * 160, 'bandpass', 0.14, 900, pan);
+          break;
+        }
+        case 'wallCrash': {
+          const freq = scale[Math.min(Math.max(0, chain - 1), scale.length - 1)] * 0.78;
+          playTone(sfxGain, freq, 0.17, 'square', 0.13, freq * 0.65, 0, pan);
+          playNoiseBurst(sfxGain, 0.13, 1200, 'lowpass', 0.21, 210, pan);
+          break;
+        }
+        case 'explosion':
+          playTone(sfxGain, 175, 0.36, 'sawtooth', 0.22, 34, 0, pan);
+          playNoiseBurst(sfxGain, 0.38, 980, 'lowpass', 0.28, 120, pan);
+          break;
+        case 'bossIntro':
+          playTone(sfxGain, 146.83, 0.48, 'sawtooth', 0.2, 73.42, 0, 0);
+          playTone(sfxGain, 220, 0.48, 'sawtooth', 0.14, 110, 0.12, -0.35);
+          playTone(sfxGain, 233.08, 0.55, 'sawtooth', 0.14, 116.54, 0.24, 0.35);
+          break;
+        case 'upgrade':
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            playTone(sfxGain, f, 0.24, 'sine', 0.12, f * 1.04, idx * 0.055, (idx - 1.5) * 0.25, true);
+          });
+          break;
+        case 'damage':
+          playTone(sfxGain, 190, 0.28, 'sawtooth', 0.22, 52);
+          playNoiseBurst(sfxGain, 0.22, 650, 'bandpass', 0.22, 180);
+          break;
+        case 'stageClear':
+          [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, idx) => {
+            playTone(sfxGain, f, 0.36, 'triangle', 0.14, f * 1.02, idx * 0.075, (idx - 2) * 0.2, true);
+          });
+          break;
+        case 'gameOver':
+          [329.63, 293.66, 246.94, 196.0].forEach((f, idx) => {
+            playTone(sfxGain, f, 0.42, 'triangle', 0.15, f * 0.92, idx * 0.13);
+          });
+          break;
+        default:
+          break;
+      }
+    }
+  };
+})();
+  </script>
+  <script>
+    (() => {
+      const HERO_WEBP_URI = "data:image/webp;base64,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";
+      ['img-hero-title', 'img-hero-hud', 'img-hero-upg', 'img-hero-over'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.src = HERO_WEBP_URI;
+      });
+      const STORAGE_KEY = 'polarity_core_best_v1';
+      const STAGE_THEMES = [
+        { top: '#050814', bot: '#0c1b33', accent: '#38bdf8', name: '量子炉心' },
+        { top: '#140614', bot: '#2b0d2c', accent: '#e879f9', name: '磁気嵐の回廊' },
+        { top: '#051210', bot: '#0a2b24', accent: '#34d399', name: '重力井戸' },
+        { top: '#170a06', bot: '#2e150b', accent: '#fb7185', name: '反物質炉' }
+      ];
+
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+      const wrap = document.getElementById('canvas-wrap');
+
+      const hud = document.getElementById('hud');
+      const bottomControls = document.getElementById('bottom-controls');
+      const hudScore = document.getElementById('hud-score');
+      const hudChain = document.getElementById('hud-chain');
+      const hudStage = document.getElementById('hud-stage');
+      const hudWaveBar = document.getElementById('hud-wave-bar');
+      const hudWave = document.getElementById('hud-wave');
+      const hudLives = document.getElementById('hud-lives');
+      const polarityPill = document.getElementById('polarity-pill');
+      const polDot = document.getElementById('pol-dot');
+      const polLabel = document.getElementById('pol-label');
+      const polHint = document.getElementById('pol-hint');
+      const rinaSpeech = document.getElementById('rina-speech');
+
+      const screenTitle = document.getElementById('screen-title');
+      const screenPause = document.getElementById('screen-pause');
+      const screenUpgrade = document.getElementById('screen-upgrade');
+      const upgradeList = document.getElementById('upgrade-list');
+      const screenGameOver = document.getElementById('screen-gameover');
+
+      const titleBest = document.getElementById('title-best');
+      const overScore = document.getElementById('over-score');
+      const overBest = document.getElementById('over-best');
+      const overStage = document.getElementById('over-stage');
+      const overSmash = document.getElementById('over-smash');
+      const badgeRank = document.getElementById('badge-rank');
+      const badgeNewBest = document.getElementById('badge-new-best');
+
+      const btnStart = document.getElementById('btn-start');
+      const btnPause = document.getElementById('btn-pause');
+      const btnResume = document.getElementById('btn-resume');
+      const btnRestartPause = document.getElementById('btn-restart-pause');
+      const btnRetry = document.getElementById('btn-retry');
+      const btnMute = document.getElementById('btn-mute');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+
+      function triggerHaptic(pattern) {
+        try {
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch {}
+      }
+
+      const Sound = {
+        muted: false,
+        bgmStep: 0,
+        init() {
+          window.GameSoundEngine.init();
+        },
+        startBGM() {
+          window.GameSoundEngine.startBgm('scifi');
+        },
+        stopBGM() {
+          window.GameSoundEngine.stopBgm();
+        },
+        setMood(mood) {
+          window.GameSoundEngine.setMood(mood);
+        },
+        playCapture(pan = 0) {
+          window.GameSoundEngine.playSfx('capture', { pan });
+        },
+        playRepulse(count, pan = 0) {
+          window.GameSoundEngine.playSfx('repulse', { count, pan });
+        },
+        playSmash(chain, pan = 0) {
+          window.GameSoundEngine.playSfx('smash', { chain, pan });
+        },
+        playWallCrash(chain, pan = 0) {
+          window.GameSoundEngine.playSfx('wallCrash', { chain, pan });
+        },
+        playExplosion(pan = 0) {
+          window.GameSoundEngine.playSfx('explosion', { pan });
+        },
+        playBossIntro() {
+          window.GameSoundEngine.playSfx('bossIntro');
+        },
+        playUpgrade() {
+          window.GameSoundEngine.playSfx('upgrade');
+        },
+        playStageClear() {
+          window.GameSoundEngine.playSfx('stageClear');
+        },
+        playDamage() {
+          window.GameSoundEngine.playSfx('damage');
+        },
+        playGameOver() {
+          window.GameSoundEngine.playSfx('gameOver');
+        },
+        playUI() {
+          window.GameSoundEngine.playSfx('ui');
+        },
+        toggleMute() {
+          this.muted = window.GameSoundEngine.toggleMute();
+          return this.muted;
+        }
+      };
+
+      function loadBestScore() {
+        try {
+          return parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+        } catch {
+          return 0;
+        }
+      }
+      function saveBestScore(val) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(val));
+        } catch {}
+      }
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let rafId = null;
+      let lastTime = 0;
+
+      const game = {
+        status: 'title',
+        score: 0,
+        bestScore: loadBestScore(),
+        stage: 1,
+        wave: 1,
+        maxWaves: 3,
+        bossActive: false,
+        stageClearTimer: 0,
+        clearedStageNum: 1,
+        lives: 3,
+        maxLives: 3,
+        invulnTimer: 0,
+        smashChain: 1,
+        maxSmash: 1,
+        chainTimer: 0,
+        shakeTimer: 0,
+        hitstopTimer: 0,
+        wallFlash: { left: 0, right: 0, top: 0, bottom: 0 },
+        quoteTimer: 0,
+        quoteCooldown: 0,
+        repulseFlash: 0,
+        upgrades: { fieldLv: 0, railLv: 0, shockLv: 0, blastLv: 0, pullLv: 0, shieldLv: 0 },
+        core: {
+          x: 0,
+          y: 0,
+          r: 16,
+          fieldR: 165,
+          attracting: false,
+          pointerId: null,
+          prevX: 0,
+          prevY: 0,
+          flickVx: 0,
+          flickVy: 0
+        },
+        entities: [],
+        shockwaves: [],
+        particles: [],
+        floatingTexts: [],
+        stars: []
+      };
+
+      function getTheme() {
+        return STAGE_THEMES[(game.stage - 1) % STAGE_THEMES.length];
+      }
+
+      function initStars() {
+        game.stars = [];
+        const count = Math.floor((width * height) / 9000);
+        for (let i = 0; i < count; i++) {
+          game.stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.6 + 0.6,
+            alpha: Math.random() * 0.4 + 0.15
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = wrap.getBoundingClientRect();
+        width = rect.width || window.innerWidth;
+        height = rect.height || window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (game.core.x === 0 && game.core.y === 0) {
+          game.core.x = width / 2;
+          game.core.y = height * 0.65;
+        } else {
+          game.core.x = Math.max(24, Math.min(width - 24, game.core.x));
+          game.core.y = Math.max(84, Math.min(height - 70, game.core.y));
+        }
+        initStars();
+      }
+
+      function renderLives() {
+        hudLives.innerHTML = '';
+        for (let i = 0; i < game.maxLives; i++) {
+          const filled = i < game.lives;
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('class', 'heart-svg');
+          svg.setAttribute('stroke', filled ? '#fb7185' : '#475569');
+          svg.setAttribute('fill', filled ? '#fb7185' : 'none');
+          svg.setAttribute('stroke-width', '2');
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z');
+          svg.appendChild(path);
+          hudLives.appendChild(svg);
+        }
+      }
+
+      function getPan(x) {
+        if (!width) return 0;
+        return Math.max(-0.85, Math.min(0.85, (x / width) * 2 - 1));
+      }
+
+      function showRinaQuote(text, tone = '', dur = 1.8, force = false) {
+        if (!rinaSpeech) return;
+        if (!force && game.quoteCooldown > 0) return;
+        rinaSpeech.textContent = `リナ「${text}」`;
+        rinaSpeech.className = tone ? tone : '';
+        game.quoteTimer = dur;
+        game.quoteCooldown = force ? 0.45 : 1.3;
+      }
+
+      function updateHUD() {
+        hudScore.textContent = game.score.toLocaleString();
+        if (game.smashChain > 1) {
+          hudChain.textContent = `x${game.smashChain}`;
+          hudChain.classList.remove('hidden');
+        } else {
+          hudChain.classList.add('hidden');
+        }
+        hudStage.textContent = String(game.stage);
+        hudWave.textContent = game.bossActive ? 'BOSS' : `${game.wave}/${game.maxWaves}`;
+        const progress = game.bossActive ? 100 : (game.wave / (game.maxWaves + 1)) * 100;
+        hudWaveBar.style.width = `${Math.min(100, progress)}%`;
+
+        if (game.core.attracting) {
+          polarityPill.classList.add('attract');
+          polarityPill.classList.remove('repulse');
+          polDot.style.background = '#38bdf8';
+          polDot.style.boxShadow = '0 0 10px #38bdf8';
+          polLabel.textContent = 'N-POLE ATTRACT';
+          polHint.textContent = '引き寄せて離すと弾き飛ばす！';
+        } else if (game.repulseFlash > 0) {
+          polarityPill.classList.remove('attract');
+          polarityPill.classList.add('repulse');
+          polDot.style.background = '#fb7185';
+          polDot.style.boxShadow = '0 0 10px #fb7185';
+          polLabel.textContent = 'S-POLE REPULSE!';
+          polHint.textContent = '連鎖衝突で一掃！';
+        } else {
+          polarityPill.classList.remove('attract', 'repulse');
+          polDot.style.background = '#94a3b8';
+          polDot.style.boxShadow = 'none';
+          polLabel.textContent = 'STANDBY';
+          polHint.textContent = '長押しでN極吸引 / 離してS極弾き';
+        }
+      }
+
+      function spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 50 + Math.random() * 190;
+          game.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 2 + Math.random() * 2.5,
+            life: 0.35 + Math.random() * 0.25,
+            maxLife: 0.6,
+            color
+          });
+        }
+      }
+
+      function addFloatingText(x, y, text, color) {
+        game.floatingTexts.push({
+          x,
+          y,
+          text,
+          color,
+          life: 0.95,
+          maxLife: 0.95
+        });
+      }
+
+      function spawnSafePosition() {
+        for (let t = 0; t < 10; t++) {
+          const x = 36 + Math.random() * Math.max(80, width - 72);
+          const y = 90 + Math.random() * Math.max(120, height - 180);
+          if (Math.hypot(x - game.core.x, y - game.core.y) > 130) {
+            return { x, y };
+          }
+        }
+        return { x: width / 2, y: 110 };
+      }
+
+      function spawnWave(waveNum) {
+        game.wave = waveNum;
+        game.bossActive = false;
+        const count = 4 + game.stage + waveNum;
+        for (let i = 0; i < count; i++) {
+          const pos = spawnSafePosition();
+          const roll = Math.random();
+          let type = 'iron';
+          if (roll < 0.24 + game.upgrades.blastLv * 0.06) type = 'crystal';
+          else if (game.stage >= 3 && roll < 0.38) type = 'repulsor';
+          else if (game.stage >= 2 && roll < 0.54) type = 'insulator';
+
+          const hp = type === 'insulator' ? 2 + Math.floor(game.stage / 3) : (type === 'repulsor' ? 2 : (type === 'crystal' ? 1 : 1 + Math.floor(game.stage / 4)));
+          const ang = Math.random() * Math.PI * 2;
+          const spd = type === 'crystal' ? 18 : (32 + game.stage * 5);
+          game.entities.push({
+            id: Math.random(),
+            type,
+            x: pos.x,
+            y: pos.y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: type === 'insulator' ? 17 : (type === 'crystal' ? 13 : 14),
+            hp,
+            maxHp: hp,
+            launchedTimer: 0,
+            nearOrbit: false,
+            hitFlash: 0,
+            pulse: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function spawnBoss() {
+        game.bossActive = true;
+        const bx = width / 2;
+        const by = 140;
+        const bossHp = 8 + game.stage * 3;
+        game.entities.push({
+          id: Math.random(),
+          type: 'boss',
+          enraged: false,
+          x: bx,
+          y: by,
+          vx: 38 + game.stage * 5,
+          vy: 14,
+          r: 34,
+          hp: bossHp,
+          maxHp: bossHp,
+          launchedTimer: 0,
+          nearOrbit: false,
+          hitFlash: 0,
+          pulse: 0
+        });
+        // Boss orbiting magnetic shield drones
+        for (let k = 0; k < 3; k++) {
+          const a = (k * Math.PI * 2) / 3;
+          game.entities.push({
+            id: Math.random(),
+            type: 'iron',
+            x: bx + Math.cos(a) * 68,
+            y: by + Math.sin(a) * 68,
+            vx: Math.cos(a + Math.PI / 2) * 55,
+            vy: Math.sin(a + Math.PI / 2) * 55,
+            r: 14,
+            hp: 2,
+            maxHp: 2,
+            launchedTimer: 0,
+            nearOrbit: false,
+            hitFlash: 0,
+            pulse: a
+          });
+        }
+        Sound.setMood('boss');
+        Sound.playBossIntro();
+        triggerHaptic([30, 30, 45]);
+        showRinaQuote('磁界大王が出現！シールドを剥がして叩き込もう！', 'warn', 2.4, true);
+        addFloatingText(width / 2, height * 0.36, `磁界大王出現！ STAGE ${game.stage} BOSS`, '#fb7185');
+      }
+
+      function setupStage(stageNum) {
+        game.stage = stageNum;
+        game.entities = [];
+        const theme = getTheme();
+        addFloatingText(width / 2, height * 0.3, `STAGE ${stageNum} — ${theme.name}`, theme.accent);
+        showRinaQuote(`STAGE ${stageNum}「${theme.name}」、実験開始！`, '', 2.0, true);
+        spawnWave(1);
+      }
+
+      function resetGame() {
+        game.score = 0;
+        game.maxLives = 3;
+        game.lives = game.maxLives;
+        game.upgrades = { fieldLv: 0, railLv: 0, shockLv: 0, blastLv: 0, pullLv: 0, shieldLv: 0 };
+        game.core.fieldR = 165;
+        game.invulnTimer = 0;
+        game.smashChain = 1;
+        game.maxSmash = 1;
+        game.chainTimer = 0;
+        game.shakeTimer = 0;
+        game.hitstopTimer = 0;
+        game.wallFlash = { left: 0, right: 0, top: 0, bottom: 0 };
+        game.quoteTimer = 0;
+        game.quoteCooldown = 0;
+        if (rinaSpeech) rinaSpeech.classList.add('hidden');
+        game.repulseFlash = 0;
+        game.stageClearTimer = 0;
+        game.core.x = width / 2;
+        game.core.y = height * 0.65;
+        game.core.attracting = false;
+        game.core.pointerId = null;
+        game.entities = [];
+        game.shockwaves = [];
+        game.particles = [];
+        game.floatingTexts = [];
+
+        setupStage(1);
+        renderLives();
+        updateHUD();
+      }
+
+      function startGame() {
+        Sound.init();
+        resetGame();
+        game.status = 'playing';
+        Sound.bgmStep = 0;
+        Sound.startBGM();
+        screenTitle.classList.add('hidden');
+        screenPause.classList.add('hidden');
+        screenUpgrade.classList.add('hidden');
+        screenGameOver.classList.add('hidden');
+        hud.classList.remove('hidden');
+        bottomControls.classList.remove('hidden');
+        lastTime = performance.now();
+      }
+
+      function pauseGame() {
+        if (game.status !== 'playing') return;
+        game.status = 'paused';
+        Sound.setMood('paused');
+        game.core.attracting = false;
+        game.core.pointerId = null;
+        screenPause.classList.remove('hidden');
+      }
+
+      function resumeGame() {
+        if (game.status !== 'paused') return;
+        game.status = 'playing';
+        Sound.setMood(game.bossActive ? 'boss' : 'normal');
+        lastTime = performance.now();
+        screenPause.classList.add('hidden');
+      }
+
+      function getRank(score) {
+        if (score >= 40000) return 'RANK S+';
+        if (score >= 22000) return 'RANK S';
+        if (score >= 10000) return 'RANK A';
+        if (score >= 4000) return 'RANK B';
+        return 'RANK C';
+      }
+
+      function triggerGameOver() {
+        game.status = 'gameover';
+        game.core.attracting = false;
+        game.core.pointerId = null;
+        Sound.stopBGM();
+        Sound.playGameOver();
+        const isNewBest = game.score > game.bestScore;
+        if (isNewBest) {
+          game.bestScore = game.score;
+          saveBestScore(game.bestScore);
+          titleBest.textContent = game.bestScore.toLocaleString();
+        }
+        badgeRank.textContent = getRank(game.score);
+        overScore.textContent = game.score.toLocaleString();
+        overBest.textContent = game.bestScore.toLocaleString();
+        overStage.textContent = String(game.stage);
+        overSmash.textContent = `x${game.maxSmash}`;
+        badgeNewBest.classList.toggle('hidden', !isNewBest);
+
+        hud.classList.add('hidden');
+        bottomControls.classList.add('hidden');
+        screenGameOver.classList.remove('hidden');
+      }
+
+      function openUpgradeModal() {
+        game.status = 'upgrading';
+        Sound.setMood('paused');
+        game.core.attracting = false;
+        game.core.pointerId = null;
+        const pool = [
+          {
+            name: '磁界拡張モジュール',
+            desc: 'N極吸引＆S極衝撃波の範囲+26px、引き寄せ力UP',
+            lv: game.upgrades.fieldLv,
+            available: game.upgrades.fieldLv < 3,
+            apply: () => {
+              game.upgrades.fieldLv += 1;
+              game.core.fieldR = 165 + game.upgrades.fieldLv * 26;
+            }
+          },
+          {
+            name: '超加速レール砲',
+            desc: '弾き飛ばした敵の速度+15%＆近接オービット威力+1',
+            lv: game.upgrades.railLv,
+            available: game.upgrades.railLv < 3,
+            apply: () => { game.upgrades.railLv += 1; }
+          },
+          {
+            name: '共鳴S極ショック',
+            desc: 'S極反転時の衝撃波範囲+24px（絶縁体・反発コアにも有効）',
+            lv: game.upgrades.shockLv,
+            available: game.upgrades.shockLv < 3,
+            apply: () => { game.upgrades.shockLv += 1; }
+          },
+          {
+            name: '起爆誘発コア',
+            desc: '起爆結晶の爆発範囲+28px＆威力+1、結晶出現率UP',
+            lv: game.upgrades.blastLv,
+            available: game.upgrades.blastLv < 3,
+            apply: () => { game.upgrades.blastLv += 1; }
+          },
+          {
+            name: '超旋回アトラクター',
+            desc: 'N極吸引の引き寄せ速度＆旋回力+25%（臨界捕獲が高速化）',
+            lv: game.upgrades.pullLv,
+            available: game.upgrades.pullLv < 3,
+            apply: () => { game.upgrades.pullLv += 1; }
+          },
+          {
+            name: '磁気装甲・コア修復',
+            desc: 'ライフ1回復（満タン時は最大値+1、上限4）＆無敵時間延長',
+            lv: game.upgrades.shieldLv,
+            available: true,
+            apply: () => {
+              game.upgrades.shieldLv += 1;
+              if (game.lives < game.maxLives) {
+                game.lives += 1;
+              } else if (game.maxLives < 4) {
+                game.maxLives += 1;
+                game.lives += 1;
+              }
+              renderLives();
+            }
+          }
+        ].filter(u => u.available);
+
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        const choices = pool.slice(0, 3);
+        upgradeList.innerHTML = '';
+        choices.forEach((u) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'upgrade-btn';
+          btn.innerHTML = `<div><div class="upgrade-name">${u.name}</div><div class="upgrade-desc">${u.desc}</div></div><span class="upgrade-lv">Lv.${u.lv} → ${u.lv + 1}</span>`;
+          btn.addEventListener('click', () => {
+            Sound.init();
+            Sound.playUpgrade();
+            u.apply();
+            screenUpgrade.classList.add('hidden');
+            game.status = 'playing';
+            Sound.setMood('normal');
+            setupStage(game.stage + 1);
+            updateHUD();
+          });
+          upgradeList.appendChild(btn);
+        });
+        screenUpgrade.classList.remove('hidden');
+      }
+
+      function checkWaveProgression() {
+        // Check if any hostile enemies remain (excluding neutral crystals)
+        const hostiles = game.entities.filter(e => e.type !== 'crystal');
+        if (hostiles.length > 0 || game.stageClearTimer > 0) return;
+
+        if (game.bossActive) {
+          const bonus = 1000 * game.stage;
+          game.score += bonus;
+          game.clearedStageNum = game.stage;
+          if (game.lives < game.maxLives) {
+            game.lives += 1;
+            renderLives();
+          }
+          Sound.setMood('normal');
+          Sound.playStageClear();
+          showRinaQuote('安定化完了！次の強化を選ぼう！', 'gold', 2.2, true);
+          triggerHaptic([30, 40, 60]);
+          game.bossActive = false;
+          game.entities = [];
+          game.stageClearTimer = 1.1;
+        } else if (game.wave < game.maxWaves) {
+          spawnWave(game.wave + 1);
+          addFloatingText(width / 2, height * 0.34, `WAVE ${game.wave}`, '#fbbf24');
+        } else {
+          spawnBoss();
+        }
+      }
+
+      function triggerRepulse() {
+        game.core.attracting = false;
+        game.repulseFlash = 0.25;
+        let launchedCount = 0;
+        const flickSpd = Math.hypot(game.core.flickVx, game.core.flickVy);
+        const hasFlick = flickSpd > 140;
+        const fx = hasFlick ? game.core.flickVx / flickSpd : 0;
+        const fy = hasFlick ? game.core.flickVy / flickSpd : 0;
+
+        game.shockwaves.push({
+          x: game.core.x,
+          y: game.core.y,
+          r: game.core.r,
+          maxR: game.core.fieldR + 20,
+          life: 0.28,
+          maxLife: 0.28,
+          color: '#fb7185'
+        });
+
+        for (let i = game.entities.length - 1; i >= 0; i--) {
+          const e = game.entities[i];
+          const dx = e.x - game.core.x;
+          const dy = e.y - game.core.y;
+          const dist = Math.hypot(dx, dy);
+          if (e.type === 'insulator' || e.type === 'repulsor') {
+            if (dist < 76 + game.upgrades.shockLv * 24 + e.r) {
+              const nx = dx / (dist || 1);
+              const ny = dy / (dist || 1);
+              e.vx = nx * 240;
+              e.vy = ny * 240;
+              e.hp -= 1;
+              e.hitFlash = 0.16;
+              Sound.playSmash(1);
+              if (e.hp <= 0) {
+                game.smashChain += 1;
+                game.maxSmash = Math.max(game.maxSmash, game.smashChain);
+                game.chainTimer = 2.5;
+                const pts = 140 * game.smashChain;
+                game.score += pts;
+                spawnParticles(e.x, e.y, '#a78bfa', 16);
+                addFloatingText(e.x, e.y - 12, `近接破砕! +${pts}`, '#e9d5ff');
+                game.entities.splice(i, 1);
+              }
+            }
+            continue;
+          }
+          if (e.type === 'boss') continue;
+          if (dist < game.core.fieldR + e.r) {
+            const nx = dx / (dist || 1);
+            const ny = dy / (dist || 1);
+            const dirX = hasFlick ? (nx * 0.45 + fx * 0.55) : nx;
+            const dirY = hasFlick ? (ny * 0.45 + fy * 0.55) : ny;
+            const norm = Math.hypot(dirX, dirY) || 1;
+            const launchSpd = (e.nearOrbit ? 680 : 520) * (1 + game.upgrades.railLv * 0.15);
+            e.vx = (dirX / norm) * launchSpd;
+            e.vy = (dirY / norm) * launchSpd;
+            e.launchedTimer = 0.95;
+            e.launchDmg = e.nearOrbit ? (2 + game.upgrades.railLv) : 1;
+            e.wallSlamReady = true;
+            launchedCount += 1;
+          }
+        }
+
+        Sound.playRepulse(launchedCount, getPan(game.core.x));
+        if (launchedCount > 0) {
+          triggerHaptic(18);
+        }
+        game.core.flickVx = 0;
+        game.core.flickVy = 0;
+      }
+
+      function detonateCrystal(crystal) {
+        Sound.playExplosion(getPan(crystal.x));
+        triggerHaptic([20, 20, 30]);
+        game.shakeTimer = 0.22;
+        game.hitstopTimer = 0.04;
+        showRinaQuote('起爆結晶が炸裂！そのまま大連鎖だよ！', 'gold', 1.8);
+        game.shockwaves.push({
+          x: crystal.x,
+          y: crystal.y,
+          r: 12,
+          maxR: 135 + game.upgrades.blastLv * 28,
+          life: 0.3,
+          maxLife: 0.3,
+          color: '#fbbf24'
+        });
+        spawnParticles(crystal.x, crystal.y, '#fbbf24', 24);
+        addFloatingText(crystal.x, crystal.y - 16, '起爆!', '#fbbf24');
+
+        const toChain = [];
+        for (let i = game.entities.length - 1; i >= 0; i--) {
+          const other = game.entities[i];
+          if (other === crystal) continue;
+          if (Math.hypot(other.x - crystal.x, other.y - crystal.y) < 135 + game.upgrades.blastLv * 28 + other.r) {
+            if (other.type === 'crystal') {
+              game.entities.splice(i, 1);
+              toChain.push(other);
+              continue;
+            }
+            other.hp -= 2 + game.upgrades.blastLv;
+            other.hitFlash = 0.18;
+            if (other.hp <= 0) {
+              game.smashChain += 1;
+              game.maxSmash = Math.max(game.maxSmash, game.smashChain);
+              game.chainTimer = 2.5;
+              const pts = 180 * game.smashChain;
+              game.score += pts;
+              spawnParticles(other.x, other.y, '#38bdf8', 14);
+              addFloatingText(other.x, other.y, `+${pts}`, '#fde047');
+              game.entities.splice(i, 1);
+            }
+          }
+        }
+        for (const c of toChain) {
+          detonateCrystal(c);
+        }
+      }
+
+      function update(dt) {
+        if (game.status !== 'playing') return;
+
+        if (game.quoteCooldown > 0) game.quoteCooldown = Math.max(0, game.quoteCooldown - dt);
+        if (game.quoteTimer > 0) {
+          game.quoteTimer = Math.max(0, game.quoteTimer - dt);
+          if (game.quoteTimer === 0 && rinaSpeech) rinaSpeech.classList.add('hidden');
+        }
+        game.wallFlash.left = Math.max(0, game.wallFlash.left - dt);
+        game.wallFlash.right = Math.max(0, game.wallFlash.right - dt);
+        game.wallFlash.top = Math.max(0, game.wallFlash.top - dt);
+        game.wallFlash.bottom = Math.max(0, game.wallFlash.bottom - dt);
+
+        if (game.hitstopTimer > 0) {
+          game.hitstopTimer = Math.max(0, game.hitstopTimer - dt);
+          return;
+        }
+
+        if (game.invulnTimer > 0) game.invulnTimer = Math.max(0, game.invulnTimer - dt);
+        if (game.shakeTimer > 0) game.shakeTimer = Math.max(0, game.shakeTimer - dt);
+        if (game.repulseFlash > 0) game.repulseFlash = Math.max(0, game.repulseFlash - dt);
+        game.core.flickVx *= 0.88;
+        game.core.flickVy *= 0.88;
+        if (game.chainTimer > 0) {
+          game.chainTimer -= dt;
+          if (game.chainTimer <= 0) game.smashChain = 1;
+        }
+
+        if (game.stageClearTimer > 0) {
+          game.stageClearTimer -= dt;
+          for (let i = game.shockwaves.length - 1; i >= 0; i--) {
+            const sw = game.shockwaves[i];
+            sw.life -= dt;
+            sw.r = sw.maxR * (1 - Math.max(0, sw.life / sw.maxLife));
+            if (sw.life <= 0) game.shockwaves.splice(i, 1);
+          }
+          for (let i = game.particles.length - 1; i >= 0; i--) {
+            const pt = game.particles[i];
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.life -= dt;
+            if (pt.life <= 0) game.particles.splice(i, 1);
+          }
+          for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+            const ft = game.floatingTexts[i];
+            ft.y -= 34 * dt;
+            ft.life -= dt;
+            if (ft.life <= 0) game.floatingTexts.splice(i, 1);
+          }
+          if (game.stageClearTimer <= 0) {
+            openUpgradeModal();
+          }
+          updateHUD();
+          return;
+        }
+
+        // Update entities
+        for (let i = game.entities.length - 1; i >= 0; i--) {
+          const e = game.entities[i];
+          e.pulse += dt * 3;
+          if (e.hitFlash > 0) e.hitFlash -= dt;
+          if (e.launchedTimer > 0) e.launchedTimer -= dt;
+
+          const dx = game.core.x - e.x;
+          const dy = game.core.y - e.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const wasNear = e.nearOrbit;
+          e.nearOrbit = dist < 86;
+          if (!wasNear && e.nearOrbit && game.core.attracting && e.type !== 'insulator' && e.type !== 'boss') {
+            Sound.playCapture(getPan(e.x));
+            showRinaQuote('臨界圏内！今離せば威力2倍だよ！', 'gold', 1.4);
+          }
+
+          if (game.core.attracting && e.type === 'repulsor' && dist < game.core.fieldR + e.r) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            e.vx -= nx * 380 * dt;
+            e.vy -= ny * 380 * dt;
+            const spd = Math.hypot(e.vx, e.vy);
+            if (spd > 260) {
+              e.vx = (e.vx / spd) * 260;
+              e.vy = (e.vy / spd) * 260;
+            }
+          } else if (game.core.attracting && e.type !== 'insulator' && e.type !== 'boss' && e.type !== 'repulsor' && dist < game.core.fieldR + e.r) {
+            // Pull & swirl around Core
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const tx = -ny;
+            const ty = nx;
+            const pullMult = 1 + game.upgrades.pullLv * 0.25;
+            const pull = (360 * (1 - dist / (game.core.fieldR + e.r + 30)) + 160) * pullMult;
+            e.vx += (nx * pull + tx * 240 * pullMult) * dt;
+            e.vy += (ny * pull + ty * 240 * pullMult) * dt;
+            const spd = Math.hypot(e.vx, e.vy);
+            if (spd > 280) {
+              e.vx = (e.vx / spd) * 280;
+              e.vy = (e.vy / spd) * 280;
+            }
+          } else if (e.launchedTimer <= 0 && e.type !== 'boss') {
+            // Gently steer toward core or wander
+            const targetSpd = e.type === 'crystal' ? 22 : (48 + game.stage * 8);
+            const curSpd = Math.hypot(e.vx, e.vy) || 1;
+            if (e.type !== 'crystal') {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              e.vx += nx * 42 * dt;
+              e.vy += ny * 42 * dt;
+            }
+            if (curSpd > targetSpd) {
+              e.vx *= 0.96;
+              e.vy *= 0.96;
+            }
+          }
+
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+
+          // Wall bounce & Wall Crash damage
+          let hitWall = null;
+          if (e.x - e.r < 10) { e.x = 10 + e.r; e.vx = Math.abs(e.vx); hitWall = 'left'; }
+          if (e.x + e.r > width - 10) { e.x = width - 10 - e.r; e.vx = -Math.abs(e.vx); hitWall = 'right'; }
+          if (e.y - e.r < 72) { e.y = 72 + e.r; e.vy = Math.abs(e.vy); hitWall = 'top'; }
+          if (e.y + e.r > height - 48) { e.y = height - 48 - e.r; e.vy = -Math.abs(e.vy); hitWall = 'bottom'; }
+
+          if (hitWall && e.launchedTimer > 0 && e.wallSlamReady && e.type !== 'crystal' && e.type !== 'boss') {
+            e.wallSlamReady = false;
+            game.wallFlash[hitWall] = 0.28;
+            const slamDmg = e.launchDmg || 1;
+            e.hp -= slamDmg;
+            e.hitFlash = 0.16;
+            game.smashChain += 1;
+            game.maxSmash = Math.max(game.maxSmash, game.smashChain);
+            game.chainTimer = 2.5;
+            const pts = 110 * game.smashChain * (slamDmg >= 2 ? 2 : 1);
+            game.score += pts;
+            game.shakeTimer = Math.max(game.shakeTimer, 0.14);
+            game.hitstopTimer = 0.032;
+            showRinaQuote('壁に叩きつけた！ナイスコントロール！', slamDmg >= 2 ? 'gold' : '', 1.5);
+            Sound.playWallCrash(game.smashChain, getPan(e.x));
+            triggerHaptic(14);
+            spawnParticles(e.x, e.y, slamDmg >= 2 ? '#fbbf24' : '#38bdf8', 12);
+            addFloatingText(e.x, e.y - 12, `WALL CRASH! +${pts}`, slamDmg >= 2 ? '#fbbf24' : '#7dd3fc');
+            if (e.hp <= 0) {
+              spawnParticles(e.x, e.y, '#34d399', 16);
+              game.entities.splice(i, 1);
+              continue;
+            }
+          }
+
+          // Core collision check
+          if (dist < game.core.r + e.r && game.invulnTimer <= 0 && e.type !== 'crystal') {
+            game.lives -= 1;
+            game.invulnTimer = 1.25 + game.upgrades.shieldLv * 0.25;
+            game.shakeTimer = 0.28;
+            game.smashChain = 1;
+            Sound.playDamage();
+            showRinaQuote('きゃっ！気をつけて、まだ挽回できるよ！', 'warn', 1.8, true);
+            triggerHaptic([45, 30, 60]);
+            renderLives();
+            spawnParticles(game.core.x, game.core.y, '#fb7185', 20);
+            addFloatingText(game.core.x, game.core.y - 24, 'コア被弾!', '#fb7185');
+            if (e.type !== 'boss') {
+              game.entities.splice(i, 1);
+            }
+            if (game.lives <= 0) {
+              triggerGameOver();
+              return;
+            }
+          }
+        }
+
+        // Launched projectile collisions against other entities
+        for (let i = game.entities.length - 1; i >= 0; i--) {
+          const proj = game.entities[i];
+          if (!proj || proj.launchedTimer <= 0) continue;
+
+          for (let j = game.entities.length - 1; j >= 0; j--) {
+            if (i === j) continue;
+            const target = game.entities[j];
+            if (!target) continue;
+            const d = Math.hypot(proj.x - target.x, proj.y - target.y);
+            if (d < proj.r + target.r) {
+              if (proj.type === 'crystal') {
+                game.entities.splice(i, 1);
+                detonateCrystal(proj);
+                break;
+              }
+              if (target.type === 'crystal') {
+                game.entities.splice(j, 1);
+                detonateCrystal(target);
+                i = game.entities.indexOf(proj);
+                if (i < 0) break;
+                j = Math.min(j, game.entities.length);
+                continue;
+              }
+
+              const dmg = proj.nearOrbit ? (2 + game.upgrades.railLv) : 1;
+              target.hp -= dmg;
+              target.hitFlash = 0.16;
+              proj.hp -= 1;
+              proj.hitFlash = 0.16;
+
+              game.smashChain += 1;
+              game.maxSmash = Math.max(game.maxSmash, game.smashChain);
+              game.chainTimer = 2.6;
+              const pts = 120 * game.smashChain * (proj.nearOrbit ? 2 : 1);
+              game.score += pts;
+              Sound.playSmash(game.smashChain, getPan(target.x));
+              if (target.type === 'boss' || game.smashChain >= 4) game.hitstopTimer = 0.032;
+              if (game.smashChain === 3) showRinaQuote('いい調子！磁力連鎖が繋がってるよ！', 'gold', 1.5);
+              triggerHaptic(14);
+              spawnParticles((proj.x + target.x) / 2, (proj.y + target.y) / 2, '#38bdf8', 12);
+              addFloatingText(target.x, target.y - 12, `SMASH! +${pts}`, '#fbbf24');
+
+              if (target.hp <= 0) {
+                spawnParticles(target.x, target.y, target.type === 'boss' ? '#fbbf24' : '#34d399', target.type === 'boss' ? 36 : 16);
+                game.entities.splice(j, 1);
+                if (j < i) i--;
+              } else if (target.type === 'boss' && !target.enraged && target.hp <= Math.ceil(target.maxHp * 0.5)) {
+                target.enraged = true;
+                target.vx *= 1.45;
+                Sound.playExplosion(getPan(target.x));
+                triggerHaptic([25, 25, 40]);
+                showRinaQuote('臨界状態！スピードが上がったよ、注意して！', 'warn', 2.2, true);
+                addFloatingText(target.x, target.y - 42, '磁界大王・臨界!', '#fb7185');
+                for (let k = 0; k < 2; k++) {
+                  const a = Math.random() * Math.PI * 2;
+                  game.entities.push({
+                    id: Math.random(),
+                    type: k === 0 ? 'iron' : 'crystal',
+                    x: Math.max(28, Math.min(width - 28, target.x + Math.cos(a) * 60)),
+                    y: Math.max(88, Math.min(height - 70, target.y + Math.sin(a) * 60)),
+                    vx: Math.cos(a) * 50,
+                    vy: Math.sin(a) * 50,
+                    r: 13,
+                    hp: 1,
+                    maxHp: 1,
+                    launchedTimer: 0,
+                    nearOrbit: false,
+                    hitFlash: 0,
+                    pulse: 0
+                  });
+                }
+              }
+              if (proj.hp <= 0) {
+                game.entities.splice(i, 1);
+                break;
+              } else {
+                proj.vx *= -0.7;
+                proj.vy *= -0.7;
+                proj.launchedTimer = 0.25;
+              }
+            }
+          }
+        }
+
+        // Periodically spawn magnetic ammo if Boss or Insulators remain with low magnetic objects
+        const hasHardTarget = game.bossActive || game.entities.some(e => e.type === 'insulator');
+        if (hasHardTarget && Math.random() < dt * 0.55) {
+          const drones = game.entities.filter(e => e.type === 'iron' || e.type === 'crystal').length;
+          if (drones < (game.bossActive ? 3 : 2)) {
+            const pos = spawnSafePosition();
+            game.entities.push({
+              id: Math.random(),
+              type: Math.random() < 0.35 ? 'crystal' : 'iron',
+              x: pos.x,
+              y: pos.y,
+              vx: (Math.random() - 0.5) * 40,
+              vy: (Math.random() - 0.5) * 40,
+              r: 13,
+              hp: 1,
+              maxHp: 1,
+              launchedTimer: 0,
+              nearOrbit: false,
+              hitFlash: 0,
+              pulse: 0
+            });
+          }
+        }
+
+        checkWaveProgression();
+
+        for (let i = game.shockwaves.length - 1; i >= 0; i--) {
+          const sw = game.shockwaves[i];
+          sw.life -= dt;
+          sw.r = sw.maxR * (1 - Math.max(0, sw.life / sw.maxLife));
+          if (sw.life <= 0) game.shockwaves.splice(i, 1);
+        }
+        for (let i = game.particles.length - 1; i >= 0; i--) {
+          const pt = game.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vx *= 0.93;
+          pt.vy *= 0.93;
+          pt.life -= dt;
+          if (pt.life <= 0) game.particles.splice(i, 1);
+        }
+        for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = game.floatingTexts[i];
+          ft.y -= 34 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) game.floatingTexts.splice(i, 1);
+        }
+
+        updateHUD();
+      }
+
+      function draw() {
+        ctx.save();
+        if (game.shakeTimer > 0) {
+          const mag = game.shakeTimer * 18;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        const theme = getTheme();
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+        bgGrad.addColorStop(0, theme.top);
+        bgGrad.addColorStop(1, theme.bot);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        for (const st of game.stars) {
+          ctx.fillStyle = `rgba(186, 230, 253, ${st.alpha})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Wall Crash edge glow feedback
+        if (game.status !== 'title') {
+          if (game.wallFlash.left > 0) {
+            ctx.fillStyle = `rgba(56, 189, 248, ${game.wallFlash.left * 2.2})`;
+            ctx.fillRect(0, 72, 8, height - 120);
+          }
+          if (game.wallFlash.right > 0) {
+            ctx.fillStyle = `rgba(56, 189, 248, ${game.wallFlash.right * 2.2})`;
+            ctx.fillRect(width - 8, 72, 8, height - 120);
+          }
+          if (game.wallFlash.top > 0) {
+            ctx.fillStyle = `rgba(251, 191, 36, ${game.wallFlash.top * 2.2})`;
+            ctx.fillRect(10, 70, width - 20, 7);
+          }
+          if (game.wallFlash.bottom > 0) {
+            ctx.fillStyle = `rgba(251, 191, 36, ${game.wallFlash.bottom * 2.2})`;
+            ctx.fillRect(10, height - 50, width - 20, 7);
+          }
+        }
+
+        if (game.status === 'title') {
+          const t = performance.now() * 0.0015;
+          const cx = width / 2;
+          const cy = height * 0.24;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 85, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#38bdf8';
+          ctx.shadowBlur = 16;
+          ctx.shadowColor = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+          ctx.fill();
+          for (let k = 0; k < 3; k++) {
+            const a = t + (k * Math.PI * 2) / 3;
+            ctx.fillStyle = k === 0 ? '#fbbf24' : '#fb7185';
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(a) * 85, cy + Math.sin(a) * 85, 7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        if (game.status !== 'title') {
+          // Magnetic field rings
+          if (game.core.attracting) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 8]);
+            ctx.beginPath();
+            ctx.arc(game.core.x, game.core.y, game.core.fieldR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(game.core.x, game.core.y, 86, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const fSpd = Math.hypot(game.core.flickVx, game.core.flickVy);
+            if (fSpd > 140) {
+              const fx = game.core.flickVx / fSpd;
+              const fy = game.core.flickVy / fSpd;
+              const ax = game.core.x + fx * 64;
+              const ay = game.core.y + fy * 64;
+              ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
+              ctx.fillStyle = '#fb7185';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.moveTo(game.core.x + fx * 22, game.core.y + fy * 22);
+              ctx.lineTo(ax, ay);
+              ctx.stroke();
+              const ang = Math.atan2(fy, fx);
+              ctx.beginPath();
+              ctx.moveTo(ax, ay);
+              ctx.lineTo(ax - Math.cos(ang - 0.45) * 10, ay - Math.sin(ang - 0.45) * 10);
+              ctx.lineTo(ax - Math.cos(ang + 0.45) * 10, ay - Math.sin(ang + 0.45) * 10);
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+
+            // Magnetic tether lines to caught entities
+            for (const e of game.entities) {
+              if (e.type === 'insulator' || e.type === 'boss') continue;
+              const d = Math.hypot(e.x - game.core.x, e.y - game.core.y);
+              if (d < game.core.fieldR + e.r) {
+                ctx.save();
+                ctx.strokeStyle = e.nearOrbit ? 'rgba(251, 191, 36, 0.65)' : 'rgba(56, 189, 248, 0.45)';
+                ctx.lineWidth = e.nearOrbit ? 2 : 1.2;
+                ctx.beginPath();
+                ctx.moveTo(game.core.x, game.core.y);
+                ctx.lineTo(e.x, e.y);
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+          }
+
+          // Core
+          ctx.save();
+          if (game.invulnTimer > 0 && Math.floor(game.invulnTimer * 14) % 2 === 0) {
+            ctx.globalAlpha = 0.4;
+          }
+          const coreColor = game.core.attracting ? '#38bdf8' : (game.repulseFlash > 0 ? '#fb7185' : '#94a3b8');
+          ctx.shadowBlur = 18;
+          ctx.shadowColor = coreColor;
+          ctx.fillStyle = coreColor;
+          ctx.beginPath();
+          ctx.arc(game.core.x, game.core.y, game.core.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(game.core.x, game.core.y, game.core.r * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const sw of game.shockwaves) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife) * 0.75;
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (const e of game.entities) {
+          if (e.launchedTimer > 0 && e.type !== 'boss') {
+            ctx.save();
+            const spd = Math.hypot(e.vx, e.vy) || 1;
+            const ux = e.vx / spd;
+            const uy = e.vy / spd;
+            const tailLen = Math.min(44, 16 + spd * 0.04);
+            const grad = ctx.createLinearGradient(e.x, e.y, e.x - ux * tailLen, e.y - uy * tailLen);
+            grad.addColorStop(0, e.type === 'crystal' ? 'rgba(251,191,36,0.75)' : 'rgba(56,189,248,0.7)');
+            grad.addColorStop(1, 'rgba(56,189,248,0)');
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = e.r * 1.15;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(e.x, e.y);
+            ctx.lineTo(e.x - ux * tailLen, e.y - uy * tailLen);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.translate(e.x, e.y);
+          const col = e.type === 'boss' ? '#fb7185' : (e.type === 'crystal' ? '#fbbf24' : (e.type === 'insulator' ? '#a78bfa' : (e.type === 'repulsor' ? '#34d399' : '#38bdf8')));
+          ctx.shadowBlur = e.launchedTimer > 0 ? 20 : 12;
+          ctx.shadowColor = e.hitFlash > 0 ? '#ffffff' : col;
+          ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : col;
+
+          if (e.type === 'boss') {
+            if (e.enraged) {
+              ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(0, 0, e.r + 15 + Math.sin(e.pulse * 2.5) * 2.5, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            const hpRatio = Math.max(0, e.hp / e.maxHp);
+            ctx.strokeStyle = 'rgba(251, 113, 133, 0.25)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(0, 0, e.r + 9, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = '#fb7185';
+            ctx.beginPath();
+            ctx.arc(0, 0, e.r + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hpRatio);
+            ctx.stroke();
+
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = (k * Math.PI * 2) / 6 + e.pulse * 0.25;
+              const px = Math.cos(a) * e.r;
+              const py = Math.sin(a) * e.r;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+          } else if (e.type === 'crystal') {
+            ctx.beginPath();
+            ctx.moveTo(0, -e.r);
+            ctx.lineTo(e.r, 0);
+            ctx.lineTo(0, e.r);
+            ctx.lineTo(-e.r, 0);
+            ctx.closePath();
+            ctx.fill();
+          } else if (e.type === 'repulsor') {
+            ctx.beginPath();
+            ctx.moveTo(0, -e.r);
+            ctx.lineTo(e.r * 0.95, e.r * 0.8);
+            ctx.lineTo(-e.r * 0.95, e.r * 0.8);
+            ctx.closePath();
+            ctx.fill();
+          } else if (e.type === 'insulator') {
+            ctx.fillRect(-e.r * 0.85, -e.r * 0.85, e.r * 1.7, e.r * 1.7);
+            ctx.strokeStyle = '#e9d5ff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(-e.r * 0.85, -e.r * 0.85, e.r * 1.7, e.r * 1.7);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, e.r, 0, Math.PI * 2);
+            ctx.fill();
+            if (e.launchedTimer > 0) {
+              ctx.strokeStyle = '#fbbf24';
+              ctx.lineWidth = 2.5;
+              ctx.stroke();
+            }
+          }
+          if (e.type !== 'boss' && e.hp > 1) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(e.hp), 0, 0.5);
+          }
+          ctx.restore();
+        }
+
+        for (const pt of game.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const ft of game.floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.font = '800 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        if (game.status === 'playing' && game.stageClearTimer > 0) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(5, 8, 18, 0.78)';
+          ctx.fillRect(0, height * 0.38, width, 78);
+          ctx.font = '800 24px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillText(`STAGE ${game.clearedStageNum} 安定化完了!`, width / 2, height * 0.38 + 36);
+          ctx.font = '600 13px sans-serif';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(`BONUS +${(1000 * game.clearedStageNum).toLocaleString()}`, width / 2, height * 0.38 + 60);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        update(dt);
+        draw();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (game.status !== 'playing' || game.stageClearTimer > 0) return;
+        Sound.init();
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        game.core.pointerId = e.pointerId;
+        game.core.attracting = true;
+        game.core.prevX = px;
+        game.core.prevY = py;
+        game.core.flickVx = 0;
+        game.core.flickVy = 0;
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch {}
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!game.core.attracting || e.pointerId !== game.core.pointerId || game.status !== 'playing') return;
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const dx = px - game.core.prevX;
+        const dy = py - game.core.prevY;
+        game.core.flickVx = game.core.flickVx * 0.5 + dx * 28;
+        game.core.flickVy = game.core.flickVy * 0.5 + dy * 28;
+        game.core.prevX = px;
+        game.core.prevY = py;
+        game.core.x = Math.max(24, Math.min(width - 24, game.core.x + dx));
+        game.core.y = Math.max(84, Math.min(height - 70, game.core.y + dy));
+      });
+
+      function handlePointerEnd(e) {
+        if (!game.core.attracting || e.pointerId !== game.core.pointerId) return;
+        if (game.status === 'playing' && game.stageClearTimer <= 0) {
+          triggerRepulse();
+        } else {
+          game.core.attracting = false;
+        }
+        game.core.pointerId = null;
+      }
+      canvas.addEventListener('pointerup', handlePointerEnd);
+      canvas.addEventListener('pointercancel', handlePointerEnd);
+      canvas.addEventListener('lostpointercapture', handlePointerEnd);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && game.status === 'playing' && game.stageClearTimer <= 0) {
+          e.preventDefault();
+          if (!game.core.attracting) game.core.attracting = true;
+          else triggerRepulse();
+        }
+        if (e.code === 'Escape') {
+          if (game.status === 'playing') pauseGame();
+          else if (game.status === 'paused') resumeGame();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && game.status === 'playing') pauseGame();
+      });
+
+      btnStart.addEventListener('click', startGame);
+      btnRetry.addEventListener('click', startGame);
+      btnPause.addEventListener('click', pauseGame);
+      btnResume.addEventListener('click', resumeGame);
+      btnRestartPause.addEventListener('click', startGame);
+      btnMute.addEventListener('click', () => {
+        Sound.init();
+        const isMuted = Sound.toggleMute();
+        iconSoundOn.classList.toggle('hidden', isMuted);
+        iconSoundOff.classList.toggle('hidden', !isMuted);
+      });
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        draw();
+      });
+
+      window.onload = () => {
+        titleBest.textContent = game.bestScore.toLocaleString();
+        resizeCanvas();
+        lastTime = performance.now();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
