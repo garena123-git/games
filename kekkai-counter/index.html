@@ -986,6 +986,9 @@ h1 .aka{color:#ff6a4a}
 .sfxLabTool[aria-pressed="true"]{color:#fff;border-bottom-color:var(--gold)}
 .sfxLabTool:active{transform:translateY(1px)}
 #sfxLabStatus{font-size:11px;letter-spacing:.08em;color:var(--gold2);min-height:1.5em;margin:6px 0 0}
+.sfxGroup{font-family:var(--mincho);font-size:12px;font-weight:900;letter-spacing:.3em;
+ color:var(--gold2);margin:26px 0 2px}
+.sfxGroup:first-child{margin-top:10px}
 .sfxCat{padding:14px 0 4px;border-top:1px solid var(--hair)}
 .sfxCatHead{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
 .sfxCatTitle{font-family:var(--mincho);font-size:15px;font-weight:900;letter-spacing:.24em;color:#fff}
@@ -1570,7 +1573,7 @@ h1 .aka{color:#ff6a4a}
     </div>
     <div class="memoBlock" id="sfxLabBlock">
       <h2 class="memoH">サウンドテスト</h2>
-      <p class="bgmLabNote">放出・着弾・爆発を主役に、ゲージMAXと放出カットインも含めて候補を聴き比べます。各候補はアタック／ボディ／テールの層で組み立て、同じ分類内では音量感を揃えてピークを抑えてあります。「暫定採用」が現在の本編で鳴っている案です。気に入った候補の番号を教えてもらえれば、その案へ差し替えます。</p>
+      <p class="bgmLabNote">放出・着弾・爆発・ゲージMAX・放出カットインは「本命系」を本採用しました（v38）。他の効果音も同じ設計で全て作り直し、ここで単発再生できます。各音はアタック／ボディ／テールの層で組み立て、重要度で音量感に階層を付け、ピークを抑えてあります。「本採用」が現在の本編で鳴っている音です。主役5分類は候補も残してあるので、気に入った候補の番号を教えてもらえれば差し替えます。</p>
       <div class="sfxLabTools">
         <button class="sfxLabTool" id="sfxBgmToggle" aria-pressed="false">BGMと重ねる：OFF</button>
         <button class="sfxLabTool" id="sfxCombo">放出→着弾→爆発</button>
@@ -1581,6 +1584,13 @@ h1 .aka{color:#ff6a4a}
       <p class="bgmLabNote">聴き比べの目安：単発の派手さだけでなく、BGMと重ねたときに最初の刺しが残るか、着弾を連打してもうるさくならないか、爆発の余韻が次の音を邪魔しないかを見てください。</p>
     </div>
     <div class="memoBlock">
+      <div class="memoVer">v38 ― 本命系SEを本採用／全効果音の作り込み</div>
+      <ul class="memoList">
+        <li>放出・着弾・爆発・ゲージMAX・放出カットインは「基本本命系」でOKの判定を受け、本採用として確定した。サウンドテストの候補は比較用に残す</li>
+        <li>他の効果音も全て同じ設計（アタック／ボディ／テール、ピッチ落下、帯域分担ノイズ、サチュレーション倍音、低音の倍音補強、BGMダッキング、同時発音整理）で作り直した。対象はショット発射・ショット着弾・ロックオン・御霊星回収・霊力勾玉回収・被弾・守り札発動・大祓・警告・ボス／中ボス出現・形態変化・見せ場・ボス撃破・浄化・霊力不足・復活・ステージクリア・ゲームオーバー・エンディング・場面遷移・会話送り・結の返事・UI選択／決定／戻る・出撃。鈴・勾玉・御札・太鼓・篠笛のモチーフで統一し、音程はBGMの都節音階に合わせた。グレイズの鈴と音程上昇は維持</li>
+        <li>重要度で音量と豪華さに階層を付けた。常時鳴るショット・着弾・回収・UIは控えめに、節目（被弾・大祓・ボス撃破等）は耳に残る大きさに。無音だったショット発射・着弾、UI操作、クリア／ゲームオーバー、出撃、復活にも音を付け、形態変化と見せ場は警告音の流用をやめて専用音にした</li>
+        <li>サウンドテストに新しいSEも追加し、全て単発で聴けるようにした</li>
+      </ul>
       <div class="memoVer">v37 ― 放出・着弾・爆発SEの再設計とサウンドテスト</div>
       <ul class="memoList">
         <li>放出・着弾・爆発が弱いという判定を受け、効果音をアタック（数msの刺し）／ボディ（中域の質量と倍音）／テール（鈴・破片・残響）の層構成で作り直した。ピッチ落下、帯域を分けたノイズ、サチュレーションで増やした倍音、低音を倍音で補う設計により、スマホスピーカーでも芯が残る方向へ寄せた。発音時はBGMを短くダッキングし、同時多発時は音量・音程・定位で整理する</li>
@@ -1804,9 +1814,11 @@ function loadBundle(label,sub,srcs,opts){opts=opts||{};
           loadUi("loadTitle").textContent="結び目がほどけてしまいました";
           loadUi("loadCancel").textContent=opts.cancelLabel||"戻る";
           loadUi("loadRetry").onclick=function(){
+            if(typeof AudioSys!=="undefined")AudioSys.ui("uiDecide");
             el.classList.remove("error");
             attempt().then(resolve,reject);};
           loadUi("loadCancel").onclick=function(){
+            if(typeof AudioSys!=="undefined")AudioSys.ui("uiBack");
             loadHide();reject(new Error("cancel"));};
         }});});}
   return attempt();}
@@ -2130,7 +2142,8 @@ function saveData(){try{localStorage.setItem("kekkai-counter-v9",JSON.stringify(
     if(d.set)for(var k in d.set)if(k in SET)SET[k]=d.set[k];}}catch(e){}
   SET.stage=Math.max(1,Math.min(UNLOCKED,SET.stage|0||1));})();
 function segWire(id,fn){var el=$(id);el.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
-  Array.prototype.forEach.call(el.children,function(c){c.classList.remove("sel")});b.classList.add("sel");fn(b.dataset.v);});}
+  Array.prototype.forEach.call(el.children,function(c){c.classList.remove("sel")});b.classList.add("sel");
+  if(fn(b.dataset.v)!==false&&typeof AudioSys!=="undefined")AudioSys.ui("uiSelect");});}
 function segSelect(id,v){Array.prototype.forEach.call($(id).children,function(c){
   c.classList.toggle("sel",c.dataset.v===String(v));});}
 function refreshStageSeg(){
@@ -2146,8 +2159,9 @@ function refreshStageSeg(){
   $("stagePreviewBoss").textContent=st.bossName;}
 segWire("stageSeg",function(v){var n=+v;
   if(n>UNLOCKED){segSelect("stageSeg",SET.stage);
+    if(typeof AudioSys!=="undefined"){AudioSys.init();AudioSys.se("fizzle",{soft:true});}
     $("btnStart").textContent="未解放 ― 前のステージをクリアして";
-    setTimeout(refreshStageSeg,1400);return;}
+    setTimeout(refreshStageSeg,1400);return false;}
   SET.stage=n;SET.startAt=0;segSelect("startSeg",0);
   /* タイトルではプレビュー背景だけ読み込む（出撃時にステージ分を読み込む） */
   refreshStageSeg();saveData();});
@@ -2201,13 +2215,21 @@ function galStep(d){
   galShow(galOpenList[galOpenIdx]);}
 function galClose(){$("galLight").className="";galOpenIdx=-1;}
 $("settingArt").addEventListener("click",function(e){
-  var it=e.target.closest(".galItem");
-  if(it&&!it.classList.contains("locked"))galOpen(it);});
-$("galClose").onclick=galClose;
-$("galPrev").onclick=function(){galStep(-1)};
-$("galNext").onclick=function(){galStep(1)};
+  var it=e.target.closest(".galItem");if(!it)return;
+  if(it.classList.contains("locked")){
+    if(typeof AudioSys!=="undefined"){AudioSys.init();AudioSys.se("fizzle",{soft:true});}
+    return;}
+  if(typeof AudioSys!=="undefined")AudioSys.ui("uiDecide");
+  galOpen(it);});
+$("galClose").onclick=function(){
+  if(typeof AudioSys!=="undefined")AudioSys.ui("uiBack");galClose();};
+$("galPrev").onclick=function(){
+  if(typeof AudioSys!=="undefined")AudioSys.ui("uiSelect");galStep(-1);};
+$("galNext").onclick=function(){
+  if(typeof AudioSys!=="undefined")AudioSys.ui("uiSelect");galStep(1);};
 $("galLight").addEventListener("click",function(e){
-  if(e.target===$("galLight")||e.target===$("galLightBand"))galClose();});
+  if(e.target===$("galLight")||e.target===$("galLightBand")){
+    if(typeof AudioSys!=="undefined")AudioSys.ui("uiBack");galClose();}});
 (function(){var tx=null;
   $("galLight").addEventListener("touchstart",function(e){tx=e.touches[0].clientX},{passive:true});
   $("galLight").addEventListener("touchend",function(e){
@@ -2219,10 +2241,10 @@ document.addEventListener("keydown",function(e){
   else if(e.key==="ArrowLeft")galStep(-1);
   else if(e.key==="ArrowRight")galStep(1);});
 /* タイトルメニュー：遊び方／ギャラリー／オプション／メモ。各ページから戻る */
-$("btnHowto").onclick=function(){show("howtoScr")};
-$("btnOption").onclick=function(){show("optionScr")};
-$("btnMemo").onclick=function(){show("memoScr")};
-$("btnGallery").onclick=function(){
+$("btnHowto").onclick=function(){AudioSys.ui("uiDecide");show("howtoScr")};
+$("btnOption").onclick=function(){AudioSys.ui("uiDecide");show("optionScr")};
+$("btnMemo").onclick=function(){AudioSys.ui("uiDecide");show("memoScr")};
+$("btnGallery").onclick=function(){AudioSys.ui("uiDecide");
   refreshGallery(false);
   var srcs=galItems().filter(function(it){return !it.classList.contains("locked");})
     .map(function(it){var im=it.querySelector("img");
@@ -2231,15 +2253,17 @@ $("btnGallery").onclick=function(){
     .then(function(){refreshGallery(true);show("galleryScr");})
     .catch(function(){});};
 Array.prototype.forEach.call(document.querySelectorAll("[data-back]"),function(b){
-  b.onclick=function(){show("titleScr");refreshStageSeg();};});
+  b.onclick=function(){AudioSys.ui("uiBack");show("titleScr");refreshStageSeg();};});
 /* タイトル・カットイン・吹き出しの澪は立ち絵差分を使う */
 $("setSens").oninput=function(e){SET.sens=+e.target.value;$("sensVal").textContent=SET.sens.toFixed(2);saveData();};
 $("setDark").oninput=function(e){SET.dark=+e.target.value;saveData();};
 $("setBullet").oninput=function(e){SET.bullet=+e.target.value;saveData();};
+["setSens","setDark","setBullet"].forEach(function(id){
+  $(id).addEventListener("change",function(){AudioSys.ui("uiSelect");});});
 function tgl(id,fn){$(id).onclick=function(){fn($(id))}}
-tgl("setShake",function(b){SET.shake=!SET.shake;b.textContent=SET.shake?"ON":"OFF";b.classList.toggle("sel",SET.shake);saveData();});
-tgl("setSound",function(b){SET.sound=!SET.sound;b.textContent=SET.sound?"ON":"OFF";b.classList.toggle("sel",SET.sound);if(!SET.sound)AudioSys.stop();else if(G&&(G.state==="play"||G.state==="talk"))AudioSys.start();saveData();});
-tgl("setFps",function(b){SET.fps=!SET.fps;b.textContent=SET.fps?"ON":"OFF";b.classList.toggle("sel",SET.fps);
+tgl("setShake",function(b){SET.shake=!SET.shake;b.textContent=SET.shake?"ON":"OFF";b.classList.toggle("sel",SET.shake);AudioSys.ui("uiSelect");saveData();});
+tgl("setSound",function(b){SET.sound=!SET.sound;b.textContent=SET.sound?"ON":"OFF";b.classList.toggle("sel",SET.sound);if(!SET.sound)AudioSys.stop();else{AudioSys.ui("uiDecide");if(G&&(G.state==="play"||G.state==="talk"))AudioSys.start();}saveData();});
+tgl("setFps",function(b){SET.fps=!SET.fps;b.textContent=SET.fps?"ON":"OFF";b.classList.toggle("sel",SET.fps);AudioSys.ui("uiSelect");
   $("fps").style.display=SET.fps?"block":"none";saveData();});
 /* 保存済み設定をUIへ反映 */
 (function(){$("setSens").value=SET.sens;$("sensVal").textContent=(+SET.sens).toFixed(2);
@@ -2257,7 +2281,7 @@ function resize(){var r=$("wrap").getBoundingClientRect();var dpr=Math.min(2,win
   cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);}
 window.addEventListener("resize",resize);resize();
 
-/* ===== Audio（v37）：PS2期サンプル系BGM＋主役級SE =====
+/* ===== Audio（v38）：PS2期サンプル系BGM＋全SE作り込み =====
    BGMは v35試聴B（合成ストリングス／ピアノ／クワイア／篠笛／箏サンプルの
    バッファ再生＋コーラス／リバーブ）を土台に、ベース帯とパーカッションを
    足して全5ステージ分を事前レンダリングし、RMSを揃えてループ再生する。
@@ -2269,12 +2293,18 @@ window.addEventListener("resize",resize);resize();
    組み立てた候補バッファ（SfxLab）を本編でも使う。候補は分類ごとに
    短時間RMSとピークを測定して音量感を揃える。発音時はBGMを短く引き、
    同時多発時は音量・音程・定位で整理して、割れとうるささを防ぐ。
-   場面内SEの音程はBGMの都節音階（ステージ移調込み）に合わせる。 */
+   場面内SEの音程はBGMの都節音階（ステージ移調込み）に合わせる。
+   v38：主役5分類（放出・着弾・爆発・ゲージMAX・カットイン）は本命系を
+   本採用とし、他の全SEも同じ設計のバッファへ作り直した。重要度で
+   音量感に階層を付け（常時鳴る音は控えめ、節目は大きく）、本数・
+   同時発音・位置で音量・音程・定位を変奏する。グレイズの鈴は維持。
+   バッファ未生成の間だけ従来合成へ落ちるので、無音にはならない。 */
 var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:null,
  step:0,mode:"normal",stage:1,voices:0,
  _src:null,_fade:null,_startAt:0,_offset:0,_dur:0,_playing:false,_want:false,_token:0,
  _buffers:{},_stats:{},_pending:{},_order:[],_timer:null,_schedStep:-1,
- _lastSe:{},_hitTimes:[],_killTimes:[],_bellT:-1,_bellN:0,_starN:0,_noiseBuf:null,
+ _lastSe:{},_hitTimes:[],_killTimes:[],_shotHitTimes:[],_bellT:-1,_bellN:0,
+ _starN:0,_shotN:0,_noiseBuf:null,
  BPMs:[0,132,116,124,140,136],SEMIS:[0,0,-2,3,5,1],
  SCALE:[587.33,622.25,783.99,880,932.33,1174.66,1244.51,1567.98,1760,1864.66,2349.32,2489.02,3135.96],
  bpm:function(){return this.BPMs[this.stage]||132;},
@@ -2285,8 +2315,8 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
    var ctx=this.ctx=new AC();
    /* マスター：リミッター（ピーク割れ防止）→ アナライザ → 出力 */
    var lim=ctx.createDynamicsCompressor();
-   lim.threshold.value=-3;lim.knee.value=6;lim.ratio.value=12;
-   lim.attack.value=0.0015;lim.release.value=0.12;
+   lim.threshold.value=-5;lim.knee.value=2;lim.ratio.value=18;
+   lim.attack.value=0.0008;lim.release.value=0.11;
    this.analyser=ctx.createAnalyser();this.analyser.fftSize=2048;
    lim.connect(this.analyser);this.analyser.connect(ctx.destination);
    this.master=ctx.createGain();this.master.gain.value=0.95;this.master.connect(lim);
@@ -2307,8 +2337,10 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
    var nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),nd=nb.getChannelData(0);
    for(var j=0;j<nd.length;j++)nd[j]=Math.random()*2-1;
    this._noiseBuf=nb;
-   /* 本編で使う暫定採用SEを裏で先に生成しておく（未生成時は従来合成で代替） */
+   /* 本編で使う本採用SEを裏で先に生成しておく（未生成時は従来合成で代替） */
    if(typeof SfxLab!=="undefined")SfxLab.prepareDefaults();},
+ /* UI操作音：最初のタップでAudioContextを起こしてから鳴らす */
+ ui:function(kind){if(!SET.sound)return;this.init();this.se(kind);},
  /* --- BGM事前レンダリング（ステージ単位・最大2面キャッシュ） --- */
  prepare:function(stage){var self=this;
    if(this._buffers[stage])return Promise.resolve(this._stats[stage]);
@@ -2488,13 +2520,15 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
  se:function(kind,opt){if(!this.ctx||!SET.sound)return;opt=opt||{};
    var t=this.ctx.currentTime,self=this,tr=this.tr(),S=this.SCALE;
    var pan=opt.x!==undefined?Math.max(-0.75,Math.min(0.75,(opt.x-270)/340)):0;
-   /* v37：暫定採用候補が生成済みなら本編でも同じ音を使う。
-      未生成の間だけ下の従来合成へ落ちるので、無音にはならない */
+   /* v38：本採用バッファが生成済みなら本編でも同じ音を使う。
+      未生成の間だけ下の従来合成へ落ちるので、無音にはならない。
+      変奏（本数・同時発音・位置）とBGMダッキングはここで付ける */
    if(!opt.forceLegacy&&typeof SfxLab!=="undefined"){
+     var PM=function(cat,o){return SfxLab.playMain(cat,o||{});};
      if(kind==="laser"){
        var lc=Math.max(1,Math.min(10,opt.count||1));
        this.duck(0.5-lc*0.02,0.72);
-       if(SfxLab.playMain("release",{gain:0.8+lc*0.04,rate:tr*(0.94+lc*0.013),
+       if(PM("release",{gain:0.8+lc*0.04,rate:tr*(0.94+lc*0.013),
            delay:0.018})){
          if(lc>=7)[4,6,8].forEach(function(si,i){
            self._bell(S[si]*tr,t+0.05+i*0.035,0.075,0.55,-0.25+0.25*i);});
@@ -2504,7 +2538,7 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
        if(!isc)return;
        opt._sc=isc;opt._recent=irecent;
        if(irecent<=1||opt.max)this.duck(opt.max?0.56:0.76,opt.max?0.34:0.17);
-       if(SfxLab.playMain("impact",{gain:(opt.max?1.1:0.94)*isc,pan:pan,
+       if(PM("impact",{gain:(opt.max?1.1:0.94)*isc,pan:pan,
            rate:tr*(1+Math.min(8,irecent)*0.022-(opt.max?0.04:0))})){
          /* 同じバッファの連打感を消す小さな金属の刺し（音程だけ毎回変える） */
          this._noiseHit({t:t,dur:0.035,vol:0.075*isc,filter:"bandpass",
@@ -2516,7 +2550,7 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
        opt._ks=ksc;
        if(opt.big)this.duck(0.42,0.9);
        else if(ksc>0.68)this.duck(opt.zako?0.84:0.68,opt.zako?0.22:0.42);
-       if(SfxLab.playMain("explosion",{pan:pan,
+       if(PM("explosion",{pan:pan,
            gain:(opt.big?1.24:opt.zako?0.76:0.98)*ksc,
            rate:tr*(opt.big?0.68:opt.zako?1.14:0.98)})){
          if(opt.big||opt.src==="max")
@@ -2524,14 +2558,95 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
          return;}
      }else if(kind==="boom"){
        if(!this._gate("boom",90))return;
-       opt._boomGate=true;this.duck(0.62,0.5);
-       if(SfxLab.playMain("explosion",{gain:0.84,rate:tr*0.78,pan:pan}))return;
+       opt._boomGate=true;
+       var inten=opt.inten===undefined?0.5:opt.inten;
+       this.duck(0.72-0.25*inten,0.4+0.3*inten);
+       if(PM("explosion",{gain:0.58+0.45*inten,
+           rate:tr*(0.72+0.18*inten),pan:pan}))return;
      }else if(kind==="maxready"){
        this.duck(0.52,0.85);
-       if(SfxLab.playMain("maxready",{gain:1.02,rate:tr}))return;
+       if(PM("maxready",{gain:1.02,rate:tr}))return;
      }else if(kind==="max"){
        this.duck(0.24,1.5);
-       if(SfxLab.playMain("cutin",{gain:1.06,rate:tr}))return;
+       if(PM("cutin",{gain:1.06,rate:tr}))return;
+     }else if(kind==="shot"){ /* 常時鳴る：控えめに、左右と音程を僅かに振る */
+       if(!this._gate("shot",65))return;
+       var sn=this._shotN++;
+       if(PM("shot",{gain:0.82,rate:tr*(sn%2?1.03:0.98),
+           pan:sn%2?0.13:-0.13}))return;
+     }else if(kind==="shothit"){
+       var ssc=this._crowd(this._shotHitTimes,120,6);
+       if(!ssc)return;
+       opt._ssc=ssc;
+       if(PM("shothit",{gain:0.78*ssc,pan:pan,
+           rate:tr*(1+Math.min(6,this._shotHitTimes.length)*0.018)}))return;
+     }else if(kind==="lock"){
+       var nc=Math.max(1,Math.min(10,opt.count||1));
+       if(nc>=7)this.duck(0.78,0.3);
+       if(PM("lock",{gain:0.72+nc*0.04,rate:tr*(0.88+nc*0.035)})){
+         /* 本数の到達音：最後の鈴だけ本数で音程が変わる */
+         this._bell(S[Math.min(S.length-1,3+nc)]*tr,t+0.16,0.07,0.5,0);
+         return;}
+     }else if(kind==="star"){ /* 回収のたび少しずつ上がる小さな鈴 */
+       if(!this._gate("star",42))return;
+       var stn=this._starN++;
+       if(PM("star",{gain:0.85,pan:pan,
+           rate:tr*(0.94+(stn%8)*0.028)}))return;
+     }else if(kind==="gauge"){
+       if(PM("gauge",{gain:0.98,pan:pan,rate:tr}))return;
+     }else if(kind==="hit"){
+       this.duck(0.36,0.85);
+       if(PM("hit",{gain:1.06,rate:tr}))return;
+     }else if(kind==="bomb"){ /* 守り札発動時は御札の音を重ねる */
+       this.duck(opt.auto?0.26:0.3,1.35);
+       var bombOk=PM("bomb",{gain:1.05,rate:tr});
+       if(opt.auto)PM("guard",{gain:0.95,rate:tr});
+       if(bombOk)return;
+     }else if(kind==="guard"){
+       this.duck(0.5,0.7);
+       if(PM("guard",{gain:1,rate:tr}))return;
+     }else if(kind==="warn"){
+       this.duck(0.52,1.05);
+       if(PM("warn",{gain:1,rate:tr}))return;
+     }else if(kind==="bossin"){
+       this.duck(0.58,0.85);
+       if(PM("bossin",{gain:opt.mid?0.82:1,rate:tr*(opt.mid?1.06:0.94)}))return;
+     }else if(kind==="form"){
+       this.duck(0.48,0.85);
+       if(PM("form",{gain:1,rate:tr}))return;
+     }else if(kind==="showcase"){
+       this.duck(0.62,0.6);
+       if(PM("showcase",{gain:0.96,rate:tr}))return;
+     }else if(kind==="bossdown"){
+       this.duck(0.22,1.7);
+       if(PM("bossdown",{gain:1.14,rate:tr}))return;
+     }else if(kind==="purify"){
+       this.duck(0.72,0.55);
+       if(PM("purify",{gain:0.96,rate:tr}))return;
+     }else if(kind==="fizzle"){
+       if(PM("fizzle",{gain:opt.soft?0.6:0.92,
+           rate:tr*(opt.soft?0.92:1)}))return;
+     }else if(kind==="respawn"){
+       this.duck(0.74,0.45);
+       if(PM("respawn",{gain:0.92,rate:tr}))return;
+     }else if(kind==="clear"){
+       if(PM("clear",{gain:1,rate:tr}))return;
+     }else if(kind==="gameover"){
+       if(PM("gameover",{gain:1,rate:1}))return;
+     }else if(kind==="ending"){
+       if(PM("ending",{gain:1,rate:1}))return;
+     }else if(kind==="trans"){
+       if(PM("trans",{gain:0.95,rate:1}))return;
+     }else if(kind==="talk"){
+       if(PM("talk",{gain:0.82,rate:opt.who==="boss"?0.92:1}))return;
+     }else if(kind==="talkPlayer"){
+       if(PM("talkPlayer",{gain:0.92,rate:1}))return;
+     }else if(kind==="sortie"){
+       if(PM("sortie",{gain:1,rate:1}))return;
+     }else if(kind==="uiSelect"||kind==="uiDecide"||kind==="uiBack"){
+       if(PM(kind,{gain:0.92,rate:1}))return;
+     }else if(kind==="graze"){ /* サウンドテスト用（本編はbell()の量子化鈴） */
+       if(PM("graze",{gain:0.95,rate:tr}))return;
      }
    }
    if(kind==="lock"){ /* ロック確定：本数分だけ音程が駆け上がる */
@@ -2582,6 +2697,8 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
      this._choir(t+0.1,0.07,1.5,293.66*tr);
      for(var b2=0;b2<6;b2++)
        this._bell(S[9-b2]*tr,t+0.35+b2*0.09,0.09,0.7,0.4-0.16*b2);
+     if(opt.auto)[0,2,5].forEach(function(si,i){
+       self._bell(S[si]*tr,t+i*0.07,0.14,0.9,-0.25+0.25*i);});
    }
    else if(kind==="impact"){ /* 着弾（従来合成・候補未生成時と現行比較用） */
      var sc=opt._sc!==undefined?opt._sc:this._crowd(this._hitTimes,150,8);
@@ -2648,13 +2765,13 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
        cutoff2:400,attack:0.003,pri:true});
      this._thump(t,0.55,170,44,0.55);
    }
-   else if(kind==="star"){ /* 御霊星・霊力勾玉：小さな鈴（音程が少しずつ上がる） */
-     if(!this._gate("star",45))return;
+   else if(kind==="star"){ /* 御霊星：小さな鈴（音程が少しずつ上がる） */
      var sf=S[6+(this._starN++%5)]*tr;
      this._bell(sf,t,0.1,0.35,pan);
    }
    else if(kind==="talk"){
-     this._tone({f:1567.98,t:t,dur:0.16,type:"sine",vol:0.075,attack:0.005,rev:0.3});}
+     this._tone({f:1567.98*(opt.who==="boss"?0.92:1),t:t,dur:0.16,type:"sine",
+       vol:0.075,attack:0.005,rev:0.3});}
    else if(kind==="talkPlayer"){
      this._bell(2093,t,0.09,0.4,0);
      this._bell(3135.96,t+0.08,0.055,0.45,0.15);}
@@ -2676,6 +2793,113 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
        self._bell(f*2,t+i*0.16,0.06,0.8,0);});
      this._choir(t,0.05,2.2,293.66);
    }
+   /* --- v38追加SEの従来合成（バッファ未生成時・比較用） --- */
+   else if(kind==="shot"){
+     this._tone({f:1567.98*tr,f2:2093*tr,t:t,dur:0.11,type:"sine",vol:0.045,
+       attack:0.004,rev:0.2});
+     this._noiseHit({t:t,dur:0.07,vol:0.03,filter:"bandpass",cutoff:2100,q:1.2});
+   }
+   else if(kind==="shothit"){
+     var hv=0.07*(opt._ssc||1);
+     this._tone({f:980*tr,f2:700*tr,t:t,dur:0.09,type:"triangle",vol:hv,
+       attack:0.002,pan:pan});
+     this._noiseHit({t:t,dur:0.05,vol:hv*0.8,filter:"bandpass",cutoff:3000,
+       q:1.1,pan:pan});
+   }
+   else if(kind==="gauge"){
+     this._bell(S[5]*tr,t,0.13,0.55,pan);
+     this._bell(S[8]*tr,t+0.09,0.11,0.6,pan);
+     this._thump(t,0.16,180,62,0.35,null,pan);
+   }
+   else if(kind==="guard"){
+     this.duck(0.5,0.7);
+     [0,2,5].forEach(function(si,i){
+       self._bell(S[si]*tr,t+i*0.07,0.16,0.9,-0.25+0.25*i);});
+     this._choir(t+0.05,0.06,1.1,293.66*tr);
+     this._noiseHit({t:t,dur:0.5,vol:0.1,filter:"bandpass",cutoff:900,
+       cutoff2:2800,q:1.2,attack:0.12,rev:0.5,pri:true});
+   }
+   else if(kind==="bossin"){
+     this.duck(0.58,0.85);
+     this._thump(t,0.55,155,42,0.7);
+     this._thump(t+0.22,0.38,150,46,0.55);
+     this._bell(293.66*tr,t,0.2,1.2,0);
+     this._choir(t+0.05,0.055,1.2,146.83*tr);
+   }
+   else if(kind==="form"){
+     this.duck(0.48,0.85);
+     this._thump(t,0.6,170,40,0.7);
+     this._noiseHit({t:t,dur:0.55,vol:0.2,filter:"lowpass",cutoff:3800,
+       cutoff2:300,attack:0.004,rev:0.45,pri:true});
+     this._tone({f:466.16*tr,f2:932.33*tr,t:t,dur:0.5,type:"sawtooth",vol:0.1,
+       attack:0.01,filter:"lowpass",cutoff:2400,pri:true});
+     this._bell(S[4]*tr,t+0.05,0.12,0.7,-0.2);
+     this._bell(S[5]*tr,t+0.05,0.1,0.7,0.2);
+   }
+   else if(kind==="showcase"){
+     this.duck(0.62,0.6);
+     this._thump(t,0.45,160,48,0.55);
+     [2,4,6,8].forEach(function(si,i){
+       self._bell(S[si]*tr,t+i*0.055,0.12,0.65,-0.3+0.2*i);});
+     this._noiseHit({t:t,dur:0.4,vol:0.12,filter:"bandpass",cutoff:500,
+       cutoff2:3600,q:1.6,attack:0.08,rev:0.4,pri:true});
+   }
+   else if(kind==="bossdown"){
+     this.duck(0.22,1.7);
+     this._noiseHit({t:t,dur:1.0,vol:0.5,filter:"lowpass",cutoff:5200,
+       cutoff2:160,attack:0.004,rev:0.55,pri:true});
+     this._thump(t,0.95,172,34,1.05);
+     this._thump(t+0.3,0.55,150,42,0.8);
+     [4,6,8,10].forEach(function(si,i){
+       self._bell(S[si]*tr,t+0.25+i*0.11,0.15,1.0,-0.35+0.23*i);});
+     this._choir(t+0.3,0.07,1.6,293.66*tr);
+   }
+   else if(kind==="clear"){
+     [2,4,6,8].forEach(function(si,i){
+       self._bell(S[si]*tr,t+i*0.13,0.16,0.9,-0.3+0.2*i);
+       self._tone({f:S[si]*tr/2,t:t+i*0.13,dur:0.5,type:"triangle",vol:0.1,
+         attack:0.006,rev:0.5});});
+     this._thump(t+0.52,0.35,165,52,0.55);
+     this._choir(t+0.4,0.055,1.3,293.66*tr);
+   }
+   else if(kind==="gameover"){
+     [6,4,2,0].forEach(function(si,i){
+       self._bell(S[si]*tr,t+i*0.24,0.15,1.1,0.25-0.16*i);});
+     this._thump(t,0.5,150,40,0.9);
+     this._choir(t+0.1,0.05,1.8,146.83*tr);
+     this._noiseHit({t:t,dur:0.9,vol:0.12,filter:"lowpass",cutoff:2600,
+       cutoff2:240,attack:0.02,rev:0.5});
+   }
+   else if(kind==="respawn"){
+     [4,6,8].forEach(function(si,i){
+       self._bell(S[si]*tr,t+i*0.07,0.13,0.7,-0.25+0.25*i);});
+     this._noiseHit({t:t,dur:0.45,vol:0.09,filter:"bandpass",cutoff:700,
+       cutoff2:3200,q:1.4,attack:0.1,rev:0.45});
+   }
+   else if(kind==="sortie"){
+     this._thump(t,0.55,160,46,0.65);
+     [2,4,6,9].forEach(function(si,i){
+       self._bell(S[si]*tr,t+0.05+i*0.07,0.14,0.8,-0.35+0.23*i);});
+     this._noiseHit({t:t,dur:0.55,vol:0.13,filter:"bandpass",cutoff:420,
+       cutoff2:3800,q:1.6,attack:0.12,rev:0.4,pri:true});
+   }
+   else if(kind==="uiSelect"){
+     this._tone({f:S[6],t:t,dur:0.14,type:"triangle",vol:0.07,attack:0.003,rev:0.25});
+     this._bell(S[9],t,0.035,0.3,0);
+   }
+   else if(kind==="uiDecide"){
+     this._bell(S[6],t,0.11,0.55,-0.15);
+     this._bell(S[8],t+0.07,0.11,0.65,0.15);
+     this._thump(t,0.14,185,70,0.3);
+   }
+   else if(kind==="uiBack"){
+     this._bell(S[8],t,0.09,0.45,0.15);
+     this._bell(S[6],t+0.08,0.09,0.5,-0.15);
+   }
+   else if(kind==="graze"){
+     this._bell(S[8]*tr,t,0.15,0.5,0);
+     this._bell(S[10]*tr,t+0.07,0.08,0.45,0.15);
+   }
  },
  _uiStats:function(){var el=document.getElementById("bgmMainStats");if(!el)return;
    var parts=[],k;
@@ -2691,6 +2915,29 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
    for(var i=0;i<d.length;i++){var a=Math.abs(d[i]);
      if(a>peak)peak=a;sum+=d[i]*d[i];}
    return{peak:+peak.toFixed(3),rms:+Math.sqrt(sum/d.length).toFixed(4)};},
+ /* 検証用：主役SEを同時多発させてマスターのピークを測る */
+ stressTest:function(){var self=this;this.init();
+   if(!this.ctx)return Promise.resolve(null);
+   var prep=(typeof SfxLab!=="undefined")?SfxLab.prepareDefaults()
+     :Promise.resolve();
+   return prep.then(function(){
+     self.se("max",{count:10});
+     self.se("laser",{count:10});
+     for(var i=0;i<6;i++)(function(n){setTimeout(function(){
+       self.se("impact",{x:120+n*60,max:true,n:10});},40+n*55);})(i);
+     for(var j=0;j<3;j++)(function(n){setTimeout(function(){
+       self.se("kill",{x:180+n*90,big:n===1,src:"max"});},330+n*130);})(j);
+     setTimeout(function(){self.se("bomb",{auto:true});},520);
+     setTimeout(function(){self.se("hit");},700);
+     setTimeout(function(){self.se("bossdown");},860);
+     var peak=0,rmsMax=0,t0=performance.now();
+     return new Promise(function(resolve){
+       var iv=setInterval(function(){
+         var m=self.measure();
+         if(m){if(m.peak>peak)peak=m.peak;if(m.rms>rmsMax)rmsMax=m.rms;}
+         if(performance.now()-t0>2400){clearInterval(iv);
+           resolve({peak:+peak.toFixed(3),rmsMax:+rmsMax.toFixed(4),
+             voices:self.voices});}},16);});});},
  info:function(){var bufs={},k;
    for(k in this._stats)bufs[k]=this._stats[k];
    return{stage:this.stage,mode:this.mode,playing:this._playing,want:this._want,
@@ -3280,26 +3527,27 @@ $("bgmLabPlay").onclick=function(){
     if(ok===false)st.textContent="この環境では再生できません";});};
 BgmLab.ui();
 
-/* ===== サウンドテスト（v37）：放出・着弾・爆発を主役にしたSE候補 =====
+/* ===== サウンドテスト（v38）：本命系を本採用＋全SE =====
    設計の定石として、各音を「アタック（0〜20msの刺し）／ボディ（中域の
    質量・素材感）／テール（鈴・破片・残響）」に分け、帯域ごとに役割を
    分担させる。重さはピッチ落下で出し、低音は倍音を足してスマホ
    スピーカーでも聞こえるようにする。ボディだけ軽くサチュレーションし、
    残響はアタックをぼかさないよう後段へ回す。
    候補は OfflineAudioContext で事前レンダリングし、分類ごとに
-   100ms最大RMS（音量感）とピークを測定して揃える。本編は暫定採用案を
-   同じバッファで鳴らし、本数・大きさ・同時発音で変奏する。 */
+   100ms最大RMS（音量感）とピークを測定して、重要度の階層に揃える。
+   v38で主役5分類は本命系を本採用とし、他の全SEも同じ設計で追加した。
+   本編は本採用バッファを鳴らし、本数・大きさ・同時発音で変奏する。 */
 var SfxLab={
  SCALE:[587.33,622.25,783.99,880,932.33,1174.66,1244.51,1567.98,1760,1864.66,2349.32,2489.02,3135.96],
  buffers:{},stats:{},pending:{},selected:{release:"r1",impact:"i1",explosion:"e1",
-   maxready:"m1",cutin:"c1"},
+   maxready:"m1",cutin:"c1"},_defaultsStarted:false,
  bgmOverlay:false,bgmByLab:false,_allPromise:null,_built:false,_playToken:0,
  CATS:[
-  {id:"release",title:"放出",sub:"RELEASE",target:0.3,peakCap:0.92,
+  {id:"release",group:"主役 ― 本採用と候補",title:"放出",sub:"RELEASE",target:0.3,peakCap:0.92,
    desc:"指を離した瞬間の気持ちよさ。最初の刺し、広がる掃射、鈴の音程で「放った」と分かる案を比べます。",
    legacyLabel:"現行（6本）",legacyKind:"laser",legacyOpt:{count:6},
    items:[
-    {id:"r1",code:"R1",name:"結界解放・本命",aim:"刺し＋重い芯＋鈴の三音。耳に残る定番狙い",dur:0.92,provisional:true,
+    {id:"r1",code:"R1",name:"結界解放・本命",aim:"刺し＋重い芯＋鈴の三音。耳に残る定番狙い",dur:0.92,adopted:true,
      cfg:{drive:2.4,crack:0.52,weight:0.62,weightF:205,zap:0.34,zapF:1900,whoosh:0.42,motif:[2,4,6],bell:0.17,chord:0.16,debris:5}},
     {id:"r2",code:"R2",name:"雷鳴レーザー",aim:"FMの電撃と破裂音で鋭く、攻撃的に",dur:0.82,
      cfg:{drive:3.2,crack:0.64,weight:0.55,weightF:175,zap:0.5,zapF:2650,whoosh:0.3,motif:[0,2,4],bell:0.08,chord:0.1,debris:9,thunder:true}},
@@ -3312,11 +3560,11 @@ var SfxLab={
     {id:"r6",code:"R6",name:"アーケードFM",aim:"短く硬いFMと矩形波。レトロSTGの手応え",dur:0.64,
      cfg:{drive:3.8,crack:0.46,weight:0.46,weightF:185,zap:0.44,zapF:1750,whoosh:0.2,motif:[4,6,8],bell:0.1,chord:0.08,debris:3,retro:true}}
    ]},
-  {id:"impact",title:"着弾",sub:"IMPACT",target:0.285,peakCap:0.9,
+  {id:"impact",group:"主役 ― 本採用と候補",title:"着弾",sub:"IMPACT",target:0.285,peakCap:0.9,
    desc:"レーザーが刺さった瞬間。連打してもうるさくならず、一発ごとに芯が残る案を比べます。",
    legacyLabel:"現行",legacyKind:"impact",legacyOpt:{x:270,n:6},
    items:[
-    {id:"i1",code:"I1",name:"金剛打撃・本命",aim:"金属の芯＋重い落下＋鈴の余韻",dur:0.56,provisional:true,
+    {id:"i1",code:"I1",name:"金剛打撃・本命",aim:"金属の芯＋重い落下＋鈴の余韻",dur:0.56,adopted:true,
      cfg:{drive:2.6,crack:0.58,weight:0.58,weightF:255,metalF:760,metal:0.34,noise:0.42,bell:0.18}},
     {id:"i2",code:"I2",name:"ガラス破砕",aim:"高域の破片が散る、鋭く軽い直撃",dur:0.72,
      cfg:{drive:1.6,crack:0.52,weight:0.34,weightF:230,metalF:1250,metal:0.28,noise:0.3,bell:0.22,glass:true}},
@@ -3329,11 +3577,11 @@ var SfxLab={
     {id:"i6",code:"I6",name:"重砲インパクト",aim:"映画的な一撃。強いが連打向きか要確認",dur:0.86,
      cfg:{drive:2.8,crack:0.64,weight:0.8,weightF:205,metalF:540,metal:0.3,noise:0.56,bell:0.12}}
    ]},
-  {id:"explosion",title:"爆発（敵破壊）",sub:"EXPLOSION",target:0.32,peakCap:0.94,
+  {id:"explosion",group:"主役 ― 本採用と候補",title:"爆発（敵破壊）",sub:"EXPLOSION",target:0.32,peakCap:0.94,
    desc:"倒した報酬の音。破裂の頭、膨らむボディ、破片と余韻で大きさを伝えます。",
    legacyLabel:"現行（雑魚）",legacyKind:"kill",legacyOpt:{x:270,zako:true},
    items:[
-    {id:"e1",code:"E1",name:"浄化爆発・本命",aim:"破裂＋重い膨らみ＋鈴の破片。報酬感重視",dur:1.16,provisional:true,
+    {id:"e1",code:"E1",name:"浄化爆発・本命",aim:"破裂＋重い膨らみ＋鈴の破片。報酬感重視",dur:1.16,adopted:true,
      cfg:{drive:2.7,crack:0.64,weight:0.74,weightF:190,noise:0.68,debris:9,bell:0.17,chord:0.15,secondary:0.36}},
     {id:"e2",code:"E2",name:"火薬庫",aim:"ノイズと地鳴り中心。生々しく大きい",dur:1.36,
      cfg:{drive:2.2,crack:0.56,weight:0.7,weightF:165,noise:0.8,debris:15,bell:0.05,chord:0.04,secondary:0.52}},
@@ -3346,20 +3594,20 @@ var SfxLab={
     {id:"e6",code:"E6",name:"アーケード爆発",aim:"短く硬いノイズと矩形波。連鎖向き",dur:0.82,
      cfg:{drive:4,crack:0.56,weight:0.56,weightF:175,noise:0.64,debris:6,bell:0.08,chord:0.06,secondary:0.2,retro:true}}
    ]},
-  {id:"maxready",title:"ゲージMAX",sub:"MAX READY",target:0.27,peakCap:0.9,
+  {id:"maxready",group:"主役 ― 本採用と候補",title:"ゲージMAX",sub:"MAX READY",target:0.27,peakCap:0.9,
    desc:"満ちた合図。放出への期待が跳ね上がる案を比べます。",
    legacyLabel:"現行",legacyKind:"maxready",legacyOpt:{},
    items:[
-    {id:"m1",code:"M1",name:"満ちる鈴・本命",aim:"鈴が駆け上がり、和音で満ちる",dur:0.98,provisional:true,cfg:{mode:"bells",drive:1.8}},
+    {id:"m1",code:"M1",name:"満ちる鈴・本命",aim:"鈴が駆け上がり、和音で満ちる",dur:0.98,adopted:true,cfg:{mode:"bells",drive:1.8}},
     {id:"m2",code:"M2",name:"結界起動",aim:"溜めから起動の一打。荘厳で重い",dur:1.16,cfg:{mode:"riser",drive:2.2}},
     {id:"m3",code:"M3",name:"三連チャイム",aim:"短い旋律を繰り返す、覚えやすい合図",dur:0.92,cfg:{mode:"motif",drive:1.6}},
     {id:"m4",code:"M4",name:"太鼓と鉦",aim:"祭囃子の高揚感でMAXを知らせる",dur:1.02,cfg:{mode:"matsuri",drive:2}}
    ]},
-  {id:"cutin",title:"放出カットイン",sub:"CUT-IN",target:0.3,peakCap:0.93,
+  {id:"cutin",group:"主役 ― 本採用と候補",title:"放出カットイン",sub:"CUT-IN",target:0.3,peakCap:0.93,
    desc:"御神楽の見せ場。開幕の一打、溜め、二段目の解放まで含めた案を比べます。",
    legacyLabel:"現行",legacyKind:"max",legacyOpt:{count:10},
    items:[
-    {id:"c1",code:"C1",name:"御神楽・本命",aim:"大太鼓→溜め→鈴の滝→二段目の解放",dur:1.86,provisional:true,
+    {id:"c1",code:"C1",name:"御神楽・本命",aim:"大太鼓→溜め→鈴の滝→二段目の解放",dur:1.86,adopted:true,
      cfg:{drive:2.5,crack:0.58,weight:0.74,bell:0.19,chord:0.2,second:0.56}},
     {id:"c2",code:"C2",name:"雷神降臨",aim:"雷鳴とFMで、荒々しく神々しい",dur:1.72,
      cfg:{drive:3.4,crack:0.66,weight:0.66,bell:0.1,chord:0.14,second:0.5,thunder:true}},
@@ -3367,13 +3615,149 @@ var SfxLab={
      cfg:{drive:1.7,crack:0.42,weight:0.54,bell:0.28,chord:0.24,second:0.62}},
     {id:"c4",code:"C4",name:"大太鼓祭囃子",aim:"太鼓と鉦の型で、祭りのように開く",dur:1.82,
      cfg:{drive:2.2,crack:0.52,weight:0.78,bell:0.14,chord:0.15,second:0.58,taiko:true}}
-   ]}
+   ]},
+  /* --- v38：他の全SE（同じ設計・重要度で音量階層） --- */
+  {id:"shot",group:"戦闘 ― 常時鳴る音",title:"ショット発射",sub:"SHOT",
+   target:0.105,peakCap:0.5,
+   desc:"タッチ中ずっと鳴る音。篠笛の息と勾玉の小さな刺しで、うるさくならない控えめさに。",
+   legacyLabel:"従来合成",legacyKind:"shot",legacyOpt:{},
+   items:[{id:"s1",code:"S1",name:"篠笛の息・本採用",aim:"息の puff＋高い鈴の芯。連射でも疲れない",dur:0.24,adopted:true,cfg:{drive:1.4}}]},
+  {id:"shothit",group:"戦闘 ― 常時鳴る音",title:"ショット着弾",sub:"SHOT HIT",
+   target:0.13,peakCap:0.55,
+   desc:"ショットが敵に当たった手応え。木と金属の小さな打撃で、多発時は音量を割る。",
+   legacyLabel:"従来合成",legacyKind:"shothit",legacyOpt:{x:270},
+   items:[{id:"h1",code:"H1",name:"木霊の打撃・本採用",aim:"短い芯＋鈴の余韻。打ち込みが分かる",dur:0.32,adopted:true,cfg:{drive:1.8}}]},
+  {id:"graze",group:"戦闘 ― 常時鳴る音",title:"グレイズ（禊）",sub:"GRAZE",
+   target:0.16,peakCap:0.65,
+   desc:"本編はBGMの16分グリッドに量子化した鈴で、連続禊で音程が上がる（維持）。ここは代表音。",
+   legacyLabel:"従来合成",legacyKind:"graze",legacyOpt:{},
+   items:[{id:"g1",code:"G1",name:"禊の鈴・本採用",aim:"鈴の二音。連続で駆け上がる本編の代表",dur:0.72,adopted:true,cfg:{drive:1.3}}]},
+  {id:"lock",group:"戦闘 ― 常時鳴る音",title:"ロックオン",sub:"LOCK-ON",
+   target:0.2,peakCap:0.8,
+   desc:"放出の瞬間の確定音。本数で音程と大きさ、最後の鈴の音程が変わる。",
+   legacyLabel:"従来合成（6本）",legacyKind:"lock",legacyOpt:{count:6},
+   items:[{id:"l1",code:"L1",name:"結びの確定・本採用",aim:"鈴と箏の駆け上がり＋確定の和音",dur:0.78,adopted:true,cfg:{drive:1.7}}]},
+  {id:"star",group:"戦闘 ― 常時鳴る音",title:"御霊星回収",sub:"STAR",
+   target:0.14,peakCap:0.6,
+   desc:"回収のたび少しずつ音程が上がる小さな鈴。連鎖の気持ちよさを邪魔しない大きさ。",
+   legacyLabel:"従来合成",legacyKind:"star",legacyOpt:{},
+   items:[{id:"t1",code:"T1",name:"星の鈴・本採用",aim:"小さな鈴の二音＋きらめき",dur:0.56,adopted:true,cfg:{drive:1.3}}]},
+  {id:"gauge",group:"戦闘 ― 常時鳴る音",title:"霊力勾玉回収",sub:"MAGATAMA",
+   target:0.185,peakCap:0.75,
+   desc:"レーザー1本分の霊力が戻る合図。御霊星より一段大きく、勾玉らしい和音で。",
+   legacyLabel:"従来合成",legacyKind:"gauge",legacyOpt:{},
+   items:[{id:"u1",code:"U1",name:"勾玉の満ち・本採用",aim:"鈴の二音＋和音＋芯の脈動",dur:0.84,adopted:true,cfg:{drive:1.6}}]},
+  {id:"hit",group:"節目 ― 耳に残る音",title:"被弾",sub:"PLAYER HIT",
+   target:0.3,peakCap:0.92,
+   desc:"結界が破れた痛み。重い落下と不協和で、聞き逃さない大きさに。",
+   legacyLabel:"従来合成",legacyKind:"hit",legacyOpt:{},
+   items:[{id:"d1",code:"D1",name:"結界破れ・本採用",aim:"破裂＋落下＋割れた鈴",dur:0.98,adopted:true,cfg:{drive:2.8}}]},
+  {id:"guard",group:"節目 ― 耳に残る音",title:"守り札発動",sub:"GUARD TALISMAN",
+   target:0.24,peakCap:0.88,
+   desc:"Noviceの自動大祓に重なる御札の音。紙の舞いと鈴の和音で「守られた」と分かる。",
+   legacyLabel:"従来合成",legacyKind:"guard",legacyOpt:{},
+   items:[{id:"v1",code:"V1",name:"御札の守り・本採用",aim:"御札のはためき＋鈴の和音＋クワイア",dur:1.14,adopted:true,cfg:{drive:1.8}}]},
+  {id:"bomb",group:"節目 ― 耳に残る音",title:"大祓カットイン",sub:"OHARAE",
+   target:0.3,peakCap:0.93,
+   desc:"全弾浄化の見せ場。大太鼓と鐘、洗い流すノイズ、降りる鈴の滝。",
+   legacyLabel:"従来合成",legacyKind:"bomb",legacyOpt:{},
+   items:[{id:"b1",code:"B1",name:"大祓・本採用",aim:"大太鼓→鐘→浄化の洗い流し→鈴の滝",dur:1.92,adopted:true,cfg:{drive:2.4}}]},
+  {id:"warn",group:"節目 ― 耳に残る音",title:"警告（ボス接近）",sub:"WARNING",
+   target:0.26,peakCap:0.9,
+   desc:"静寂のあとのWARNING。二度の警報に太鼓と低音のうなりを重ねた。",
+   legacyLabel:"従来合成",legacyKind:"warn",legacyOpt:{},
+   items:[{id:"w1",code:"W1",name:"穢れ接近・本採用",aim:"警報二度＋太鼓＋低いうなり",dur:1.34,adopted:true,cfg:{drive:2.2}}]},
+  {id:"bossin",group:"節目 ― 耳に残る音",title:"ボス／中ボス出現",sub:"BOSS IN",
+   target:0.25,peakCap:0.9,
+   desc:"守り手が入場する一打。太鼓の型と低い鐘で、場の空気が変わる。",
+   legacyLabel:"従来合成",legacyKind:"bossin",legacyOpt:{},
+   items:[{id:"n1",code:"N1",name:"守り手入場・本採用",aim:"太鼓の型＋低い鐘＋クワイア",dur:1.24,adopted:true,cfg:{drive:2.1}}]},
+  {id:"form",group:"節目 ― 耳に残る音",title:"ボス形態変化",sub:"FORM CHANGE",
+   target:0.26,peakCap:0.9,
+   desc:"穢れが形を変える瞬間。警告音の流用をやめ、割れる音と不協和の鈴で専用化。",
+   legacyLabel:"従来合成",legacyKind:"form",legacyOpt:{},
+   items:[{id:"f1",code:"F1",name:"穢れの変容・本採用",aim:"破裂＋駆け上がる電撃＋割れた鈴",dur:1.04,adopted:true,cfg:{drive:2.6}}]},
+  {id:"showcase",group:"節目 ― 耳に残る音",title:"ボスの見せ場",sub:"SHOWCASE",
+   target:0.24,peakCap:0.88,
+   desc:"大技の開幕。太鼓と鈴の駆け上がりで、技名のテロップに合わせる。",
+   legacyLabel:"従来合成",legacyKind:"showcase",legacyOpt:{},
+   items:[{id:"k1",code:"K1",name:"大技開幕・本採用",aim:"太鼓＋鈴の駆け上がり＋掃射",dur:0.92,adopted:true,cfg:{drive:2}}]},
+  {id:"bossdown",group:"節目 ― 耳に残る音",title:"ボス撃破（大爆発）",sub:"BOSS DOWN",
+   target:0.33,peakCap:0.95,
+   desc:"ホワイトアウト明けの大爆発。最大の爆発から浄化の鈴と和音へほどける。",
+   legacyLabel:"従来合成",legacyKind:"bossdown",legacyOpt:{},
+   items:[{id:"x1",code:"X1",name:"浄化の大爆発・本採用",aim:"最大の破裂→破片→浄化の鈴とクワイア",dur:2.24,adopted:true,cfg:{drive:2.7}}]},
+  {id:"purify",group:"節目 ― 耳に残る音",title:"浄化（ボス前全消し）",sub:"PURIFY",
+   target:0.2,peakCap:0.8,
+   desc:"残敵と敵弾が御霊星に還る音。鈴と空気の掃射で静寂へつなぐ。",
+   legacyLabel:"従来合成",legacyKind:"purify",legacyOpt:{},
+   items:[{id:"p1",code:"P1",name:"還る光・本採用",aim:"鈴の三音＋掃射＋きらめき",dur:0.92,adopted:true,cfg:{drive:1.6}}]},
+  {id:"fizzle",group:"節目 ― 耳に残る音",title:"霊力不足／不発",sub:"FIZZLE",
+   target:0.13,peakCap:0.55,
+   desc:"放出できない合図。音程が落ちる小さな音で、責めずに知らせる。",
+   legacyLabel:"従来合成",legacyKind:"fizzle",legacyOpt:{},
+   items:[{id:"z1",code:"Z1",name:"届かない霊力・本採用",aim:"落ちる音程＋弱い鈴",dur:0.48,adopted:true,cfg:{drive:1.5}}]},
+  {id:"respawn",group:"節目 ― 耳に残る音",title:"復活",sub:"RESPAWN",
+   target:0.17,peakCap:0.7,
+   desc:"結が戻ってくる音。鈴の駆け上がりと空気の掃射で立て直しを伝える。",
+   legacyLabel:"従来合成",legacyKind:"respawn",legacyOpt:{},
+   items:[{id:"y1",code:"Y1",name:"結び直し・本採用",aim:"鈴の駆け上がり＋掃射＋和音",dur:0.84,adopted:true,cfg:{drive:1.6}}]},
+  {id:"clear",group:"節目 ― 耳に残る音",title:"ステージクリア",sub:"STAGE CLEAR",
+   target:0.25,peakCap:0.88,
+   desc:"リザルトの合図。都節音階の旋律と太鼓で、浄化完了を祝う。",
+   legacyLabel:"従来合成",legacyKind:"clear",legacyOpt:{},
+   items:[{id:"q1",code:"Q1",name:"浄化完了・本採用",aim:"鈴と箏の旋律＋太鼓＋クワイア",dur:1.44,adopted:true,cfg:{drive:1.8}}]},
+  {id:"gameover",group:"節目 ― 耳に残る音",title:"ゲームオーバー",sub:"GAME OVER",
+   target:0.23,peakCap:0.85,
+   desc:"結界崩壊の合図。降りる鈴と低い和音で、静かに幕を下ろす。",
+   legacyLabel:"従来合成",legacyKind:"gameover",legacyOpt:{},
+   items:[{id:"o1",code:"O1",name:"結界崩壊・本採用",aim:"降りる鈴＋低い太鼓＋クワイア",dur:1.84,adopted:true,cfg:{drive:1.9}}]},
+  {id:"ending",group:"節目 ― 耳に残る音",title:"エンディング",sub:"ENDING",
+   target:0.25,peakCap:0.88,
+   desc:"結界を結び直す旋律。鈴と箏がゆっくり駆け上がり、和音にほどける。",
+   legacyLabel:"従来合成",legacyKind:"ending",legacyOpt:{},
+   items:[{id:"j1",code:"J1",name:"結界、再び・本採用",aim:"ゆっくりした旋律＋クワイア",dur:2.44,adopted:true,cfg:{drive:1.7}}]},
+  {id:"trans",group:"会話・UI",title:"場面遷移",sub:"TRANSITION",
+   target:0.2,peakCap:0.8,
+   desc:"鳥居・結界の輪・御札の全面遷移に合わせる鈴と太鼓。",
+   legacyLabel:"従来合成",legacyKind:"trans",legacyOpt:{},
+   items:[{id:"a1",code:"A1",name:"鈴の渡り・本採用",aim:"高い鈴の型＋太鼓＋掃射",dur:0.94,adopted:true,cfg:{drive:1.7}}]},
+  {id:"talk",group:"会話・UI",title:"会話送り",sub:"TALK",
+   target:0.09,peakCap:0.45,
+   desc:"台詞が始まる小さな合図。紙の擦れと鈴で、会話の邪魔をしない。",
+   legacyLabel:"従来合成",legacyKind:"talk",legacyOpt:{},
+   items:[{id:"c9",code:"C9",name:"紙と鈴・本採用",aim:"紙の擦れ＋小さな鈴と箏",dur:0.38,adopted:true,cfg:{drive:1.2}}]},
+  {id:"talkPlayer",group:"会話・UI",title:"結の返事",sub:"YUI REPLY",
+   target:0.15,peakCap:0.65,
+   desc:"無言の「…」への返事。温かい鈴の二音でコアの明滅に合わせる。",
+   legacyLabel:"従来合成",legacyKind:"talkPlayer",legacyOpt:{},
+   items:[{id:"r9",code:"R9",name:"温かい光・本採用",aim:"高い鈴の二音＋温かい和音",dur:0.64,adopted:true,cfg:{drive:1.3}}]},
+  {id:"uiSelect",group:"会話・UI",title:"UI選択",sub:"UI SELECT",
+   target:0.09,peakCap:0.45,
+   desc:"ステージ・難易度・設定の選択。箏の小さな爪弾き。",
+   legacyLabel:"従来合成",legacyKind:"uiSelect",legacyOpt:{},
+   items:[{id:"u9",code:"U9",name:"爪弾き・本採用",aim:"箏の短い一音＋鈴の芯",dur:0.32,adopted:true,cfg:{drive:1.2}}]},
+  {id:"uiDecide",group:"会話・UI",title:"UI決定",sub:"UI DECIDE",
+   target:0.14,peakCap:0.6,
+   desc:"メニューを開く・進む決定。鈴の二音と小さな芯で確定を伝える。",
+   legacyLabel:"従来合成",legacyKind:"uiDecide",legacyOpt:{},
+   items:[{id:"e9",code:"E9",name:"結びの確定・本採用",aim:"鈴の二音＋小さな太鼓の芯",dur:0.54,adopted:true,cfg:{drive:1.4}}]},
+  {id:"uiBack",group:"会話・UI",title:"UI戻る",sub:"UI BACK",
+   target:0.105,peakCap:0.5,
+   desc:"前の画面へ戻る。音程が降りる鈴で方向を伝える。",
+   legacyLabel:"従来合成",legacyKind:"uiBack",legacyOpt:{},
+   items:[{id:"b9",code:"B9",name:"ほどく鈴・本採用",aim:"降りる鈴の二音",dur:0.44,adopted:true,cfg:{drive:1.2}}]},
+  {id:"sortie",group:"会話・UI",title:"出撃",sub:"SORTIE",
+   target:0.23,peakCap:0.85,
+   desc:"出撃・次のステージ・再挑戦の決定。太鼓と鈴の駆け上がりで背中を押す。",
+   legacyLabel:"従来合成",legacyKind:"sortie",legacyOpt:{},
+   items:[{id:"s9",code:"S9",name:"出撃の太鼓・本採用",aim:"太鼓＋鈴の駆け上がり＋掃射",dur:1.14,adopted:true,cfg:{drive:2}}]}
  ],
  cat:function(id){for(var i=0;i<this.CATS.length;i++)if(this.CATS[i].id===id)return this.CATS[i];return null;},
  item:function(catId,itemId){var c=this.cat(catId);if(!c)return null;
    for(var i=0;i<c.items.length;i++)if(c.items[i].id===itemId)return c.items[i];return null;},
- provisional:function(catId){var c=this.cat(catId);
-   for(var i=0;i<c.items.length;i++)if(c.items[i].provisional)return c.items[i];
+ provisional:function(catId){var c=this.cat(catId); /* 本採用案を返す */
+   for(var i=0;i<c.items.length;i++)if(c.items[i].adopted)return c.items[i];
    return c.items[0];},
  key:function(catId,itemId){return catId+":"+itemId;},
  rng:function(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;
@@ -3463,6 +3847,12 @@ var SfxLab={
       if(o.f2)osc.frequency.exponentialRampToValueAtTime(
         Math.max(24,o.f2),t+(o.glideT||dur));
       if(o.detune)osc.detune.value=o.detune;
+      if(o.vib){var lfo=ctx.createOscillator(),lg=ctx.createGain();
+        lfo.frequency.value=o.vibRate||5.6;lg.gain.value=0;
+        lg.gain.setValueAtTime(0,t);
+        lg.gain.linearRampToValueAtTime(o.f*o.vib,t+Math.min(0.18,dur*0.6));
+        lfo.connect(lg);lg.connect(osc.frequency);
+        lfo.start(t);lfo.stop(t+dur+0.05);}
       var g=env(t,o.vol,dur,o.shape),f=filterNode(o,t,dur),head=osc;
       if(f){osc.connect(f);head=f;}
       chain(head,g,o,t,dur);osc.start(t);osc.stop(t+dur+0.05);},
@@ -3544,7 +3934,30 @@ var SfxLab={
       for(var i=0;i<n;i++){
         A.noise({t:t+rng()*(spread||0.3),dur:0.018+rng()*0.03,
           vol:vol*(0.4+rng()*0.6),pan:(rng()*2-1)*0.55,dest:"air",
-          cutoff:2600+rng()*3600,shape:"hit"});}}
+          cutoff:2600+rng()*3600,shape:"hit"});}},
+    flute:function(f,t,vol,dur,pan){ /* 篠笛：息のノイズ＋倍音の薄い芯 */
+      A.osc({f:f,t:t,dur:dur,vol:vol,pan:pan,shape:"tail",vib:0.007,rev:0.4});
+      A.osc({f:f*2,t:t,dur:dur*0.8,vol:vol*0.2,pan:pan,dest:"air",shape:"tail"});
+      A.osc({f:f*3.01,t:t,dur:dur*0.45,vol:vol*0.07,pan:pan,dest:"air",shape:"tail"});
+      A.noise({t:t,dur:dur*0.85,vol:vol*0.34,pan:pan,dest:"air",
+        filter:"bandpass",cutoff:f*2.2,q:3.2,shape:"tail",rev:0.25});},
+    pluck:function(f,t,vol,dur,pan){ /* 箏・三味線：爪の刺し＋弦の倍音 */
+      A.osc({type:"triangle",f:f,t:t,dur:dur,vol:vol,pan:pan,dest:"body",
+        shape:"punch",rev:0.3});
+      A.osc({type:"sawtooth",f:f*2.01,t:t,dur:dur*0.6,vol:vol*0.34,pan:pan,
+        dest:"body",shape:"punch",filter:"lowpass",cutoff:2600,cutoff2:900});
+      A.osc({f:f*3.98,t:t,dur:dur*0.3,vol:vol*0.14,pan:pan,dest:"air",shape:"punch"});
+      A.noise({t:t,dur:0.03,vol:vol*0.4,pan:pan,dest:"air",
+        filter:"bandpass",cutoff:2900,q:1.3,shape:"hit"});},
+    paper:function(t,vol,dur,pan){ /* 御札：紙のはためき */
+      A.noise({t:t,dur:dur,vol:vol,pan:pan,pan2:-(pan||0),dest:"body",
+        filter:"bandpass",cutoff:850,cutoff2:2700,q:1.1,shape:"swell",rev:0.35});
+      A.noise({t:t+dur*0.25,dur:dur*0.7,vol:vol*0.55,pan:-(pan||0),dest:"air",
+        cutoff:4300,shape:"tail",rev:0.3});
+      for(var i=0;i<5;i++)
+        A.noise({t:t+rng()*dur*0.8,dur:0.025+rng()*0.03,vol:vol*0.5,
+          pan:(rng()*2-1)*0.5,dest:"air",filter:"bandpass",
+          cutoff:1600+rng()*2200,q:1.8,shape:"hit",rev:0.25});}
    };
    return A;},
  /* --- 候補レシピ --- */
@@ -3667,6 +4080,226 @@ var SfxLab={
      A.chord([146.83,293.66,440,587.33,783.99],sec+0.03,cfg.chord,1.05);
      A.debris(sec+0.04,8,0.1,0,0.45);
      if(cfg.thunder)A.crackle(0,22,0.18,0.72);
+   }else if(catId==="shot"){
+     /* アタック：勾玉の小さな刺し／ボディ：篠笛の息／テール：鈴の芯 */
+     A.crack(0,0.14,0);
+     A.flute(S[8],0,0.15,0.2,0);
+     A.osc({f:S[7],f2:S[9],t:0,dur:0.12,vol:0.07,dest:"body",shape:"punch",
+       filter:"lowpass",cutoff:3600,cutoff2:1400});
+     A.noise({t:0,dur:0.09,vol:0.1,dest:"air",filter:"bandpass",
+       cutoff:2300,cutoff2:950,q:1.2,shape:"punch"});
+     A.bell(S[10],0.012,0.045,0.22,0.08);
+   }else if(catId==="shothit"){
+     A.crack(0,0.3,0);
+     A.weight(0.003,0.24,250,88,0.2,0);
+     A.fm({f:980,f2:690,t:0,dur:0.2,vol:0.2,ratio:2.76,index:2.2,index2:0.3,
+       dest:"body",shape:"punch",filter:"bandpass",cutoff:2100,q:0.9,rev:0.25});
+     A.pluck(S[4]/2,0,0.1,0.18,0);
+     A.bell(S[8],0.015,0.07,0.34,0.06);
+   }else if(catId==="graze"){
+     A.bell(S[8],0,0.2,0.58,0);
+     A.bell(S[10],0.07,0.11,0.5,0.16);
+     A.noise({t:0,dur:0.3,vol:0.07,dest:"air",cutoff:6200,shape:"tail",rev:0.4});
+     A.flute(S[8]/2,0,0.05,0.4,0);
+   }else if(catId==="lock"){
+     for(var li=0;li<6;li++){
+       A.bell(S[3+li],li*0.034,0.13,0.5,-0.4+0.16*li);
+       A.pluck(S[3+li]/2,li*0.034,0.09,0.22,-0.4+0.16*li);}
+     A.crack(0.2,0.3,0);
+     A.weight(0.2,0.3,205,64,0.4,0);
+     A.chord([293.66,440,587.33,880],0.2,0.13,0.55);
+     A.bell(S[9],0.2,0.14,0.65,0);
+   }else if(catId==="star"){
+     A.bell(S[7],0,0.17,0.45,-0.06);
+     A.bell(S[9],0.05,0.11,0.42,0.1);
+     A.noise({t:0.02,dur:0.26,vol:0.06,dest:"air",cutoff:6800,shape:"tail",rev:0.4});
+     A.pluck(S[6]/2,0,0.06,0.2,0);
+   }else if(catId==="gauge"){
+     A.crack(0,0.2,0);
+     A.bell(S[5],0,0.19,0.62,-0.12);
+     A.bell(S[8],0.09,0.17,0.66,0.12);
+     A.pluck(S[4]/2,0.02,0.13,0.4,0);
+     A.chord([293.66,440,587.33],0.09,0.11,0.62);
+     A.weight(0.09,0.26,185,58,0.45,0);
+   }else if(catId==="hit"){
+     A.crack(0,0.58,0);
+     A.weight(0.004,0.68,195,40,0.66,0);
+     A.osc({type:"sawtooth",f:466.16,f2:116.54,t:0,dur:0.55,vol:0.24,
+       dest:"body",shape:"punch",filter:"lowpass",cutoff:2800,cutoff2:420});
+     A.fm({f:622.25,f2:233.08,t:0,dur:0.5,vol:0.2,ratio:2.76,index:3,
+       index2:0.3,dest:"body",shape:"punch",rev:0.3});
+     A.noise({t:0,dur:0.5,vol:0.42,dest:"body",filter:"lowpass",
+       cutoff:4200,cutoff2:280,shape:"punch",rev:0.4});
+     A.bell(S[0],0.03,0.13,0.8,-0.15);
+     A.debris(0.04,7,0.1,0,0.4);
+   }else if(catId==="guard"){
+     A.paper(0,0.3,0.62,-0.35);
+     [0,2,5].forEach(function(si,i){
+       A.bell(S[si],0.03+i*0.075,0.17,0.95,-0.28+0.28*i);});
+     A.choir([293.66,440,587.33],0.08,0.075,1.0);
+     A.taiko(0.05,0.42,0);
+     A.whoosh(0.05,0.62,0.26,-0.5,0.5);
+     A.chord([293.66,440,783.99],0.3,0.12,0.75);
+   }else if(catId==="bomb"){
+     A.taiko(0,0.88,0);
+     A.crack(0,0.5,0);
+     A.weight(0,0.72,168,38,0.9,0);
+     A.bell(587.33,0,0.3,1.9,0);
+     A.bell(880,0.06,0.17,1.6,0.2);
+     A.noise({t:0,dur:1.05,vol:0.4,dest:"body",filter:"lowpass",
+       cutoff:4600,cutoff2:300,shape:"punch",rev:0.55});
+     A.choir([293.66,440,587.33,880],0.1,0.085,1.6);
+     for(var bi=0;bi<6;bi++)
+       A.bell(S[9-bi],0.38+bi*0.09,0.11,0.8,0.4-0.16*bi);
+     A.weight(0.48,0.48,152,44,0.7,0);
+     A.paper(0.12,0.16,0.8,0.3);
+   }else if(catId==="warn"){
+     [0,0.52].forEach(function(off){
+       A.osc({type:"square",f:466.16,t:off,dur:0.44,vol:0.17,dest:"body",
+         shape:"punch",filter:"lowpass",cutoff:2000,cutoff2:1100});
+       A.osc({type:"triangle",f:698.46,t:off,dur:0.44,vol:0.16,dest:"body",
+         shape:"punch",rev:0.3});
+       A.osc({type:"sawtooth",f:116.54,t:off,dur:0.44,vol:0.12,dest:"body",
+         shape:"punch",filter:"lowpass",cutoff:700});
+       A.taiko(off,0.5,0);});
+     A.bell(293.66,0,0.1,1.1,0);
+     A.noise({t:0,dur:0.3,vol:0.1,dest:"air",cutoff:3600,shape:"tail",rev:0.3});
+   }else if(catId==="bossin"){
+     A.taiko(0,0.8,0);A.taiko(0.22,0.5,-0.18);A.taiko(0.44,0.66,0.18);
+     A.crack(0,0.36,0);
+     A.bell(293.66,0,0.22,1.25,0);
+     A.bell(440,0.44,0.14,1.0,0.1);
+     A.choir([146.83,220,293.66,440],0.05,0.08,1.15);
+     A.whoosh(0.1,0.7,0.24,0.5,-0.5);
+     A.paper(0.2,0.13,0.6,-0.3);
+   }else if(catId==="form"){
+     A.crack(0,0.56,0);
+     A.weight(0.004,0.62,178,40,0.72,0);
+     A.fm({f:466.16,f2:1864.66,t:0,dur:0.52,vol:0.3,ratio:1.98,index:3.6,
+       index2:0.4,dest:"body",shape:"punch",filter:"lowpass",
+       cutoff:6400,cutoff2:1600});
+     A.noise({t:0,dur:0.6,vol:0.42,dest:"body",filter:"lowpass",
+       cutoff:4600,cutoff2:260,shape:"punch",rev:0.45});
+     A.bell(S[4],0.05,0.15,0.8,-0.22);
+     A.bell(S[5],0.05,0.13,0.8,0.22);
+     A.chord([293.66,466.16,587.33],0.32,0.13,0.65);
+     A.crackle(0,12,0.14,0.4);
+   }else if(catId==="showcase"){
+     A.taiko(0,0.68,0);
+     A.crack(0,0.4,0);
+     [2,4,6,8].forEach(function(si,i){
+       A.bell(S[si],0.03+i*0.055,0.15,0.72,-0.32+0.21*i);
+       A.pluck(S[si]/2,0.03+i*0.055,0.09,0.3,-0.32+0.21*i);});
+     A.whoosh(0.02,0.6,0.34,-0.55,0.55);
+     A.fm({f:1760,f2:440,t:0.18,dur:0.42,vol:0.22,ratio:1.5,index:3,
+       index2:0.35,dest:"body",shape:"punch",filter:"lowpass",
+       cutoff:6200,cutoff2:900});
+     A.chord([293.66,440,783.99],0.24,0.12,0.6);
+   }else if(catId==="bossdown"){
+     A.crack(0,0.7,0);
+     A.weight(0.006,0.86,178,34,1.05,0);
+     A.noise({t:0,dur:1.05,vol:0.72,dest:"body",filter:"lowpass",
+       cutoff:5600,cutoff2:160,q:0.7,shape:"punch",rev:0.5});
+     A.noise({t:0.01,dur:0.7,vol:0.46,dest:"body",filter:"bandpass",
+       cutoff:1100,cutoff2:230,q:0.8,shape:"punch",rev:0.4});
+     A.weight(0.3,0.52,152,42,0.8,0.1);
+     A.noise({t:0.3,dur:0.65,vol:0.38,dest:"body",filter:"lowpass",
+       cutoff:3000,cutoff2:200,shape:"punch",rev:0.45});
+     A.debris(0.04,16,0.14,0,0.85);
+     [4,6,8,10].forEach(function(si,i){
+       A.bell(S[si],0.42+i*0.13,0.17,1.15,-0.38+0.25*i);});
+     A.choir([293.66,440,587.33,880],0.5,0.085,1.65);
+     A.chord([146.83,293.66,440,587.33],0.55,0.14,1.5);
+     A.bell(S[9],1.05,0.15,1.1,0);
+   }else if(catId==="purify"){
+     [4,6,8].forEach(function(si,i){
+       A.bell(S[si],i*0.075,0.16,0.85,-0.28+0.28*i);});
+     A.whoosh(0,0.72,0.3,-0.5,0.5);
+     A.noise({t:0.1,dur:0.55,vol:0.09,dest:"air",cutoff:6400,shape:"tail",rev:0.5});
+     A.debris(0.08,6,0.07,0,0.45);
+     A.chord([293.66,440,783.99],0.22,0.1,0.62);
+   }else if(catId==="fizzle"){
+     A.osc({type:"triangle",f:392,f2:261.63,t:0,dur:0.3,vol:0.18,
+       dest:"body",shape:"punch",filter:"lowpass",cutoff:1800,cutoff2:700});
+     A.noise({t:0,dur:0.2,vol:0.11,dest:"body",filter:"bandpass",
+       cutoff:1400,cutoff2:520,q:1.1,shape:"punch"});
+     A.bell(S[2],0.02,0.06,0.4,0);
+     A.pluck(196,0,0.08,0.24,0);
+   }else if(catId==="respawn"){
+     [4,6,8].forEach(function(si,i){
+       A.bell(S[si],i*0.075,0.15,0.75,-0.28+0.28*i);
+       A.pluck(S[si]/2,i*0.075,0.08,0.3,-0.28+0.28*i);});
+     A.whoosh(0,0.62,0.28,-0.45,0.45);
+     A.chord([293.66,440,587.33],0.24,0.11,0.58);
+     A.weight(0.24,0.24,185,60,0.42,0);
+   }else if(catId==="clear"){
+     [2,4,6,8].forEach(function(si,i){
+       A.bell(S[si],i*0.135,0.18,0.95,-0.32+0.21*i);
+       A.pluck(S[si]/2,i*0.135,0.13,0.5,-0.32+0.21*i);});
+     A.taiko(0.54,0.52,0);
+     A.crack(0.54,0.3,0);
+     A.chord([293.66,440,587.33,880],0.54,0.15,0.85);
+     A.choir([293.66,440,587.33],0.45,0.07,1.0);
+     A.debris(0.56,7,0.08,0,0.5);
+   }else if(catId==="gameover"){
+     [6,4,2,0].forEach(function(si,i){
+       A.bell(S[si],i*0.25,0.17,1.15,0.3-0.2*i);
+       A.pluck(S[si]/2,i*0.25,0.1,0.6,0.3-0.2*i);});
+     A.taiko(0,0.6,0);
+     A.weight(0,0.44,152,40,0.95,0);
+     A.choir([146.83,220,293.66],0.12,0.07,1.65);
+     A.noise({t:0,dur:1.0,vol:0.16,dest:"body",filter:"lowpass",
+       cutoff:2800,cutoff2:220,shape:"punch",rev:0.5});
+   }else if(catId==="ending"){
+     [0,2,4,6,8].forEach(function(si,i){
+       A.bell(S[si],i*0.22,0.17,1.25,-0.36+0.18*i);
+       A.pluck(S[si]/2,i*0.22,0.12,0.8,-0.36+0.18*i);
+       A.flute(S[si],i*0.22+0.04,0.06,0.9,-0.2+0.1*i);});
+     A.choir([293.66,440,587.33,880],0.3,0.08,2.0);
+     A.chord([146.83,293.66,440,587.33],1.1,0.13,1.25);
+     A.bell(S[9],1.32,0.14,1.1,0);
+     A.noise({t:0.9,dur:0.9,vol:0.07,dest:"air",cutoff:6000,shape:"tail",rev:0.55});
+   }else if(catId==="trans"){
+     [10,12,10,11].forEach(function(si,i){
+       A.bell(S[si],i*0.095,0.14,0.68,-0.3+0.2*i);});
+     A.taiko(0.05,0.5,0);
+     A.whoosh(0,0.68,0.3,-0.55,0.55);
+     A.paper(0.08,0.14,0.55,0.3);
+     A.chord([293.66,440,783.99],0.3,0.1,0.58);
+   }else if(catId==="talk"){
+     A.paper(0,0.16,0.24,-0.2);
+     A.bell(S[10],0.01,0.09,0.34,0.05);
+     A.pluck(S[6]/2,0.01,0.07,0.22,0);
+   }else if(catId==="talkPlayer"){
+     A.bell(S[10],0,0.14,0.55,-0.08);
+     A.bell(S[12],0.09,0.1,0.6,0.14);
+     A.chord([293.66,440,587.33],0.05,0.08,0.52);
+     A.flute(S[8],0.03,0.05,0.5,0);
+   }else if(catId==="uiSelect"){
+     A.pluck(S[6],0,0.16,0.26,0);
+     A.bell(S[9],0.005,0.06,0.32,0.06);
+     A.noise({t:0,dur:0.04,vol:0.05,dest:"air",filter:"bandpass",
+       cutoff:3200,q:1.4,shape:"hit"});
+   }else if(catId==="uiDecide"){
+     A.bell(S[6],0,0.15,0.55,-0.16);
+     A.bell(S[8],0.075,0.15,0.65,0.16);
+     A.pluck(S[4]/2,0,0.1,0.34,0);
+     A.weight(0.02,0.2,190,72,0.34,0);
+     A.crack(0.075,0.16,0);
+   }else if(catId==="uiBack"){
+     A.bell(S[8],0,0.13,0.48,0.16);
+     A.bell(S[6],0.085,0.13,0.55,-0.16);
+     A.pluck(S[6]/2,0.085,0.07,0.28,0);
+     A.paper(0,0.08,0.26,0.2);
+   }else if(catId==="sortie"){
+     A.taiko(0,0.72,0);
+     A.crack(0,0.38,0);
+     [2,4,6,9].forEach(function(si,i){
+       A.bell(S[si],0.05+i*0.075,0.16,0.85,-0.38+0.25*i);
+       A.pluck(S[si]/2,0.05+i*0.075,0.1,0.42,-0.38+0.25*i);});
+     A.whoosh(0.02,0.72,0.36,-0.55,0.55);
+     A.chord([293.66,440,587.33,880],0.34,0.14,0.72);
+     A.weight(0.34,0.4,175,52,0.58,0);
    }},
  analyze:function(buf,cat){
    var sr=buf.sampleRate,len=buf.length,peak=0,sum=0;
@@ -3703,10 +4336,23 @@ var SfxLab={
      self.updateButton(catId,itemId);self.updateStatusCount();
      return self.stats[key];},function(){delete self.pending[key];return null;});
    return this.pending[key];},
- prepareDefaults:function(){var self=this,chain=Promise.resolve();
-   this.CATS.forEach(function(cat){
+ prepareDefaults:function(){var self=this;
+   if(this._defaultsStarted)return this._defaultsPromise;
+   this._defaultsStarted=true;
+   /* 本採用を優先順に裏で生成する。間隔を空けてプレイの邪魔をしない */
+   var order=["release","impact","explosion","maxready","cutin","shot",
+     "shothit","lock","star","gauge","hit","bomb","guard","warn","bossin",
+     "form","showcase","bossdown","purify","fizzle","respawn","graze",
+     "clear","gameover","ending","trans","talk","talkPlayer","sortie",
+     "uiSelect","uiDecide","uiBack"];
+   var chain=Promise.resolve();
+   order.forEach(function(catId){
      chain=chain.then(function(){
-       return self.prepare(cat.id,self.provisional(cat.id).id);});});
+       return new Promise(function(r){setTimeout(r,24);});
+     }).then(function(){
+       var cat=self.cat(catId);if(!cat)return null;
+       return self.prepare(catId,self.provisional(catId).id);});});
+   this._defaultsPromise=chain;
    return chain;},
  prepareAll:function(){if(this._allPromise)return this._allPromise;
    var self=this,chain=this.prepareDefaults();
@@ -3747,13 +4393,14 @@ var SfxLab={
    this.setStatus(item.code+" "+item.name+" を生成しています…");
    return this.prepare(catId,itemId).then(function(st){
      if(!st){self.setStatus("この環境では候補を生成できませんでした");return false;}
-     if(self.bgmOverlay&&BgmLab.playing)
-       BgmLab.duck(catId==="cutin"?0.3:catId==="explosion"?0.45:0.55,
-         catId==="cutin"?1.3:0.65);
+     if(self.bgmOverlay&&BgmLab.playing){
+       var cat=self.cat(catId),tg=cat?cat.target:0.2;
+       BgmLab.duck(tg>=0.28?0.32:tg>=0.22?0.48:tg>=0.16?0.66:0.85,
+         tg>=0.28?1.3:0.65);}
      self.playBuffer(catId,itemId,opt);
      self.setStatus(item.code+" "+item.name+" ― 音量感RMS "+
        st.maxRms.toFixed(3)+"／ピーク "+st.peak.toFixed(2)+
-       (item.provisional?"（暫定採用）":""));
+       (item.adopted?"（本採用）":""));
      return true;});},
  playLegacy:function(catId){var cat=this.cat(catId),self=this;
    AudioSys.init();if(!AudioSys.ctx)return;
@@ -3788,14 +4435,22 @@ var SfxLab={
            {when:t+0.92+j*0.15,gain:0.95/Math.sqrt(j+1),
             rate:1.08-j*0.1,pan:-0.3+0.3*j,mark:j===0});
        self.setStatus("多重ヒット ― 着弾6連打＋爆発3連発（音量を割って整理）");
+       /* マスター（リミッター後）のピークを実測して表示する */
+       var peak=0,t0=performance.now();
+       var iv=setInterval(function(){
+         var m=AudioSys.measure();
+         if(m&&m.peak>peak)peak=m.peak;
+         if(performance.now()-t0>2000){clearInterval(iv);
+           self.setStatus("多重ヒット ― 着弾6連打＋爆発3連発／マスター実測ピーク "+
+             peak.toFixed(2)+(peak<0.99?"（割れなし）":"（要確認）"));}},16);
      }
      return true;});},
  /* --- UI --- */
  setStatus:function(text){var el=$("sfxLabStatus");if(el)el.textContent=text;},
  updateStatusCount:function(done){
    var n=this.renderedCount(),total=this.totalCount();
-   if(done||n>=total)this.setStatus("候補 "+total+"案を生成済み ― タップで単発再生します");
-   else if(n>0)this.setStatus("候補を生成中… "+n+" / "+total+"案");},
+   if(done||n>=total)this.setStatus("全"+total+"音を生成済み ― タップで単発再生します");
+   else if(n>0)this.setStatus("音を生成中… "+n+" / "+total+"音");},
  button:function(catId,itemId){
    return document.querySelector('.sfxCand[data-cat="'+catId+'"][data-id="'+itemId+'"]');},
  updateButton:function(catId,itemId){
@@ -3817,15 +4472,21 @@ var SfxLab={
      (delayMs||0)+dur*1000+80);},
  build:function(){if(this._built)return;this._built=true;var self=this;
    var host=$("sfxLabCats");if(!host)return;
+   this.CATS.forEach(function(cat){
+     if(!self.selected[cat.id])self.selected[cat.id]=self.provisional(cat.id).id;});
+   var lastGroup="";
    host.innerHTML=this.CATS.map(function(cat){
-     return '<section class="sfxCat"><div class="sfxCatHead"><div class="sfxCatTitle">'+
+     var head="";
+     if(cat.group&&cat.group!==lastGroup){
+       lastGroup=cat.group;head='<div class="sfxGroup">'+cat.group+'</div>';}
+     return head+'<section class="sfxCat"><div class="sfxCatHead"><div class="sfxCatTitle">'+
        cat.title+'<small>'+cat.sub+'</small></div>'+
        '<button class="sfxLegacy" data-legacy="'+cat.id+'">'+cat.legacyLabel+'を聴く</button></div>'+
        '<p class="sfxCatDesc">'+cat.desc+'</p><div class="sfxGrid">'+
        cat.items.map(function(item){
          return '<button class="sfxCand" data-cat="'+cat.id+'" data-id="'+item.id+
            '" aria-pressed="false"><span class="sfxCandTop"><span class="sfxCode">'+
-           item.code+'</span>'+(item.provisional?'<span class="sfxBadge">暫定採用</span>':'')+
+           item.code+'</span>'+(item.adopted?'<span class="sfxBadge">本採用</span>':'')+
            '</span><span class="sfxName">'+item.name+'</span><span class="sfxAim">'+
            item.aim+'</span><span class="sfxStats">生成前 ― タップで再生</span></button>';
        }).join("")+'</div></section>';}).join("");
@@ -4780,6 +5441,7 @@ function clearField(bossPre){
   AudioSys.se("purify");}
 function spawnMid(){var st=STAGES[G.stage];
   transitionFx("shadow","","");
+  AudioSys.se("bossin",{mid:true});
   G.boss=spawnEnemy("mid",W/2,-190);
   G.boss.noTarget=true;G.boss.formInvuln=9999; /* 定位置に着くまで無敵・対象外 */
   banner("中ボス",st.midTitle);}
@@ -4787,6 +5449,7 @@ function spawnBoss(){var st=STAGES[G.stage];
   transitionFx("torii",st.bossName,"");
   if(G.stage<5)loadStageAssets(G.stage+1); /* 次ステージをボス戦中に先読み */
   else loadImagesSilent(ENDING_SRCS).catch(function(){}); /* エンディングスチルを先読み */
+  AudioSys.se("bossin");
   G.boss=spawnEnemy("boss",W/2,-210);
   G.boss.noTarget=true;G.boss.formInvuln=9999; /* 会話が終わるまで無敵・対象外 */
   banner(st.bossName,"",true,2400);
@@ -5490,7 +6153,7 @@ function fireShowcase(e){
   e.auraT=Math.max(e.auraT,0.75);
   rings.push({x:e.x,y:e.y,r:16,max:260,t:0,color:"#e8b64c"});
   burst(e.x,e.y,"#ffd97a",22,260);
-  AudioSys.se("warn");
+  AudioSys.se("showcase");
   if(st===1&&f===1){ /* 狐火の提灯行列：5本の縦レーン＋狙撃バースト。列の間が並走ルート */
     [-176,-88,0,88,176].forEach(function(off,i){
       fireStream(e.x+off,e.y+44,Math.PI/2,i%2?150:186,i%2?"white":"pink",6,0.2);});
@@ -5579,7 +6242,7 @@ function damageEnemy(e,dmg,src,lock){if(e.dead||e.dying)return;
         if(b.on){var wasVisible=b.delay<=0;b.on=false;
           if(wasVisible)spawnStar(b.x,b.y,30,0.5);}}
       rings.push({x:e.x,y:e.y,r:20,max:340,t:0,color:"#e8b64c"});
-      burst(e.x,e.y,"#ffd97a",50,300);AudioSys.se("warn");
+      burst(e.x,e.y,"#ffd97a",50,300);AudioSys.se("form");
       if(newForm>=forms){ /* 最大の見せ場：ボスカットイン（時間停止なし・無敵・点滅なし）。
            取り巻きは御霊星に還し、カットイン中はボスだけと向き合う */
         enemies.forEach(function(o){if(!o.dead&&o!==e){o.dead=true;
@@ -5654,6 +6317,7 @@ function releaseLaser(){
     if(!floats.some(function(f){return f.txt.indexOf("敵がいない")===0}))
       floatText(P.x,P.y-54,isMax?"敵がいない ― MAX保持":"敵がいない ― 霊力保持",
         isMax?"#ffe9b0":"#aee6ff");
+    AudioSys.se("fizzle",{soft:true});
     return false;}
   G.gauge=0;G.maxAnnounced=false;G.releases++;
   /* 画面内の全御霊星を自動回収（漂い待ちのものも即回収に切り替える） */
@@ -5831,7 +6495,7 @@ function updateBeams(dt){
 /* ===== 大祓／被弾 ===== */
 function doBomb(auto){if(!G||G.state!=="play"||G.noAttack)return false;
   if(G.cutinT>0){if(!auto)G.pendingBomb=true;return false;}
-  if(G.bombs<=0)return false;G.bombs--;
+  if(G.bombs<=0){if(!auto)AudioSys.se("fizzle",{soft:true});return false;}G.bombs--;
   /* 大祓で御霊星に変わった弾も、撃破で出たアイテムも0.5秒後に自動回収。
      カットイン中は進行停止のため、回収は明けから0.5秒後になる */
   for(var i=0;i<eBullets.length;i++){var b=eBullets[i];
@@ -5882,6 +6546,7 @@ function update(dt){
   P.tx=Math.max(18,Math.min(W-18,P.tx));P.ty=Math.max(120,Math.min(H-120,P.ty));
   P.x+=(P.tx-P.x)*Math.min(1,dt*26);P.y+=(P.ty-P.y)*Math.min(1,dt*26);
   if(!P.alive){P.respawnT-=dt;if(P.respawnT<=0){P.alive=true;P.x=P.tx=W/2;P.y=P.ty=H-210;G.invuln=2.2;
+    AudioSys.se("respawn");
     for(var i=0;i<eBullets.length;i++){var b=eBullets[i];if(b.on&&b.delay<=0){
       var dx=b.x-P.x,dy=b.y-P.y;
       if(dx*dx+dy*dy<170*170){b.on=false;spawnStar(b.x,b.y,30);}}}}}
@@ -5889,7 +6554,8 @@ function update(dt){
   if(P.alive&&!G.noAttack&&(drag||keys.z)){P.shotT-=dt;
     if(P.shotT<=0){P.shotT=0.11;
       pBullets.push({x:P.x-17,y:P.y-28,vx:-16,vy:-880});
-      pBullets.push({x:P.x+17,y:P.y-28,vx:16,vy:-880});}}
+      pBullets.push({x:P.x+17,y:P.y-28,vx:16,vy:-880});
+      AudioSys.se("shot");}}
   spawner(dt);
   if(G.pendingTalk){G.pendingT-=dt;
     if(G.pendingT<=0){var pk=G.pendingTalk;G.pendingTalk=null;
@@ -5921,7 +6587,8 @@ function update(dt){
         /* ショット威力はv17で2倍（1発1.0〜1.6）。雑魚（HP1.8）は2発、
            通常pop（HP20）は両弾命中で約0.8〜1.1秒。レーザーが主役は維持 */
         var dmg=(0.5+0.3*Math.max(0,1-dist/620))*2;
-        if(e.formInvuln<=0)G.score+=3; /* ショット打ち込みで少し加点 */
+        if(e.formInvuln<=0){G.score+=3; /* ショット打ち込みで少し加点 */
+          AudioSys.se("shothit",{x:pb.x});}
         damageEnemy(e,dmg,false);break;}}});
   pBullets=pBullets.filter(function(pb){return pb.y>-30});
   updateBeams(dt);
@@ -5982,10 +6649,10 @@ function update(dt){
       if(s.kind==="gauge"){ /* 霊力勾玉：霊力+10（レーザー1本分） */
         G.gaugeItems++;addGauge(10,true);
         floatText(P.x,P.y-58,"霊力 +10","#aee6ff");
-        AudioSys.se("star");
+        AudioSys.se("gauge");
         burst(P.x,P.y-10,"#aee6ff",8,160);}
       else{G.stars++;
-        if(G.stars%6===0)AudioSys.se("star");
+        AudioSys.se("star"); /* ゲートで間引いて回収のたび鳴らす */
         parts.push({x:P.x,y:P.y-14,vx:(Math.random()-0.5)*110,vy:-110,
           life:0.3,t:0,color:"#ffe9a8",r:3.6});}}});
   starsArr=starsArr.filter(function(s){return !s.got&&(s.collect||s.autoT>0||s.t<3.2)&&s.y<H+30});
@@ -6017,7 +6684,7 @@ function update(dt){
         if(Math.random()<0.5)
           rings.push({x:bx2,y:by2,r:12,max:170+90*inten,t:0,color:"#e8b64c"});
         G.shake=Math.max(G.shake,SET.shake?2+4*inten:0);
-        AudioSys.se("boom");}}
+        AudioSys.se("boom",{inten:inten});}}
     else if(!bossFx.final){ /* 大爆発：ボス絵はここで消え、画面が大きく揺れる */
       bossFx.final=true;bossFx.flash=1;
       if(bossFx.boss){bossFx.boss.dead=true;bossFx.boss.dying=false;
@@ -6034,7 +6701,7 @@ function update(dt){
       blasts.push({x:bossFx.x+90,y:bossFx.y-20,t:0,max:true,mini:false,
         seed:Math.random()*6.28});
       G.shake=Math.max(G.shake,SET.shake?15:0);
-      AudioSys.se("boom");
+      AudioSys.se("bossdown");
       banner(STAGES[G.stage].bossName+" ― 浄化","",true,1700);}
     else{ /* 大爆発のパーティクルが消えたら浄化後会話へ */
       bossFx.flash=Math.max(0,bossFx.flash-dt*2.1);
@@ -6975,13 +7642,14 @@ function showTalkLine(){var L=talkLines[talkIdx],who=L[0],st=STAGES[G.stage];
   if(who==="player"){ /* 無言：コアの明滅だけが返事 */
     $("talkText").textContent=talkFull;talkShown=talkFull.length;
     $("talkNext").style.visibility="visible";AudioSys.se("talkPlayer");return;}
-  AudioSys.se("talk");
+  AudioSys.se("talk",{who:who});
   talkTimer=setInterval(function(){talkShown++;
     $("talkText").textContent=talkFull.slice(0,talkShown);
     if(talkShown>=talkFull.length){clearInterval(talkTimer);talkTimer=null;
       $("talkNext").style.visibility="visible";}},26);}
 function talkAdvance(){if(!talkLines)return;
   if(talkShown<talkFull.length){ /* 送り途中はまず全文表示 */
+    AudioSys.se("uiSelect");
     clearInterval(talkTimer);talkTimer=null;
     talkShown=talkFull.length;$("talkText").textContent=talkFull;
     $("talkNext").style.visibility="visible";return;}
@@ -7007,7 +7675,7 @@ function endTalk(){clearInterval(talkTimer);talkTimer=null;
   var cb=talkCb;talkCb=null;if(cb)cb();}
 $("talk").addEventListener("click",talkAdvance);
 $("btnSkipTalk").addEventListener("click",function(e){
-  e.stopPropagation();if(talkLines)endTalk();});
+  e.stopPropagation();if(talkLines){AudioSys.se("uiBack");endTalk();}});
 
 /* ===== トランジション =====
    全面演出（transitionTo）はシーン境界だけ：鳥居（torii）／結界の輪と勾玉（knot）／
@@ -7092,6 +7760,7 @@ function endingAdvance(){
   if(endingIdx<0)return;
   endingIdx++;
   if(endingIdx>=ENDING.length){endEnding();return;}
+  AudioSys.se("talkPlayer");
   var im=$("endingImg");im.classList.add("fading");
   setTimeout(function(){showEnding();im.classList.remove("fading")},230);}
 function endEnding(){
@@ -7104,7 +7773,7 @@ function endEnding(){
     finish(true);});}
 $("ending").addEventListener("click",endingAdvance);
 $("btnSkipEnding").addEventListener("click",function(e){
-  e.stopPropagation();if(endingIdx>=0)endEnding();});
+  e.stopPropagation();if(endingIdx>=0){AudioSys.se("uiBack");endEnding();}});
 
 /* ===== 進行 ===== */
 function show(id){["titleScr","resultScr","pauseScr","howtoScr","galleryScr","optionScr","memoScr"]
@@ -7155,6 +7824,7 @@ function finish(cleared){if(!G||(G.state!=="play"&&G.state!=="talk"&&G.state!=="
   var showResult=function(){
     $("ending").classList.remove("on");
     $("hud").classList.remove("on");show("resultScr");AudioSys.stop();
+    AudioSys.se(cleared?"clear":"gameover");
     $("resultStill").src="img/result-"+stage+".webp";
     $("resultStill").alt="澪と結 ― STAGE "+stage+"「"+STAGES[stage].name+"」のリザルトスチル";
     $("resultStage").textContent="STAGE "+stage+" ― "+STAGES[stage].name;
@@ -7181,38 +7851,38 @@ function finish(cleared){if(!G||(G.state!=="play"&&G.state!=="talk"&&G.state!=="
   },cleared?650:800);}
 function togglePause(){if(!G||G.state==="talk"||G.state==="result")return;
   if(G.state==="play"&&G.cutinT>0)return; /* カットイン中はポーズ不可（1秒で明ける） */
-  if(G.state==="play"){G.state="pause";show("pauseScr");AudioSys.stop();
+  if(G.state==="play"){AudioSys.ui("uiSelect");G.state="pause";show("pauseScr");AudioSys.stop();
     $("bossCutin").classList.add("paused");}
-  else if(G.state==="pause"){G.state="play";show(null);AudioSys.start();
+  else if(G.state==="pause"){AudioSys.ui("uiDecide");G.state="play";show(null);AudioSys.start();
     $("bossCutin").classList.remove("paused");}}
-$("btnStart").onclick=function(){AudioSys.init();
+$("btnStart").onclick=function(){AudioSys.init();AudioSys.se("sortie");
   var st=SET.stage;
   ensureStageAssets(st,"タイトルへ戻る").then(function(){
     transitionTo("torii","STAGE "+st,STAGES[st].name,function(){
       startStageNow(st,SET.startAt,null);});}).catch(function(){});};
-$("btnNext").onclick=function(){if(!G)return;
+$("btnNext").onclick=function(){if(!G)return;AudioSys.init();AudioSys.se("sortie");
   var carry={};["score","lives","bombs","graze","releases","maxReleases",
     "laserKills","stars","maxChain","hits","maxLockMult"].forEach(function(k){carry[k]=G[k];});
   var nx=G.stage+1;
   ensureStageAssets(nx,"リザルトへ戻る").then(function(){
     transitionTo("knot","STAGE "+nx,STAGES[nx].name,function(){
       startStageNow(nx,0,carry);});}).catch(function(){});};
-$("btnRetry").onclick=function(){
+$("btnRetry").onclick=function(){AudioSys.init();AudioSys.se("sortie");
   var st2=G?G.stage:SET.stage;
   ensureStageAssets(st2,"戻る").then(function(){
     transitionTo("knot","再び結ぶ","STAGE "+st2,function(){
       startStageNow(st2,SET.startAt,null,{skipIntro:true});});}).catch(function(){});};
-$("btnToTitle").onclick=function(){
+$("btnToTitle").onclick=function(){AudioSys.ui("uiBack");
   transitionTo("knot","結界カウンター","",function(){
     show("titleScr");$("hud").classList.remove("on");G=null;refreshStageSeg();});};
 $("btnPause").onclick=function(){togglePause()};
 $("btnResume").onclick=function(){togglePause()};
-$("btnRestart2").onclick=function(){
+$("btnRestart2").onclick=function(){AudioSys.init();AudioSys.se("sortie");
   if(!G){startStage(SET.stage,0,null,{cancelLabel:"タイトルへ戻る"});return;}
   if(G.stage===1)startStage(1,G.checkpoint,null,{skipIntro:true,cancelLabel:"一時停止へ戻る"});
   else startStage(G.stage,G.checkpointSeg>=4?72:G.checkpointSeg>=2?35:0,null,
     {skipIntro:true,cancelLabel:"一時停止へ戻る"});};
-$("btnQuit").onclick=function(){
+$("btnQuit").onclick=function(){AudioSys.ui("uiBack");
   transitionTo("knot","結界カウンター","",function(){
     show("titleScr");$("hud").classList.remove("on");
     clearTimeout(talkLeaveTimer);
@@ -7252,6 +7922,11 @@ window.__kc={startStage:startStage,getG:function(){return G},
   audioInfo:function(){return AudioSys.info();},
   audioPrepare:function(stage){return AudioSys.prepare(stage);},
   seTest:function(kind,opt){AudioSys.init();AudioSys.se(kind,opt||{});return AudioSys.info();},
+  seKinds:function(){return SfxLab.CATS.map(function(c){
+    return{id:c.id,title:c.title,group:c.group,target:c.target,
+      peakCap:c.peakCap,items:c.items.length,
+      adopted:SfxLab.provisional(c.id).id};});},
+  seStress:function(){return AudioSys.stressTest();},
   talk:function(){return talkLines?talkIdx:-1},
   talkInfo:function(){return talkLines?{id:talkId,idx:talkIdx,total:talkLines.length,
     who:talkLines[talkIdx][0],text:talkFull}:null},
