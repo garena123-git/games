@@ -1197,6 +1197,46 @@ h1 .aka{color:#ff6a4a}
 #loading.error #loadBtns{display:flex}
 #loadRetry{margin-top:14px}
 @media (prefers-reduced-motion:reduce){#loadRing,#loadKnot,.loadDots i{animation:none}#loadBar{transition:none}}
+/* ===== v27：遊び方は「30秒で芯が分かる」形に。澪の一文と
+   「指を離すのが攻撃」を大きく、基本操作は順番に、得点稼ぎは小さく。
+   細部（霊力勾玉・倍率表・難易度等）はメモ側へ移した ===== */
+#howtoScr .pageBody{display:flex;flex-direction:column}
+.howtoLead{margin-top:12px}
+.howtoWho{font-size:10px;font-weight:700;letter-spacing:.34em;color:rgba(243,221,171,.82)}
+.howtoQuote{font-family:var(--mincho);font-size:18.5px;font-weight:600;line-height:1.62;
+ letter-spacing:.04em;margin:7px 0 0;text-shadow:0 2px 14px rgba(0,0,0,.85)}
+.howtoKey{font-family:var(--mincho);font-size:26px;font-weight:900;line-height:1.36;
+ letter-spacing:.1em;margin:14px 0 0;text-shadow:0 3px 18px rgba(0,0,0,.9)}
+.howtoKey span{color:#ff6a4a}
+.howtoHead{display:flex;align-items:center;gap:14px;font-family:var(--mincho);
+ font-size:13px;font-weight:700;letter-spacing:.34em;color:var(--gold2);margin:20px 0 2px}
+.howtoHead::after{content:"";flex:1;height:1px;background:var(--hair-gold)}
+.howtoSteps{list-style:none;margin:0;padding:0}
+.howtoSteps li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;
+ padding:8.5px 0;border-bottom:1px solid var(--hair)}
+.hsNum{font-family:var(--mincho);font-size:21px;font-weight:500;line-height:1.3;
+ color:var(--gold2);font-variant-numeric:tabular-nums}
+.howtoSteps p{font-size:12px;line-height:1.64;margin:2px 0 0;color:rgba(247,239,221,.8)}
+.hsTitle{font-family:var(--mincho);font-size:15px;font-weight:700;
+ letter-spacing:.08em;color:rgba(247,239,221,.97)}
+.howtoSteps b{color:rgba(247,239,221,.97)}
+.howtoScore{margin-top:auto;padding-top:16px}
+.howtoScore h2{display:flex;align-items:baseline;gap:12px;font-family:var(--mincho);
+ font-size:12px;font-weight:700;letter-spacing:.3em;color:rgba(243,221,171,.72);margin:0 0 8px}
+.howtoScore h2 span{font-family:var(--gothic);font-size:10px;font-weight:500;
+ letter-spacing:.14em;color:var(--faint)}
+.howtoScore p{font-size:11.5px;line-height:1.7;margin:0;color:var(--muted)}
+.howtoScore b{color:rgba(247,239,221,.88)}
+@media (max-height:700px){
+ .howtoLead{margin-top:8px}
+ .howtoQuote{font-size:17px;line-height:1.58}
+ .howtoKey{font-size:23px;margin-top:12px}
+ .howtoHead{margin-top:18px}
+ .howtoSteps li{padding:8px 0}
+ .hsNum{font-size:19px}
+ .hsTitle{font-size:14.5px}
+ .howtoSteps p{font-size:12px;line-height:1.62}
+ .howtoScore{padding-top:14px}}
 </style>
 </head>
 <body>
@@ -1296,19 +1336,24 @@ h1 .aka{color:#ff6a4a}
 <div class="overlay page" id="howtoScr">
   <div class="pageHead"><div><div class="pageEyebrow">HOW TO PLAY</div><div class="pageTitle">遊び方</div></div><button class="backBtn" data-back>戻る</button></div>
   <div class="pageBody">
-  <div id="mioCard">
-    <div>
-      <div class="name">白峰 澪<span>巫女長・27歳</span></div>
-      <p>「浄化の力は、<b>私たちの絆</b>そのもの。心が重なるほど霊力は熱くなるの。穢れに<b>かすって</b>溜めて、指を離すのが私への返事よ」</p>
-    </div>
+  <div class="howtoLead">
+    <div class="howtoWho">白峰 澪</div>
+    <p class="howtoQuote">「弾を怖がらないで。かすって、<br>溜めて、私の合図で放つの」</p>
+    <p class="howtoKey">指を離すのが、<span>攻撃</span>。</p>
   </div>
-  <div class="howto">
-    <p><span>禊</span><span class="howtoBody"><b>ドラッグ</b>で移動＋ショット。弾の列の脇を並走して<b>かする＝禊</b>で霊力蓄積（<b>禊2回でレーザー1本分</b>）。自機の<b>水色の輪</b>が禊の届く範囲で、霊力が満ちると<b>朱金の輪</b>に変わる。澪との<b>絆の熱</b>が、そのまま力になる</span></p>
-    <p><span>放出</span><span class="howtoBody"><b>指を離した瞬間</b>、<b>ホーミングレーザー</b>放出（1〜10本、近い敵から必要本数だけロック）。<b>MAX＝御神楽</b>（カットイン＋3秒無敵＋爆風）、<b>大祓</b>はカットイン＋全弾消去。カットイン中は進行が一時停止する。<b>かすった弾は放出の瞬間に御霊星へ変わり</b>、少し漂ってから自動回収される（大祓で変わった弾も同じ）。MAX以外のレーザーで倒した敵からは<b>霊力勾玉</b>（霊力+10＝レーザー1本分）が出る</span></p>
-    <p><span>倍率</span><span class="howtoBody">レーザーが敵をロックした本数で<b>ロック倍率</b>が決まる（1本×2、2本×2.5、3本×3…9本×6、<b>10本で×8</b>。最大ロックは少し優遇）。レーザー撃破の得点と、倒した敵から出るアイテムの得点に、<b>清めの連鎖倍率と重なって</b>かかる。倒した敵の所に倍率が表示され、<b>MAX（御神楽）撃破では大きく金色</b>に弾ける。霊力を溜めて本数を増やすほど得点が伸びるので、早く放つか、焦らして溜めるかの判断がスコアに効く。対象のいないレーザーは本数に数えない</span></p>
-    <p><span>ボス</span><span class="howtoBody">ボスは形態ごとに<b>名前のある大技（見せ場）</b>を持つ。最終形態に入る時は<b>ボス側のカットインとセリフ</b>が入り、その間ボスは攻撃せず、こちらの攻撃も通らない（時間は止まらないので移動と位置取りができる）。カットインが終わると<b>オーラ</b>を纏って最大の大技が始まり、攻撃も通るようになる</span></p>
-    <p><span>全5面</span><span class="howtoBody">面ごとに弾の振る舞いと打ち出し方が変わる（バースト・速度勾配・二重扇・花弁／歯車リング・反射・蛇行・停止・花火・御札の壁…）。遅い大きな帯と速い小さな列の落差を読んで、列の脇を並走しよう。開始前・ボス戦前・浄化後に<b>立ち絵会話</b>、クリアで<b>エンディング</b>。ボスは<b>複数形態</b>、弱点は顔・上半身。PC：矢印/WASD、Z射撃・離して放出、X=大祓</span></p>
-  </div>
+  <h2 class="howtoHead">基本操作</h2>
+  <ol class="howtoSteps">
+    <li><span class="hsNum">1</span><p><span class="hsTitle">ドラッグで移動</span> ― 触れている間ショットが出る</p></li>
+    <li><span class="hsNum">2</span><p><span class="hsTitle">禊（かすり）</span> ― 敵弾にかすって霊力を溜める。自機周りの<b>輪</b>が禊の判定</p></li>
+    <li><span class="hsNum">3</span><p><span class="hsTitle">指を離して解放</span> ― 溜めた分だけホーミングレーザーが飛ぶ</p></li>
+    <li><span class="hsNum">4</span><p><span class="hsTitle">MAXで御神楽</span> ― 一定時間無敵＋爆風。<b>朱金の輪</b>がMAXの合図</p></li>
+    <li><span class="hsNum">5</span><p><span class="hsTitle">困ったら大祓（ボム）</span> ― 画面の弾を御霊星に変える</p></li>
+  </ol>
+  <section class="howtoScore">
+    <h2>得点稼ぎ<span>気にしなくても大丈夫</span></h2>
+    <p>連続で敵を倒すと<b>連鎖</b>が伸びる。まとめてロックして解放すると、倍率が上がって高得点。</p>
+    <p>かすった弾は、解放時に御霊星に変わる。</p>
+  </section>
   </div>
 </div>
 <div class="overlay page" id="galleryScr">
@@ -1462,8 +1507,10 @@ h1 .aka{color:#ff6a4a}
   <div class="pageHead"><div><div class="pageEyebrow">MEMO</div><div class="pageTitle">メモ</div></div><button class="backBtn" data-back>戻る</button></div>
   <div class="pageBody">
     <div class="memoBlock">
-      <div class="memoVer">v26 ― ローディング文言と選択表示防止</div>
+      <div class="memoVer">v27 ― 遊び方を「30秒で芯が分かる」形に</div>
       <ul class="memoList">
+        <li>遊び方：澪の一文＋「指を離すのが、攻撃。」を大きく、基本操作5手順（移動→禊→解放→御神楽→大祓）、得点稼ぎは小さく下部に。連鎖は「連続で敵を倒すと」と明記。細部（霊力勾玉・倍率表・難易度等）は下の仕様メモへ</li>
+        <li>v26：ローディング文言と選択表示防止</li>
         <li>ローディングは雰囲気文（結び目を結んでいます等）と「読み込み中」を併記。ダブルタップ／長押しでの画像・テキスト選択表示と長押しメニューを全体で防止</li>
         <li>v25：GitHub配布準備（WebP都度読み込み＋ローディング）</li>
         <li>画像はWebP個別ファイル。起動〜タイトルはタイトル分だけ、出撃時に共通＋そのステージ分、ギャラリー／エンディングは開くときに読み込む。次ステージはボス戦中に先読み</li>
@@ -1488,7 +1535,9 @@ h1 .aka{color:#ff6a4a}
     <div class="memoBlock">
       <h2 class="memoH">仕様メモ</h2>
       <dl class="memoDl">
-        <div><dt>霊力</dt><dd>禊（グレイズ）+5／レーザー1本=10／MAX=100で御神楽（無敵3秒＋爆風）。霊力勾玉+10</dd></div>
+        <div><dt>霊力</dt><dd>禊（グレイズ）+5／レーザー1本=10（禊2回分）／MAX=100で御神楽（無敵3秒＋爆風）。MAX以外のレーザー撃破で霊力勾玉+10</dd></div>
+        <div><dt>操作細部</dt><dd>レーザーは1〜10本、近い敵から必要本数だけロック。対象のいないレーザーはロック本数に数えない。御神楽・大祓カットイン中は進行一時停止。かすった弾と大祓で変わった弾は御霊星化し、少し漂って自動回収</dd></div>
+        <div><dt>PC操作</dt><dd>矢印/WASD移動、Z射撃・離して放出、X=大祓。ボスの弱点は顔・上半身</dd></div>
         <div><dt>ロック倍率</dt><dd>1本×2、2本×2.5、3本×3、4本×3.5、5本×4、6本×4.5、7本×5、8本×5.5、9本×6、10本×8（最大ロック優遇）</dd></div>
         <div><dt>連鎖倍率</dt><dd>清めの連鎖8ごとに+1、上限×32。ロック倍率と乗算</dd></div>
         <div><dt>ボス見せ場</dt><dd>1面 狐火の提灯行列／九尾回転大扇、2面 鏡面反射十字／鴉羽・一斉狙撃、3面 渦潮の結界輪／大河決壊・滝落とし、4面 千灯花火・一斉打ち上げ／神輿渡御・千灯送り、5面 結界収縮・鏡写し／御札千枚壁／最後の稽古</dd></div>
