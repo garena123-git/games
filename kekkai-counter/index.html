@@ -978,6 +978,34 @@ h1 .aka{color:#ff6a4a}
 #bgmLabStatus{font-size:11.5px;letter-spacing:.12em;color:var(--gold2)}
 #bgmLabSeg button{font-size:12.5px;letter-spacing:.03em;white-space:nowrap}
 #bgmLabStats,#bgmMainStats{font-size:10.5px;letter-spacing:.06em;color:var(--muted);margin:6px 0 0;min-height:1.4em}
+/* サウンドテスト（v37）：候補は銘板にせず、細線と文字だけで並べる */
+.sfxLabTools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:12px 0 4px}
+.sfxLabTool{min-height:44px;border:none;border-bottom:1px solid var(--hair-gold);background:none;
+ color:rgba(247,239,221,.9);font-family:var(--mincho);font-size:12.5px;font-weight:700;
+ letter-spacing:.14em;padding:0 2px;cursor:pointer;text-align:left}
+.sfxLabTool[aria-pressed="true"]{color:#fff;border-bottom-color:var(--gold)}
+.sfxLabTool:active{transform:translateY(1px)}
+#sfxLabStatus{font-size:11px;letter-spacing:.08em;color:var(--gold2);min-height:1.5em;margin:6px 0 0}
+.sfxCat{padding:14px 0 4px;border-top:1px solid var(--hair)}
+.sfxCatHead{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+.sfxCatTitle{font-family:var(--mincho);font-size:15px;font-weight:900;letter-spacing:.24em;color:#fff}
+.sfxCatTitle small{font-family:var(--gothic);font-size:9px;font-weight:700;letter-spacing:.18em;color:var(--gold2);margin-left:8px}
+.sfxLegacy{flex:0 0 auto;min-height:38px;border:none;background:none;color:var(--muted);
+ font-size:11px;letter-spacing:.1em;padding:0 2px;cursor:pointer;border-bottom:1px solid var(--hair)}
+.sfxLegacy:active{color:#fff}
+.sfxCatDesc{font-size:11px;line-height:1.75;color:rgba(247,239,221,.78);margin:4px 0 10px}
+.sfxGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px}
+.sfxCand{min-height:76px;border:1px solid var(--hair);background:rgba(5,3,22,.34);color:#fff;
+ padding:9px 10px 8px;text-align:left;cursor:pointer;font-family:var(--gothic)}
+.sfxCand:active{transform:translateY(1px)}
+.sfxCand.selected{border-color:rgba(217,169,78,.72);background:rgba(217,169,78,.07)}
+.sfxCand.playing{border-color:var(--gold);background:rgba(217,169,78,.13)}
+.sfxCandTop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sfxCode{font-size:10px;font-weight:900;letter-spacing:.16em;color:var(--gold2)}
+.sfxBadge{font-size:9px;font-weight:900;letter-spacing:.12em;color:#ffb59d}
+.sfxName{display:block;font-family:var(--mincho);font-size:13.5px;font-weight:900;letter-spacing:.06em;margin-top:3px}
+.sfxAim{display:block;font-size:10.5px;line-height:1.55;color:rgba(247,239,221,.78);margin-top:3px}
+.sfxStats{display:block;font-size:9.5px;letter-spacing:.05em;color:var(--muted);margin-top:5px}
 #memoScr #designRules{margin-top:6px}
 /* ゲージのヒントにロック倍率を収める */
 #gaugeLabel{letter-spacing:.1em;font-size:9px}
@@ -1540,7 +1568,25 @@ h1 .aka{color:#ff6a4a}
       <p id="bgmMainStats">本編BGM：出撃時のローディングで生成します</p>
       <p class="bgmLabNote">A：スーパーソウのリード／パッド、サイドチェインのうねり、太いキックとベース、アルペジオに篠笛・三味線・太鼓風の合成を重ねた形。B：合成した楽器サンプル（ストリングス／ピアノ／クワイア／篠笛／箏）をバッファ再生し、コーラスとリバーブで厚みを出した形。</p>
     </div>
+    <div class="memoBlock" id="sfxLabBlock">
+      <h2 class="memoH">サウンドテスト</h2>
+      <p class="bgmLabNote">放出・着弾・爆発を主役に、ゲージMAXと放出カットインも含めて候補を聴き比べます。各候補はアタック／ボディ／テールの層で組み立て、同じ分類内では音量感を揃えてピークを抑えてあります。「暫定採用」が現在の本編で鳴っている案です。気に入った候補の番号を教えてもらえれば、その案へ差し替えます。</p>
+      <div class="sfxLabTools">
+        <button class="sfxLabTool" id="sfxBgmToggle" aria-pressed="false">BGMと重ねる：OFF</button>
+        <button class="sfxLabTool" id="sfxCombo">放出→着弾→爆発</button>
+        <button class="sfxLabTool" id="sfxStress">多重ヒット確認</button>
+      </div>
+      <p id="sfxLabStatus">候補をタップすると単発再生します</p>
+      <div id="sfxLabCats"></div>
+      <p class="bgmLabNote">聴き比べの目安：単発の派手さだけでなく、BGMと重ねたときに最初の刺しが残るか、着弾を連打してもうるさくならないか、爆発の余韻が次の音を邪魔しないかを見てください。</p>
+    </div>
     <div class="memoBlock">
+      <div class="memoVer">v37 ― 放出・着弾・爆発SEの再設計とサウンドテスト</div>
+      <ul class="memoList">
+        <li>放出・着弾・爆発が弱いという判定を受け、効果音をアタック（数msの刺し）／ボディ（中域の質量と倍音）／テール（鈴・破片・残響）の層構成で作り直した。ピッチ落下、帯域を分けたノイズ、サチュレーションで増やした倍音、低音を倍音で補う設計により、スマホスピーカーでも芯が残る方向へ寄せた。発音時はBGMを短くダッキングし、同時多発時は音量・音程・定位で整理する</li>
+        <li>メモに「サウンドテスト」を追加。放出6案・着弾6案・爆発6案・ゲージMAX4案・放出カットイン4案を単発再生でき、現行音との比較、BGMと重ねての試聴、放出→着弾→爆発の一連再生、多重ヒット確認もできる。候補は分類ごとに音量感を揃え、ピークで割れないよう測定してから鳴らす</li>
+        <li>本編には各分類の「暫定採用」案を組み込んだ。放出はロック本数、着弾は同時発音とMAX、爆発は敵の大きさで音量・音程・余韻が変わる。候補を選んでもらえたら、その案を本編へ差し替える</li>
+      </ul>
       <div class="memoVer">v36 ― BGMをPS2期サンプル系へ／効果音の作り込み</div>
       <ul class="memoList">
         <li>BGMは試聴B（PS2期サンプル系：合成ストリングス／ピアノ／クワイア／篠笛／箏サンプルのバッファ再生＋コーラス／リバーブ）を採用し、ベース帯（倍音多めのベースライン＋サブ）とパーカッション（キック／スネア／ハット／太鼓／鉦／クラッシュ）を追加して全5ステージへ組み込んだ。ステージごとの編成差は維持（竹林＝尺八風リードと疎らな太鼓・竹の節打ち、川＝水の16分アルペジオ、祭り＝三味線風プラック＋祭囃子太鼓と鉦、本殿＝低弦ドローンと厚いクワイア）。主旋律は前に出し、全ステージRMSを揃えた。ボス戦・御神楽中は拍に同期した太鼓／鈴の層が増える。生成はローディング中に済ませ、次ステージ分はボス戦中に先読み生成する</li>
@@ -2211,16 +2257,18 @@ function resize(){var r=$("wrap").getBoundingClientRect();var dpr=Math.min(2,win
   cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);}
 window.addEventListener("resize",resize);resize();
 
-/* ===== Audio（v36）：PS2期サンプル系BGM＋作り込んだSE =====
+/* ===== Audio（v37）：PS2期サンプル系BGM＋主役級SE =====
    BGMは v35試聴B（合成ストリングス／ピアノ／クワイア／篠笛／箏サンプルの
    バッファ再生＋コーラス／リバーブ）を土台に、ベース帯とパーカッションを
    足して全5ステージ分を事前レンダリングし、RMSを揃えてループ再生する。
    生成はローディング中（ensureStageAssets）に済ませ、次ステージ分は
    ボス戦中に先読み生成するので、プレイ開始を邪魔しない。
    強度レイヤー（ボス／御神楽中）はバッファの拍に同期したリアルタイム層で足す。
-   SEはスマホスピーカーで聞き取れる帯域（中高域の倍音・打撃成分）を中心に
-   組み立て、マスターのリミッターでピークの割れを防ぐ。着弾・破壊は
-   同時発音を数えて音量を割り、うるさくならないよう管理する。
+   v37のSEは放出・着弾・爆発を最優先に、アタック／ボディ／テールの層、
+   ピッチ落下、帯域を分けたノイズ、サチュレーションの倍音、低音の倍音補強で
+   組み立てた候補バッファ（SfxLab）を本編でも使う。候補は分類ごとに
+   短時間RMSとピークを測定して音量感を揃える。発音時はBGMを短く引き、
+   同時多発時は音量・音程・定位で整理して、割れとうるささを防ぐ。
    場面内SEの音程はBGMの都節音階（ステージ移調込み）に合わせる。 */
 var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:null,
  step:0,mode:"normal",stage:1,voices:0,
@@ -2237,15 +2285,15 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
    var ctx=this.ctx=new AC();
    /* マスター：リミッター（ピーク割れ防止）→ アナライザ → 出力 */
    var lim=ctx.createDynamicsCompressor();
-   lim.threshold.value=-6;lim.knee.value=3;lim.ratio.value=14;
-   lim.attack.value=0.002;lim.release.value=0.16;
+   lim.threshold.value=-3;lim.knee.value=6;lim.ratio.value=12;
+   lim.attack.value=0.0015;lim.release.value=0.12;
    this.analyser=ctx.createAnalyser();this.analyser.fftSize=2048;
    lim.connect(this.analyser);this.analyser.connect(ctx.destination);
-   this.master=ctx.createGain();this.master.gain.value=0.92;this.master.connect(lim);
-   this.bgmGain=ctx.createGain();this.bgmGain.gain.value=0.82;this.bgmGain.connect(this.master);
+   this.master=ctx.createGain();this.master.gain.value=0.95;this.master.connect(lim);
+   this.bgmGain=ctx.createGain();this.bgmGain.gain.value=0.78;this.bgmGain.connect(this.master);
    /* SEバス：スマホ向けに中高域を持ち上げる */
    var pres=ctx.createBiquadFilter();pres.type="peaking";
-   pres.frequency.value=3200;pres.Q.value=0.7;pres.gain.value=2.5;
+   pres.frequency.value=3200;pres.Q.value=0.7;pres.gain.value=3.2;
    pres.connect(this.master);
    this.seGain=ctx.createGain();this.seGain.gain.value=1;this.seGain.connect(pres);
    /* SE用リバーブ送り */
@@ -2258,7 +2306,9 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
    rev.connect(revG);revG.connect(pres);this.seRev=rev;
    var nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),nd=nb.getChannelData(0);
    for(var j=0;j<nd.length;j++)nd[j]=Math.random()*2-1;
-   this._noiseBuf=nb;},
+   this._noiseBuf=nb;
+   /* 本編で使う暫定採用SEを裏で先に生成しておく（未生成時は従来合成で代替） */
+   if(typeof SfxLab!=="undefined")SfxLab.prepareDefaults();},
  /* --- BGM事前レンダリング（ステージ単位・最大2面キャッシュ） --- */
  prepare:function(stage){var self=this;
    if(this._buffers[stage])return Promise.resolve(this._stats[stage]);
@@ -2317,10 +2367,15 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
      return (this.ctx.currentTime-this._startAt+this._offset)%this._dur;
    return this._offset;},
  duck:function(amount,dur){if(!this.ctx)return;
-   var t=this.ctx.currentTime,g=this.bgmGain.gain;
+   /* SEの頭を通すため12msで引き、短く保持してから滑らかに戻す。
+      連打時は現在の値から引き直すので、BGMが大きく波打たない */
+   var t=this.ctx.currentTime,g=this.bgmGain.gain,base=0.78;
+   var target=base*(amount===undefined?0.4:amount),total=dur||0.6;
+   var hold=Math.min(0.16,total*0.28);
    g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);
-   g.linearRampToValueAtTime(0.82*(amount||0.4),t+0.03);
-   g.linearRampToValueAtTime(0.82,t+(dur||0.6));},
+   g.linearRampToValueAtTime(target,t+0.012);
+   g.setValueAtTime(target,t+0.012+hold);
+   g.setTargetAtTime(base,t+0.012+hold,Math.max(0.05,(total-hold)/3));},
  /* 拍同期＋強度レイヤー（ボス：太鼓とハット／御神楽：鈴と太鼓を足す） */
  _tick:function(){if(!this._playing||!this.ctx)return;
    var spb=this.spb(),elapsed=this.ctx.currentTime-this._startAt+this._offset;
@@ -2433,12 +2488,58 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
  se:function(kind,opt){if(!this.ctx||!SET.sound)return;opt=opt||{};
    var t=this.ctx.currentTime,self=this,tr=this.tr(),S=this.SCALE;
    var pan=opt.x!==undefined?Math.max(-0.75,Math.min(0.75,(opt.x-270)/340)):0;
+   /* v37：暫定採用候補が生成済みなら本編でも同じ音を使う。
+      未生成の間だけ下の従来合成へ落ちるので、無音にはならない */
+   if(!opt.forceLegacy&&typeof SfxLab!=="undefined"){
+     if(kind==="laser"){
+       var lc=Math.max(1,Math.min(10,opt.count||1));
+       this.duck(0.5-lc*0.02,0.72);
+       if(SfxLab.playMain("release",{gain:0.8+lc*0.04,rate:tr*(0.94+lc*0.013),
+           delay:0.018})){
+         if(lc>=7)[4,6,8].forEach(function(si,i){
+           self._bell(S[si]*tr,t+0.05+i*0.035,0.075,0.55,-0.25+0.25*i);});
+         return;}
+     }else if(kind==="impact"){
+       var isc=this._crowd(this._hitTimes,150,8),irecent=this._hitTimes.length;
+       if(!isc)return;
+       opt._sc=isc;opt._recent=irecent;
+       if(irecent<=1||opt.max)this.duck(opt.max?0.56:0.76,opt.max?0.34:0.17);
+       if(SfxLab.playMain("impact",{gain:(opt.max?1.1:0.94)*isc,pan:pan,
+           rate:tr*(1+Math.min(8,irecent)*0.022-(opt.max?0.04:0))})){
+         /* 同じバッファの連打感を消す小さな金属の刺し（音程だけ毎回変える） */
+         this._noiseHit({t:t,dur:0.035,vol:0.075*isc,filter:"bandpass",
+           cutoff:3400+irecent*260,q:1.4,pan:pan});
+         return;}
+     }else if(kind==="kill"){
+       var ksc=this._crowd(this._killTimes,160,opt.big?3:6);
+       if(!ksc&&!opt.big)return;
+       opt._ks=ksc;
+       if(opt.big)this.duck(0.42,0.9);
+       else if(ksc>0.68)this.duck(opt.zako?0.84:0.68,opt.zako?0.22:0.42);
+       if(SfxLab.playMain("explosion",{pan:pan,
+           gain:(opt.big?1.24:opt.zako?0.76:0.98)*ksc,
+           rate:tr*(opt.big?0.68:opt.zako?1.14:0.98)})){
+         if(opt.big||opt.src==="max")
+           this._bell(S[7]*tr,t+0.04,0.11*ksc,0.8,pan);
+         return;}
+     }else if(kind==="boom"){
+       if(!this._gate("boom",90))return;
+       opt._boomGate=true;this.duck(0.62,0.5);
+       if(SfxLab.playMain("explosion",{gain:0.84,rate:tr*0.78,pan:pan}))return;
+     }else if(kind==="maxready"){
+       this.duck(0.52,0.85);
+       if(SfxLab.playMain("maxready",{gain:1.02,rate:tr}))return;
+     }else if(kind==="max"){
+       this.duck(0.24,1.5);
+       if(SfxLab.playMain("cutin",{gain:1.06,rate:tr}))return;
+     }
+   }
    if(kind==="lock"){ /* ロック確定：本数分だけ音程が駆け上がる */
      var n=Math.max(1,Math.min(10,opt.count||1));
      for(var i=0;i<n;i++){var f=S[Math.min(S.length-1,3+i)]*tr;
-       this._tone({f:f,t:t+i*0.03,dur:0.17,type:"sine",vol:0.1,attack:0.003,
-         pan:-0.4+0.8*(n===1?0.5:i/(n-1)),rev:0.3,pri:true});
-       this._tone({f:f*2,t:t+i*0.03,dur:0.1,type:"triangle",vol:0.04,attack:0.003});}
+       this._tone({f:f,t:t+i*0.019,dur:0.14,type:"sine",vol:0.062,attack:0.003,
+         pan:-0.4+0.8*(n===1?0.5:i/(n-1)),rev:0.22,pri:true});
+       this._tone({f:f*2,t:t+i*0.019,dur:0.08,type:"triangle",vol:0.024,attack:0.003});}
    }
    else if(kind==="laser"){ /* 放出：うねり＋掃射＋和音の刺し。本数で豪華に */
      var c=Math.max(1,Math.min(10,opt.count||1));
@@ -2482,10 +2583,10 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
      for(var b2=0;b2<6;b2++)
        this._bell(S[9-b2]*tr,t+0.35+b2*0.09,0.09,0.7,0.4-0.16*b2);
    }
-   else if(kind==="impact"){ /* 着弾：金属の芯＋衝撃。多発時は音量を割り音程を上げる */
-     var sc=this._crowd(this._hitTimes,150,7);
+   else if(kind==="impact"){ /* 着弾（従来合成・候補未生成時と現行比較用） */
+     var sc=opt._sc!==undefined?opt._sc:this._crowd(this._hitTimes,150,8);
      if(!sc)return;
-     var recent=this._hitTimes.length;
+     var recent=opt._recent!==undefined?opt._recent:this._hitTimes.length;
      var mf=540*Math.pow(2,Math.min(9,recent+(opt.n||1)*0.4)/12);
      var v=(opt.max?0.2:0.155)*sc;
      this._tone({f:mf,t:t,dur:0.13,type:"square",vol:v*0.55,attack:0.002,pan:pan,
@@ -2496,8 +2597,8 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
      this._thump(t,(opt.max?0.34:0.22)*sc,195,68,0.24,null,pan);
      if(opt.max)this._bell(S[5+Math.min(5,recent)]*tr,t+0.015,0.1*sc,0.5,pan);
    }
-   else if(kind==="kill"){ /* 敵破壊：爆発＋破片の鈴。大きさとロック数で豪華に */
-     var ks=this._crowd(this._killTimes,160,opt.big?3:5);
+   else if(kind==="kill"){ /* 敵破壊（従来合成・候補未生成時と現行比較用） */
+     var ks=opt._ks!==undefined?opt._ks:this._crowd(this._killTimes,160,opt.big?3:6);
      if(!ks&&!opt.big)return;
      var kv=opt.big?0.6:opt.zako?0.24:0.38;
      if(opt.big)this.duck(0.5,0.8);
@@ -2514,7 +2615,7 @@ var AudioSys={ctx:null,master:null,bgmGain:null,seGain:null,seRev:null,analyser:
        this._choir(t+0.05,opt.big?0.07:0.045,opt.big?1.3:0.8,293.66*tr);
    }
    else if(kind==="boom"){ /* 汎用爆発（ボス燃焼など） */
-     if(!this._gate("boom",90))return;
+     if(!opt._boomGate&&!this._gate("boom",90))return;
      this._noiseHit({t:t,dur:0.5,vol:0.4,filter:"lowpass",cutoff:3000,
        cutoff2:240,attack:0.004,pan:pan,rev:0.4});
      this._thump(t,0.6,160,42,0.6,null,pan);
@@ -3092,9 +3193,17 @@ var BgmLab={mode:"ps2",buffers:{},stats:{},rendering:null,src:null,fade:null,
       lim.threshold.value=-5;lim.knee.value=2;lim.ratio.value=14;
       lim.attack.value=0.002;lim.release.value=0.18;
       var an=ctx.createAnalyser();an.fftSize=2048;
-      lim.connect(an);an.connect(ctx.destination);
-      this.chain={lim:lim,analyser:an};}
+      var duckGain=ctx.createGain();duckGain.gain.value=1;
+      duckGain.connect(lim);lim.connect(an);an.connect(ctx.destination);
+      this.chain={lim:duckGain,analyser:an,duckGain:duckGain};}
     return ctx;},
+  duck:function(amount,dur){if(!this.chain||!AudioSys.ctx)return;
+    var t=AudioSys.ctx.currentTime,g=this.chain.duckGain.gain,total=dur||0.6;
+    var hold=Math.min(0.16,total*0.28);
+    g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);
+    g.linearRampToValueAtTime(amount===undefined?0.4:amount,t+0.012);
+    g.setValueAtTime(amount===undefined?0.4:amount,t+0.012+hold);
+    g.setTargetAtTime(1,t+0.012+hold,Math.max(0.05,(total-hold)/3));},
   startSource:function(mode,offset,fadeIn){var ctx=AudioSys.ctx;
     var src=ctx.createBufferSource();src.buffer=this.buffers[mode];src.loop=true;
     var norm=ctx.createGain();norm.gain.value=this.stats[mode].gain;
@@ -3170,6 +3279,595 @@ $("bgmLabPlay").onclick=function(){
   BgmLab.play().then(function(ok){
     if(ok===false)st.textContent="この環境では再生できません";});};
 BgmLab.ui();
+
+/* ===== サウンドテスト（v37）：放出・着弾・爆発を主役にしたSE候補 =====
+   設計の定石として、各音を「アタック（0〜20msの刺し）／ボディ（中域の
+   質量・素材感）／テール（鈴・破片・残響）」に分け、帯域ごとに役割を
+   分担させる。重さはピッチ落下で出し、低音は倍音を足してスマホ
+   スピーカーでも聞こえるようにする。ボディだけ軽くサチュレーションし、
+   残響はアタックをぼかさないよう後段へ回す。
+   候補は OfflineAudioContext で事前レンダリングし、分類ごとに
+   100ms最大RMS（音量感）とピークを測定して揃える。本編は暫定採用案を
+   同じバッファで鳴らし、本数・大きさ・同時発音で変奏する。 */
+var SfxLab={
+ SCALE:[587.33,622.25,783.99,880,932.33,1174.66,1244.51,1567.98,1760,1864.66,2349.32,2489.02,3135.96],
+ buffers:{},stats:{},pending:{},selected:{release:"r1",impact:"i1",explosion:"e1",
+   maxready:"m1",cutin:"c1"},
+ bgmOverlay:false,bgmByLab:false,_allPromise:null,_built:false,_playToken:0,
+ CATS:[
+  {id:"release",title:"放出",sub:"RELEASE",target:0.3,peakCap:0.92,
+   desc:"指を離した瞬間の気持ちよさ。最初の刺し、広がる掃射、鈴の音程で「放った」と分かる案を比べます。",
+   legacyLabel:"現行（6本）",legacyKind:"laser",legacyOpt:{count:6},
+   items:[
+    {id:"r1",code:"R1",name:"結界解放・本命",aim:"刺し＋重い芯＋鈴の三音。耳に残る定番狙い",dur:0.92,provisional:true,
+     cfg:{drive:2.4,crack:0.52,weight:0.62,weightF:205,zap:0.34,zapF:1900,whoosh:0.42,motif:[2,4,6],bell:0.17,chord:0.16,debris:5}},
+    {id:"r2",code:"R2",name:"雷鳴レーザー",aim:"FMの電撃と破裂音で鋭く、攻撃的に",dur:0.82,
+     cfg:{drive:3.2,crack:0.64,weight:0.55,weightF:175,zap:0.5,zapF:2650,whoosh:0.3,motif:[0,2,4],bell:0.08,chord:0.1,debris:9,thunder:true}},
+    {id:"r3",code:"R3",name:"鈴の散弾",aim:"鈴の駆け上がりと空気感で、清らかに派手",dur:1.02,
+     cfg:{drive:1.5,crack:0.36,weight:0.4,weightF:190,zap:0.18,zapF:1500,whoosh:0.52,motif:[4,6,8,9],bell:0.25,chord:0.12,debris:10}},
+    {id:"r4",code:"R4",name:"大太鼓ブースト",aim:"太鼓の一打と低音で、腹に来る放出",dur:1.05,
+     cfg:{drive:2,crack:0.44,weight:0.74,weightF:150,zap:0.15,zapF:1200,whoosh:0.34,motif:[0,2,4],bell:0.12,chord:0.22,debris:4,taiko:true}},
+    {id:"r5",code:"R5",name:"逆巻きチャージ",aim:"短く溜めてから弾ける、緩急のある案",dur:1.08,
+     cfg:{drive:2.6,crack:0.56,weight:0.62,weightF:198,zap:0.4,zapF:2100,whoosh:0.56,motif:[2,4,7],bell:0.15,chord:0.15,debris:6,riser:true}},
+    {id:"r6",code:"R6",name:"アーケードFM",aim:"短く硬いFMと矩形波。レトロSTGの手応え",dur:0.64,
+     cfg:{drive:3.8,crack:0.46,weight:0.46,weightF:185,zap:0.44,zapF:1750,whoosh:0.2,motif:[4,6,8],bell:0.1,chord:0.08,debris:3,retro:true}}
+   ]},
+  {id:"impact",title:"着弾",sub:"IMPACT",target:0.285,peakCap:0.9,
+   desc:"レーザーが刺さった瞬間。連打してもうるさくならず、一発ごとに芯が残る案を比べます。",
+   legacyLabel:"現行",legacyKind:"impact",legacyOpt:{x:270,n:6},
+   items:[
+    {id:"i1",code:"I1",name:"金剛打撃・本命",aim:"金属の芯＋重い落下＋鈴の余韻",dur:0.56,provisional:true,
+     cfg:{drive:2.6,crack:0.58,weight:0.58,weightF:255,metalF:760,metal:0.34,noise:0.42,bell:0.18}},
+    {id:"i2",code:"I2",name:"ガラス破砕",aim:"高域の破片が散る、鋭く軽い直撃",dur:0.72,
+     cfg:{drive:1.6,crack:0.52,weight:0.34,weightF:230,metalF:1250,metal:0.28,noise:0.3,bell:0.22,glass:true}},
+    {id:"i3",code:"I3",name:"太鼓ドン",aim:"皮と木の打撃。和風で丸く重い",dur:0.62,
+     cfg:{drive:2,crack:0.42,weight:0.7,weightF:175,metalF:420,metal:0.18,noise:0.34,bell:0.08,taiko:true}},
+    {id:"i4",code:"I4",name:"プラズマ炸裂",aim:"電撃のFMと crackle で、焼き切る感じ",dur:0.52,
+     cfg:{drive:3.4,crack:0.54,weight:0.44,weightF:220,metalF:980,metal:0.3,noise:0.38,bell:0.06,zap:0.44}},
+    {id:"i5",code:"I5",name:"鈴の直撃",aim:"鈴そのものが鳴る、旋律に残る着弾",dur:0.82,
+     cfg:{drive:1.4,crack:0.32,weight:0.38,weightF:210,metalF:587,metal:0.22,noise:0.2,bell:0.36}},
+    {id:"i6",code:"I6",name:"重砲インパクト",aim:"映画的な一撃。強いが連打向きか要確認",dur:0.86,
+     cfg:{drive:2.8,crack:0.64,weight:0.8,weightF:205,metalF:540,metal:0.3,noise:0.56,bell:0.12}}
+   ]},
+  {id:"explosion",title:"爆発（敵破壊）",sub:"EXPLOSION",target:0.32,peakCap:0.94,
+   desc:"倒した報酬の音。破裂の頭、膨らむボディ、破片と余韻で大きさを伝えます。",
+   legacyLabel:"現行（雑魚）",legacyKind:"kill",legacyOpt:{x:270,zako:true},
+   items:[
+    {id:"e1",code:"E1",name:"浄化爆発・本命",aim:"破裂＋重い膨らみ＋鈴の破片。報酬感重視",dur:1.16,provisional:true,
+     cfg:{drive:2.7,crack:0.64,weight:0.74,weightF:190,noise:0.68,debris:9,bell:0.17,chord:0.15,secondary:0.36}},
+    {id:"e2",code:"E2",name:"火薬庫",aim:"ノイズと地鳴り中心。生々しく大きい",dur:1.36,
+     cfg:{drive:2.2,crack:0.56,weight:0.7,weightF:165,noise:0.8,debris:15,bell:0.05,chord:0.04,secondary:0.52}},
+    {id:"e3",code:"E3",name:"鈴の破片",aim:"爆発の後で鈴が散る、浄化らしい余韻",dur:1.22,
+     cfg:{drive:1.8,crack:0.5,weight:0.54,weightF:185,noise:0.52,debris:12,bell:0.27,chord:0.17,secondary:0.24}},
+    {id:"e4",code:"E4",name:"雷爆",aim:"電撃と雷鳴。鋭さと重さを両立",dur:1.06,
+     cfg:{drive:3.6,crack:0.68,weight:0.62,weightF:180,noise:0.56,debris:8,bell:0.07,chord:0.08,secondary:0.3,thunder:true}},
+    {id:"e5",code:"E5",name:"大太鼓崩壊",aim:"太鼓の連打と破片で、祭りのように崩れる",dur:1.26,
+     cfg:{drive:2.3,crack:0.52,weight:0.76,weightF:158,noise:0.54,debris:10,bell:0.1,chord:0.1,secondary:0.34,taiko:true}},
+    {id:"e6",code:"E6",name:"アーケード爆発",aim:"短く硬いノイズと矩形波。連鎖向き",dur:0.82,
+     cfg:{drive:4,crack:0.56,weight:0.56,weightF:175,noise:0.64,debris:6,bell:0.08,chord:0.06,secondary:0.2,retro:true}}
+   ]},
+  {id:"maxready",title:"ゲージMAX",sub:"MAX READY",target:0.27,peakCap:0.9,
+   desc:"満ちた合図。放出への期待が跳ね上がる案を比べます。",
+   legacyLabel:"現行",legacyKind:"maxready",legacyOpt:{},
+   items:[
+    {id:"m1",code:"M1",name:"満ちる鈴・本命",aim:"鈴が駆け上がり、和音で満ちる",dur:0.98,provisional:true,cfg:{mode:"bells",drive:1.8}},
+    {id:"m2",code:"M2",name:"結界起動",aim:"溜めから起動の一打。荘厳で重い",dur:1.16,cfg:{mode:"riser",drive:2.2}},
+    {id:"m3",code:"M3",name:"三連チャイム",aim:"短い旋律を繰り返す、覚えやすい合図",dur:0.92,cfg:{mode:"motif",drive:1.6}},
+    {id:"m4",code:"M4",name:"太鼓と鉦",aim:"祭囃子の高揚感でMAXを知らせる",dur:1.02,cfg:{mode:"matsuri",drive:2}}
+   ]},
+  {id:"cutin",title:"放出カットイン",sub:"CUT-IN",target:0.3,peakCap:0.93,
+   desc:"御神楽の見せ場。開幕の一打、溜め、二段目の解放まで含めた案を比べます。",
+   legacyLabel:"現行",legacyKind:"max",legacyOpt:{count:10},
+   items:[
+    {id:"c1",code:"C1",name:"御神楽・本命",aim:"大太鼓→溜め→鈴の滝→二段目の解放",dur:1.86,provisional:true,
+     cfg:{drive:2.5,crack:0.58,weight:0.74,bell:0.19,chord:0.2,second:0.56}},
+    {id:"c2",code:"C2",name:"雷神降臨",aim:"雷鳴とFMで、荒々しく神々しい",dur:1.72,
+     cfg:{drive:3.4,crack:0.66,weight:0.66,bell:0.1,chord:0.14,second:0.5,thunder:true}},
+    {id:"c3",code:"C3",name:"鈴の滝",aim:"鈴とクワイア中心。清らかな高揚",dur:1.92,
+     cfg:{drive:1.7,crack:0.42,weight:0.54,bell:0.28,chord:0.24,second:0.62}},
+    {id:"c4",code:"C4",name:"大太鼓祭囃子",aim:"太鼓と鉦の型で、祭りのように開く",dur:1.82,
+     cfg:{drive:2.2,crack:0.52,weight:0.78,bell:0.14,chord:0.15,second:0.58,taiko:true}}
+   ]}
+ ],
+ cat:function(id){for(var i=0;i<this.CATS.length;i++)if(this.CATS[i].id===id)return this.CATS[i];return null;},
+ item:function(catId,itemId){var c=this.cat(catId);if(!c)return null;
+   for(var i=0;i<c.items.length;i++)if(c.items[i].id===itemId)return c.items[i];return null;},
+ provisional:function(catId){var c=this.cat(catId);
+   for(var i=0;i<c.items.length;i++)if(c.items[i].provisional)return c.items[i];
+   return c.items[0];},
+ key:function(catId,itemId){return catId+":"+itemId;},
+ rng:function(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;
+   var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+   return((t^t>>>14)>>>0)/4294967296;};},
+ seedFor:function(s){var h=2166136261;for(var i=0;i<s.length;i++){
+   h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;},
+ /* --- オフライン合成の部品 --- */
+ makeBus:function(ctx,drive,rng){
+   var comp=ctx.createDynamicsCompressor();
+   comp.threshold.value=-13;comp.knee.value=8;comp.ratio.value=3;
+   comp.attack.value=0.003;comp.release.value=0.13;comp.connect(ctx.destination);
+   var pres=ctx.createBiquadFilter();pres.type="peaking";
+   pres.frequency.value=3200;pres.Q.value=0.65;pres.gain.value=2.2;pres.connect(comp);
+   var hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=30;
+   hp.connect(pres);
+   var dry=ctx.createGain();dry.connect(hp);
+   /* ボディだけサチュレーション：倍音を増やし、小型スピーカーでも芯を残す */
+   var bodyIn=ctx.createGain();bodyIn.gain.value=drive||2;
+   var shaper=ctx.createWaveShaper(),curve=new Float32Array(1024);
+   for(var i=0;i<1024;i++){var x=i/512-1;
+     curve[i]=Math.tanh(1.65*x)/Math.tanh(1.65);}
+   shaper.curve=curve;shaper.oversample="2x";
+   var bodyLp=ctx.createBiquadFilter();bodyLp.type="lowpass";bodyLp.frequency.value=7200;
+   var bodyOut=ctx.createGain();bodyOut.gain.value=0.72;
+   bodyIn.connect(shaper);shaper.connect(bodyLp);bodyLp.connect(bodyOut);bodyOut.connect(hp);
+   var air=ctx.createBiquadFilter();air.type="highpass";air.frequency.value=1600;air.connect(hp);
+   /* 残響：暗めに返してアタックをぼかさない */
+   var rev=ctx.createConvolver(),len=Math.floor(ctx.sampleRate*1.65);
+   var ib=ctx.createBuffer(2,len,ctx.sampleRate);
+   for(var ch=0;ch<2;ch++){var d=ib.getChannelData(ch);
+     for(var j=0;j<len;j++)d[j]=(rng()*2-1)*Math.pow(1-j/len,2.7);}
+   rev.buffer=ib;
+   var revLp=ctx.createBiquadFilter();revLp.type="lowpass";revLp.frequency.value=4300;
+   var revG=ctx.createGain();revG.gain.value=0.34;
+   rev.connect(revLp);revLp.connect(revG);revG.connect(hp);
+   var echo=ctx.createDelay(0.5);echo.delayTime.value=0.115;
+   var echoLp=ctx.createBiquadFilter();echoLp.type="lowpass";echoLp.frequency.value=3600;
+   var fb=ctx.createGain();fb.gain.value=0.3;
+   var echoG=ctx.createGain();echoG.gain.value=0.2;
+   echo.connect(echoLp);echoLp.connect(fb);fb.connect(echo);
+   echo.connect(echoG);echoG.connect(hp);
+   return{dry:dry,body:bodyIn,air:air,rev:rev,echo:echo};},
+ synth:function(ctx,bus,rng){var self=this;
+   var nb=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),nd=nb.getChannelData(0);
+   for(var i=0;i<nd.length;i++)nd[i]=rng()*2-1;
+   function destOf(name){return bus[name]||bus.dry;}
+   function panNode(dest,pan,pan2,t,dur){
+     if(!pan&&!pan2)return dest;
+     var p=ctx.createStereoPanner();
+     p.pan.setValueAtTime(Math.max(-0.85,Math.min(0.85,pan||0)),t);
+     if(pan2!==undefined)p.pan.linearRampToValueAtTime(
+       Math.max(-0.85,Math.min(0.85,pan2)),t+dur);
+     p.connect(dest);return p;}
+   function env(t,vol,dur,shape){var g=ctx.createGain(),a=0.002;
+     g.gain.setValueAtTime(0,t);
+     if(shape==="swell"){
+       g.gain.linearRampToValueAtTime(vol,t+dur*0.72);
+       g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+     }else if(shape==="punch"){
+       g.gain.linearRampToValueAtTime(vol,t+a);
+       g.gain.exponentialRampToValueAtTime(Math.max(0.001,vol*0.58),t+Math.min(0.035,dur*0.3));
+       g.gain.exponentialRampToValueAtTime(Math.max(0.001,vol*0.3),t+Math.min(0.13,dur*0.62));
+       g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+     }else if(shape==="tail"){
+       g.gain.linearRampToValueAtTime(vol,t+0.012);
+       g.gain.setValueAtTime(vol*0.72,Math.max(t+0.012,t+dur*0.45));
+       g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+     }else{
+       g.gain.linearRampToValueAtTime(vol,t+a);
+       g.gain.exponentialRampToValueAtTime(0.0008,t+dur);}
+     return g;}
+   function chain(head,g,o,t,dur){
+     head.connect(g);g.connect(panNode(destOf(o.dest),o.pan,o.pan2,t,dur));
+     if(o.rev){var sg=ctx.createGain();sg.gain.value=o.rev;g.connect(sg);sg.connect(bus.rev);}
+     if(o.echo){var eg=ctx.createGain();eg.gain.value=o.echo;g.connect(eg);eg.connect(bus.echo);}}
+   function filterNode(o,t,dur){if(!o.filter)return null;
+     var f=ctx.createBiquadFilter();f.type=o.filter;
+     f.frequency.setValueAtTime(o.cutoff||4000,t);
+     if(o.cutoff2)f.frequency.exponentialRampToValueAtTime(
+       Math.max(30,o.cutoff2),t+dur);
+     f.Q.value=o.q||0.7;return f;}
+   var A={rng:rng,bus:bus,
+    osc:function(o){var t=o.t||0,dur=o.dur||0.3;
+      var osc=ctx.createOscillator();osc.type=o.type||"sine";
+      osc.frequency.setValueAtTime(o.f,t);
+      if(o.f2)osc.frequency.exponentialRampToValueAtTime(
+        Math.max(24,o.f2),t+(o.glideT||dur));
+      if(o.detune)osc.detune.value=o.detune;
+      var g=env(t,o.vol,dur,o.shape),f=filterNode(o,t,dur),head=osc;
+      if(f){osc.connect(f);head=f;}
+      chain(head,g,o,t,dur);osc.start(t);osc.stop(t+dur+0.05);},
+    noise:function(o){var t=o.t||0,dur=o.dur||0.2;
+      var s=ctx.createBufferSource();s.buffer=nb;s.loop=true;
+      s.playbackRate.value=o.rate||1;
+      var g=env(t,o.vol,dur,o.shape),f=filterNode(
+        {filter:o.filter||"highpass",cutoff:o.cutoff||6000,
+         cutoff2:o.cutoff2,q:o.q},t,dur);
+      s.connect(f);chain(f,g,o,t,dur);
+      s.start(t,rng()*1.2);s.stop(t+dur+0.05);},
+    fm:function(o){var t=o.t||0,dur=o.dur||0.3;
+      var car=ctx.createOscillator();car.type=o.type||"sine";
+      car.frequency.setValueAtTime(o.f,t);
+      if(o.f2)car.frequency.exponentialRampToValueAtTime(Math.max(24,o.f2),t+dur);
+      var mod=ctx.createOscillator();mod.type="sine";
+      mod.frequency.setValueAtTime(o.f*(o.ratio||1.5),t);
+      if(o.f2)mod.frequency.exponentialRampToValueAtTime(
+        Math.max(24,o.f2*(o.ratio||1.5)),t+dur);
+      var mg=ctx.createGain();
+      mg.gain.setValueAtTime(o.f*(o.index||2.4),t);
+      mg.gain.exponentialRampToValueAtTime(
+        Math.max(1,o.f*(o.index2===undefined?0.25:o.index2)),t+dur);
+      mod.connect(mg);mg.connect(car.frequency);
+      var g=env(t,o.vol,dur,o.shape),f=filterNode(o,t,dur),head=car;
+      if(f){car.connect(f);head=f;}
+      chain(head,g,o,t,dur);
+      car.start(t);mod.start(t);car.stop(t+dur+0.05);mod.stop(t+dur+0.05);},
+    bell:function(f,t,vol,dur,pan){
+      A.osc({f:f,t:t,dur:dur,vol:vol,pan:pan,shape:"tail",rev:0.42,echo:0.12});
+      A.osc({f:f*2.76,t:t,dur:dur*0.55,vol:vol*0.34,pan:pan,dest:"air"});
+      A.osc({f:f*5.4,t:t,dur:dur*0.3,vol:vol*0.12,pan:pan,dest:"air"});
+      A.osc({f:f*8.9,t:t,dur:dur*0.16,vol:vol*0.045,pan:pan,dest:"air"});},
+    weight:function(t,vol,f0,f1,dur,pan){
+      /* 基音は乾いたまま、2・3倍音を歪ませて聴感の重さを補う */
+      A.osc({f:f0,f2:f1,t:t,dur:dur,vol:vol,pan:pan,shape:"punch",glideT:dur*0.55});
+      A.osc({type:"triangle",f:f0*2,f2:f1*2,t:t,dur:dur*0.82,vol:vol*0.42,
+        pan:pan,dest:"body",shape:"punch",glideT:dur*0.5,
+        filter:"lowpass",cutoff:1500,cutoff2:520});
+      A.osc({type:"sawtooth",f:f0*3,f2:f1*3,t:t,dur:dur*0.55,vol:vol*0.16,
+        pan:pan,dest:"body",shape:"punch",glideT:dur*0.45,
+        filter:"lowpass",cutoff:2100,cutoff2:700});},
+    crack:function(t,vol,pan){
+      A.noise({t:t,dur:0.045,vol:vol,pan:pan,dest:"air",cutoff:1900,shape:"hit"});
+      A.noise({t:t,dur:0.025,vol:vol*0.72,pan:pan,dest:"air",cutoff:5200,shape:"hit"});
+      A.osc({f:1850,f2:520,t:t,dur:0.035,vol:vol*0.34,pan:pan,dest:"body",shape:"hit"});},
+    taiko:function(t,vol,pan){
+      A.weight(t,vol,168,52,0.48,pan||0);
+      A.noise({t:t,dur:0.08,vol:vol*0.34,pan:pan,dest:"body",
+        filter:"bandpass",cutoff:850,q:0.8,shape:"punch"});
+      A.noise({t:t,dur:0.03,vol:vol*0.3,pan:pan,dest:"air",cutoff:3200,shape:"hit"});},
+    whoosh:function(t,dur,vol,pan,pan2){
+      A.noise({t:t,dur:dur*0.48,vol:vol,pan:pan,pan2:0,dest:"body",
+        filter:"bandpass",cutoff:420,cutoff2:4300,q:1.5,shape:"swell",rev:0.25});
+      A.noise({t:t+dur*0.34,dur:dur*0.66,vol:vol*0.82,pan:0,pan2:pan2,dest:"air",
+        filter:"bandpass",cutoff:4300,cutoff2:760,q:1.2,shape:"tail",rev:0.35});},
+    chord:function(freqs,t,vol,dur){
+      freqs.forEach(function(f,i){
+        [-6,6].forEach(function(det){
+          A.osc({type:i<2?"triangle":"sawtooth",f:f,t:t,dur:dur,
+            vol:vol*(i<2?1:0.55),detune:det,dest:"body",shape:"tail",
+            filter:"lowpass",cutoff:2600,cutoff2:1100,rev:0.55});});});},
+    choir:function(freqs,t,vol,dur){
+      freqs.forEach(function(f){
+        [-8,8].forEach(function(det){
+          A.osc({type:"sawtooth",f:f,t:t,dur:dur,vol:vol,detune:det,
+            dest:"body",shape:"swell",filter:"bandpass",cutoff:820,q:0.55,rev:0.8});
+          A.osc({type:"sawtooth",f:f,t:t,dur:dur,vol:vol*0.55,detune:det,
+            dest:"body",shape:"swell",filter:"bandpass",cutoff:1280,q:0.7,rev:0.8});});});},
+    debris:function(t,n,vol,pan,spread){
+      for(var i=0;i<n;i++){
+        var dt=rng()*(spread||0.32),p=(pan||0)+(rng()*2-1)*0.45;
+        var f=1400+rng()*4200;
+        A.noise({t:t+dt,dur:0.035+rng()*0.06,vol:vol*(0.45+rng()*0.55),pan:p,
+          dest:"air",filter:"bandpass",cutoff:f,q:2.2,shape:"hit",rev:0.3});
+        if(i%3===0)A.bell(self.SCALE[4+Math.floor(rng()*6)],t+dt,
+          vol*0.55,0.42,p);}},
+    crackle:function(t,n,vol,spread){
+      for(var i=0;i<n;i++){
+        A.noise({t:t+rng()*(spread||0.3),dur:0.018+rng()*0.03,
+          vol:vol*(0.4+rng()*0.6),pan:(rng()*2-1)*0.55,dest:"air",
+          cutoff:2600+rng()*3600,shape:"hit"});}}
+   };
+   return A;},
+ /* --- 候補レシピ --- */
+ recipe:function(catId,item,A){var cfg=item.cfg,S=this.SCALE;
+   if(catId==="release"){
+     var t0=cfg.riser?0.16:0;
+     if(cfg.riser){
+       A.noise({t:0,dur:0.19,vol:0.34,dest:"body",filter:"bandpass",
+         cutoff:300,cutoff2:5200,q:2,shape:"swell",rev:0.3});
+       A.osc({f:220,f2:880,t:0,dur:0.18,vol:0.16,dest:"body",shape:"swell",rev:0.4});
+       [0,2,4].forEach(function(si,i){A.bell(S[si],i*0.045,0.07,0.35,-0.3+0.3*i);});}
+     if(cfg.taiko){A.taiko(t0,0.78,0);A.taiko(t0+0.19,0.36,0.12);}
+     A.crack(t0,cfg.crack,0);
+     A.weight(t0,cfg.weight,cfg.weightF,52,0.58,0);
+     A.fm({f:cfg.zapF,f2:cfg.zapF*0.16,t:t0,dur:0.44,vol:cfg.zap,ratio:1.5,
+       index:3.2,index2:0.35,dest:"body",shape:"punch",
+       filter:"lowpass",cutoff:6800,cutoff2:900});
+     A.osc({type:cfg.retro?"square":"sawtooth",f:cfg.zapF*0.5,f2:cfg.zapF*0.09,
+       t:t0,dur:0.38,vol:cfg.zap*0.55,dest:"body",shape:"punch",
+       filter:"lowpass",cutoff:5200,cutoff2:720});
+     A.whoosh(t0,0.62,cfg.whoosh,-0.55,0.55);
+     cfg.motif.forEach(function(si,i){
+       A.bell(S[si],t0+0.025+i*0.045,cfg.bell,0.62,-0.34+0.34*i);});
+     A.chord([293.66,440,587.33,783.99],t0+0.04,cfg.chord,0.68);
+     A.debris(t0+0.07,cfg.debris,0.09,0,0.3);
+     if(cfg.thunder)A.crackle(t0,14,0.16,0.34);
+     if(cfg.retro)[6,8,9,11].forEach(function(si,i){
+       A.osc({type:"square",f:S[si],t:t0+0.03+i*0.035,dur:0.11,vol:0.09,
+         pan:-0.3+0.2*i,dest:"body",shape:"hit",
+         filter:"lowpass",cutoff:4600});});
+   }else if(catId==="impact"){
+     A.crack(0,cfg.crack,0);
+     A.weight(0.004,cfg.weight,cfg.weightF,58,0.38,0);
+     A.fm({f:cfg.metalF,f2:cfg.metalF*0.72,t:0,dur:0.34,vol:cfg.metal,
+       ratio:2.76,index:2.6,index2:0.3,dest:"body",shape:"punch",
+       filter:"bandpass",cutoff:cfg.metalF*2.1,q:0.9,rev:0.3});
+     A.fm({f:cfg.metalF*1.5,f2:cfg.metalF*1.08,t:0.006,dur:0.24,
+       vol:cfg.metal*0.55,ratio:1.5,index:2,index2:0.25,dest:"air",shape:"punch"});
+     A.noise({t:0,dur:0.19,vol:cfg.noise,dest:"body",filter:"bandpass",
+       cutoff:3100,cutoff2:460,q:0.85,shape:"punch",rev:0.25});
+     A.bell(S[6],0.018,cfg.bell,0.58,0.08);
+     if(cfg.glass)A.debris(0.015,12,0.13,0,0.38);
+     if(cfg.taiko)A.taiko(0,0.72,0);
+     if(cfg.zap){
+       A.fm({f:2400,f2:240,t:0,dur:0.3,vol:cfg.zap,ratio:1.98,index:4,
+         index2:0.4,dest:"body",shape:"punch",filter:"lowpass",
+         cutoff:7200,cutoff2:800});
+       A.crackle(0,10,0.13,0.22);}
+   }else if(catId==="explosion"){
+     A.crack(0,cfg.crack,0);
+     A.weight(0.006,cfg.weight,cfg.weightF,38,0.78,0);
+     A.noise({t:0,dur:0.72,vol:cfg.noise,dest:"body",filter:"lowpass",
+       cutoff:5400,cutoff2:180,q:0.7,shape:"punch",rev:0.45});
+     A.noise({t:0.01,dur:0.5,vol:cfg.noise*0.62,dest:"body",filter:"bandpass",
+       cutoff:1050,cutoff2:240,q:0.8,shape:"punch",rev:0.35});
+     A.noise({t:0,dur:0.16,vol:cfg.noise*0.55,dest:"air",cutoff:2600,shape:"punch"});
+     if(cfg.secondary){
+       A.weight(0.22,cfg.secondary,150,44,0.5,0.1);
+       A.noise({t:0.22,dur:0.42,vol:cfg.secondary*0.72,dest:"body",
+         filter:"lowpass",cutoff:2600,cutoff2:220,shape:"punch",rev:0.4});}
+     A.debris(0.03,cfg.debris,0.13,0,0.55);
+     [4,6,8].forEach(function(si,i){
+       A.bell(S[si],0.04+i*0.055,cfg.bell,0.72,-0.3+0.3*i);});
+     A.chord([146.83,220,293.66,440],0.05,cfg.chord,0.9);
+     if(cfg.thunder){
+       A.fm({f:1900,f2:130,t:0,dur:0.52,vol:0.4,ratio:1.98,index:4.2,
+         index2:0.35,dest:"body",shape:"punch",filter:"lowpass",
+         cutoff:7000,cutoff2:620});
+       A.crackle(0,18,0.17,0.48);}
+     if(cfg.taiko){A.taiko(0,0.8,0);A.taiko(0.17,0.48,-0.18);A.taiko(0.34,0.34,0.18);}
+     if(cfg.retro)A.osc({type:"square",f:880,f2:82,t:0,dur:0.42,vol:0.24,
+       dest:"body",shape:"punch",filter:"lowpass",cutoff:3600,cutoff2:420});
+   }else if(catId==="maxready"){
+     if(cfg.mode==="bells"){
+       for(var i=0;i<8;i++)A.bell(S[i],i*0.045,0.18,0.72,-0.42+0.12*i);
+       A.weight(0,0.34,180,60,0.42,0);A.weight(0.36,0.46,165,50,0.58,0);
+       A.crack(0.36,0.34,0);
+       A.chord([293.66,440,587.33,880],0.36,0.16,0.62);
+       A.noise({t:0.36,dur:0.5,vol:0.16,dest:"air",cutoff:5600,shape:"tail",rev:0.5});
+     }else if(cfg.mode==="riser"){
+       A.noise({t:0,dur:0.48,vol:0.34,dest:"body",filter:"bandpass",
+         cutoff:280,cutoff2:5600,q:2.1,shape:"swell",rev:0.35});
+       A.osc({f:196,f2:784,t:0,dur:0.46,vol:0.17,dest:"body",shape:"swell",rev:0.45});
+       A.choir([293.66,440,587.33],0.08,0.09,0.92);
+       A.crack(0.44,0.46,0);A.weight(0.44,0.58,190,48,0.62,0);
+       [4,6,8,9].forEach(function(si,i){A.bell(S[si],0.44+i*0.04,0.16,0.66,-0.3+0.2*i);});
+     }else if(cfg.mode==="motif"){
+       [2,4,6,2,4,6,8,9].forEach(function(si,i){
+         A.bell(S[si],i*0.085,0.2,0.55,-0.36+0.1*i);
+         A.osc({type:"triangle",f:S[si]/2,t:i*0.085,dur:0.2,vol:0.1,
+           dest:"body",shape:"punch"});});
+       A.weight(0.6,0.42,175,54,0.5,0);
+       A.chord([293.66,440,783.99],0.6,0.14,0.55);
+     }else{
+       A.taiko(0,0.72,0);A.taiko(0.18,0.42,-0.2);A.taiko(0.36,0.58,0.2);
+       [0,0.18,0.36,0.54].forEach(function(tt,i){
+         A.osc({type:"square",f:5200,t:tt,dur:0.08,vol:0.07,pan:-0.25+0.16*i,
+           dest:"air",shape:"hit"});
+         A.bell(S[6+i],tt+0.02,0.13,0.5,-0.25+0.16*i);});
+       A.chord([293.66,440,587.33],0.54,0.15,0.55);
+       A.weight(0.54,0.5,170,50,0.55,0);
+     }
+   }else if(catId==="cutin"){
+     var sec=cfg.second||0.56;
+     if(cfg.taiko){A.taiko(0,0.86,0);A.taiko(0.18,0.5,-0.2);A.taiko(0.36,0.62,0.2);}
+     A.crack(0,cfg.crack,0);
+     A.weight(0,cfg.weight,172,40,0.82,0);
+     A.noise({t:0.02,dur:sec,vol:0.36,dest:"body",filter:"bandpass",
+       cutoff:300,cutoff2:5200,q:2,shape:"swell",rev:0.4});
+     A.osc({f:220,f2:880,t:0.02,dur:sec,vol:0.15,dest:"body",shape:"swell",rev:0.5});
+     A.choir([293.66,440,587.33,880],0.08,cfg.chord*0.55,1.55);
+     for(var k=0;k<9;k++)A.bell(S[Math.min(S.length-1,2+k)],0.1+k*0.055,
+       cfg.bell,0.82,-0.45+0.11*k);
+     A.crack(sec,cfg.crack*0.92,0);
+     A.weight(sec,cfg.weight*0.88,158,42,0.78,0);
+     A.fm({f:2100,f2:260,t:sec,dur:0.52,vol:0.36,ratio:1.5,index:3.4,
+       index2:0.35,dest:"body",shape:"punch",filter:"lowpass",
+       cutoff:7000,cutoff2:850});
+     A.whoosh(sec,0.72,0.42,-0.55,0.55);
+     A.chord([146.83,293.66,440,587.33,783.99],sec+0.03,cfg.chord,1.05);
+     A.debris(sec+0.04,8,0.1,0,0.45);
+     if(cfg.thunder)A.crackle(0,22,0.18,0.72);
+   }},
+ analyze:function(buf,cat){
+   var sr=buf.sampleRate,len=buf.length,peak=0,sum=0;
+   var prefix=new Float64Array(len+1);
+   var d0=buf.getChannelData(0),d1=buf.numberOfChannels>1?buf.getChannelData(1):d0;
+   for(var i=0;i<len;i++){
+     var a=Math.max(Math.abs(d0[i]),Math.abs(d1[i]));
+     if(a>peak)peak=a;
+     var p=(d0[i]*d0[i]+d1[i]*d1[i])*0.5;sum+=p;prefix[i+1]=prefix[i]+p;}
+   var win=Math.min(len,Math.floor(sr*0.1)),maxAvg=0;
+   for(var j=0;j+win<=len;j+=Math.floor(sr*0.005)){
+     var avg=(prefix[j+win]-prefix[j])/win;
+     if(avg>maxAvg)maxAvg=avg;}
+   var maxRms=Math.sqrt(maxAvg),rms=Math.sqrt(sum/len);
+   var gain=Math.min(cat.target/Math.max(0.0001,maxRms),
+     cat.peakCap/Math.max(0.0001,peak));
+   return{gain:gain,peak:peak*gain,maxRms:maxRms*gain,rms:rms*gain,
+     crest:(peak*gain)/Math.max(0.0001,maxRms*gain),dur:buf.duration};},
+ prepare:function(catId,itemId){
+   var key=this.key(catId,itemId),self=this;
+   if(this.buffers[key])return Promise.resolve(this.stats[key]);
+   if(this.pending[key])return this.pending[key];
+   if(!window.OfflineAudioContext)return Promise.resolve(null);
+   var cat=this.cat(catId),item=this.item(catId,itemId);
+   if(!cat||!item)return Promise.resolve(null);
+   var sr=44100,rng=this.rng(this.seedFor(key));
+   var oc=new OfflineAudioContext(2,Math.ceil(sr*item.dur),sr);
+   var bus=this.makeBus(oc,item.cfg.drive||2,rng);
+   this.recipe(catId,item,this.synth(oc,bus,rng));
+   this.pending[key]=oc.startRendering().then(function(buf){
+     delete self.pending[key];
+     self.buffers[key]=buf;
+     self.stats[key]=self.analyze(buf,cat);
+     self.updateButton(catId,itemId);self.updateStatusCount();
+     return self.stats[key];},function(){delete self.pending[key];return null;});
+   return this.pending[key];},
+ prepareDefaults:function(){var self=this,chain=Promise.resolve();
+   this.CATS.forEach(function(cat){
+     chain=chain.then(function(){
+       return self.prepare(cat.id,self.provisional(cat.id).id);});});
+   return chain;},
+ prepareAll:function(){if(this._allPromise)return this._allPromise;
+   var self=this,chain=this.prepareDefaults();
+   this.CATS.forEach(function(cat){cat.items.forEach(function(item){
+     chain=chain.then(function(){return self.prepare(cat.id,item.id);});});});
+   this._allPromise=chain.then(function(){self.updateStatusCount(true);});
+   return this._allPromise;},
+ renderedCount:function(){return Object.keys(this.buffers).length;},
+ totalCount:function(){var n=0;this.CATS.forEach(function(c){n+=c.items.length;});return n;},
+ playBuffer:function(catId,itemId,opt){opt=opt||{};
+   var key=this.key(catId,itemId),buf=this.buffers[key],st=this.stats[key];
+   if(!buf||!st||!AudioSys.ctx)return false;
+   var ctx=AudioSys.ctx,t=opt.when||ctx.currentTime;
+   var src=ctx.createBufferSource();src.buffer=buf;
+   src.playbackRate.value=opt.rate||1;
+   var g=ctx.createGain();g.gain.value=st.gain*(opt.gain||1);
+   var head=g;
+   if(opt.pan&&ctx.createStereoPanner){
+     var p=ctx.createStereoPanner();
+     p.pan.value=Math.max(-0.8,Math.min(0.8,opt.pan));
+     g.connect(p);head=p;}
+   src.connect(g);head.connect(AudioSys.seGain);
+   src.start(t);
+   if(opt.mark!==false)this.markPlaying(catId,itemId,
+     buf.duration/(opt.rate||1),Math.max(0,(t-ctx.currentTime)*1000));
+   return true;},
+ playMain:function(catId,opt){
+   var item=this.provisional(catId),key=this.key(catId,item.id);
+   if(!this.buffers[key]){this.prepare(catId,item.id);return false;}
+   opt=opt||{};
+   if(opt.delay)opt.when=AudioSys.ctx.currentTime+opt.delay;
+   opt.mark=false;
+   return this.playBuffer(catId,item.id,opt);},
+ playCandidate:function(catId,itemId,opt){opt=opt||{};var self=this;
+   AudioSys.init();if(!AudioSys.ctx)return Promise.resolve(false);
+   this.selected[catId]=itemId;this.refreshSelection();
+   var item=this.item(catId,itemId);
+   this.setStatus(item.code+" "+item.name+" を生成しています…");
+   return this.prepare(catId,itemId).then(function(st){
+     if(!st){self.setStatus("この環境では候補を生成できませんでした");return false;}
+     if(self.bgmOverlay&&BgmLab.playing)
+       BgmLab.duck(catId==="cutin"?0.3:catId==="explosion"?0.45:0.55,
+         catId==="cutin"?1.3:0.65);
+     self.playBuffer(catId,itemId,opt);
+     self.setStatus(item.code+" "+item.name+" ― 音量感RMS "+
+       st.maxRms.toFixed(3)+"／ピーク "+st.peak.toFixed(2)+
+       (item.provisional?"（暫定採用）":""));
+     return true;});},
+ playLegacy:function(catId){var cat=this.cat(catId),self=this;
+   AudioSys.init();if(!AudioSys.ctx)return;
+   if(catId==="impact")AudioSys._hitTimes=[];
+   if(catId==="explosion")AudioSys._killTimes=[];
+   if(this.bgmOverlay&&BgmLab.playing)BgmLab.duck(0.5,0.65);
+   var opt={};Object.keys(cat.legacyOpt).forEach(function(k){opt[k]=cat.legacyOpt[k];});
+   opt.forceLegacy=true;AudioSys.se(cat.legacyKind,opt);
+   this.setStatus(cat.title+" ― 現行音（比較用）");},
+ combo:function(stress){var self=this;
+   AudioSys.init();if(!AudioSys.ctx)return Promise.resolve(false);
+   this.setStatus(stress?"多重ヒットを生成しています…":"一連の流れを生成しています…");
+   return Promise.all([
+     this.prepare("release",this.selected.release),
+     this.prepare("impact",this.selected.impact),
+     this.prepare("explosion",this.selected.explosion)
+   ]).then(function(){
+     var t=AudioSys.ctx.currentTime+0.04;
+     if(self.bgmOverlay&&BgmLab.playing)BgmLab.duck(0.34,stress?1.5:1.05);
+     self.playBuffer("release",self.selected.release,{when:t,gain:1.05});
+     if(!stress){
+       self.playBuffer("impact",self.selected.impact,{when:t+0.48,gain:0.98,pan:-0.18});
+       self.playBuffer("explosion",self.selected.explosion,{when:t+0.6,gain:1.02,pan:-0.1});
+       self.setStatus("放出→着弾→爆発 ― 選択中の候補で再生");
+     }else{
+       for(var i=0;i<6;i++)
+         self.playBuffer("impact",self.selected.impact,
+           {when:t+0.45+i*0.07,gain:0.92/Math.sqrt(i+1),
+            rate:1+i*0.025,pan:-0.45+0.18*i,mark:i===0});
+       for(var j=0;j<3;j++)
+         self.playBuffer("explosion",self.selected.explosion,
+           {when:t+0.92+j*0.15,gain:0.95/Math.sqrt(j+1),
+            rate:1.08-j*0.1,pan:-0.3+0.3*j,mark:j===0});
+       self.setStatus("多重ヒット ― 着弾6連打＋爆発3連発（音量を割って整理）");
+     }
+     return true;});},
+ /* --- UI --- */
+ setStatus:function(text){var el=$("sfxLabStatus");if(el)el.textContent=text;},
+ updateStatusCount:function(done){
+   var n=this.renderedCount(),total=this.totalCount();
+   if(done||n>=total)this.setStatus("候補 "+total+"案を生成済み ― タップで単発再生します");
+   else if(n>0)this.setStatus("候補を生成中… "+n+" / "+total+"案");},
+ button:function(catId,itemId){
+   return document.querySelector('.sfxCand[data-cat="'+catId+'"][data-id="'+itemId+'"]');},
+ updateButton:function(catId,itemId){
+   var btn=this.button(catId,itemId),st=this.stats[this.key(catId,itemId)];
+   if(!btn||!st)return;
+   var el=btn.querySelector(".sfxStats");
+   if(el)el.textContent="音量感RMS "+st.maxRms.toFixed(3)+"／ピーク "+st.peak.toFixed(2);},
+ refreshSelection:function(){var self=this;
+   Array.prototype.forEach.call(document.querySelectorAll(".sfxCand"),function(btn){
+     var on=self.selected[btn.dataset.cat]===btn.dataset.id;
+     btn.classList.toggle("selected",on);
+     btn.setAttribute("aria-pressed",on?"true":"false");});},
+ markPlaying:function(catId,itemId,dur,delayMs){
+   var btn=this.button(catId,itemId);if(!btn)return;
+   var token=++this._playToken;btn.dataset.token=token;
+   setTimeout(function(){if(+btn.dataset.token===token)btn.classList.add("playing");},
+     delayMs||0);
+   setTimeout(function(){if(+btn.dataset.token===token)btn.classList.remove("playing");},
+     (delayMs||0)+dur*1000+80);},
+ build:function(){if(this._built)return;this._built=true;var self=this;
+   var host=$("sfxLabCats");if(!host)return;
+   host.innerHTML=this.CATS.map(function(cat){
+     return '<section class="sfxCat"><div class="sfxCatHead"><div class="sfxCatTitle">'+
+       cat.title+'<small>'+cat.sub+'</small></div>'+
+       '<button class="sfxLegacy" data-legacy="'+cat.id+'">'+cat.legacyLabel+'を聴く</button></div>'+
+       '<p class="sfxCatDesc">'+cat.desc+'</p><div class="sfxGrid">'+
+       cat.items.map(function(item){
+         return '<button class="sfxCand" data-cat="'+cat.id+'" data-id="'+item.id+
+           '" aria-pressed="false"><span class="sfxCandTop"><span class="sfxCode">'+
+           item.code+'</span>'+(item.provisional?'<span class="sfxBadge">暫定採用</span>':'')+
+           '</span><span class="sfxName">'+item.name+'</span><span class="sfxAim">'+
+           item.aim+'</span><span class="sfxStats">生成前 ― タップで再生</span></button>';
+       }).join("")+'</div></section>';}).join("");
+   host.addEventListener("click",function(e){
+     var legacy=e.target.closest("[data-legacy]");
+     if(legacy){self.playLegacy(legacy.dataset.legacy);return;}
+     var btn=e.target.closest(".sfxCand");
+     if(btn)self.playCandidate(btn.dataset.cat,btn.dataset.id);});
+   $("sfxCombo").onclick=function(){self.combo(false);};
+   $("sfxStress").onclick=function(){self.combo(true);};
+   $("sfxBgmToggle").onclick=function(){self.toggleBgm();};
+   this.refreshSelection();},
+ toggleBgm:function(){var btn=$("sfxBgmToggle");
+   if(!this.bgmOverlay){
+     this.bgmOverlay=true;
+     if(!BgmLab.playing&&!BgmLab.wantPlay){this.bgmByLab=true;BgmLab.play();}
+     else this.bgmByLab=false;
+     this.setStatus(BgmLab.playing?
+       "BGMと重ねて聴きます ― 候補の頭でBGMが一瞬引きます":
+       "BGMを生成しています… 生成が終わると候補と重なります");
+   }else{
+     this.bgmOverlay=false;
+     if(this.bgmByLab)BgmLab.stop();
+     this.bgmByLab=false;
+     this.setStatus("候補だけを単発再生します");
+   }
+   if(btn){btn.textContent="BGMと重ねる："+(this.bgmOverlay?"ON":"OFF");
+     btn.setAttribute("aria-pressed",this.bgmOverlay?"true":"false");}},
+ stopOverlay:function(){
+   if(this.bgmByLab&&typeof BgmLab!=="undefined")BgmLab.stop();
+   this.bgmOverlay=false;this.bgmByLab=false;
+   var btn=$("sfxBgmToggle");
+   if(btn){btn.textContent="BGMと重ねる：OFF";btn.setAttribute("aria-pressed","false");}},
+ onOpen:function(){this.build();this.prepareAll();},
+ info:function(){var stats={},k;
+   for(k in this.stats){var st=this.stats[k];
+     stats[k]={peak:+st.peak.toFixed(3),maxRms:+st.maxRms.toFixed(4),
+       rms:+st.rms.toFixed(4),gain:+st.gain.toFixed(3),dur:+st.dur.toFixed(2)};}
+   return{rendered:this.renderedCount(),total:this.totalCount(),
+     selected:this.selected,bgmOverlay:this.bgmOverlay,stats:stats};}
+};
+SfxLab.build();
 
 /* ===== ゲーム状態 ===== */
 var DIFF={novice:{spd:0.8,graze:103.75,auto:true},arcade:{spd:1,graze:82.5,auto:false},expert:{spd:1.15,graze:82.5,auto:false}}; /* 禊半径：v28で従来66/83の1.25倍。判定輪＝円形10分割ゲージの半径 */
@@ -6412,6 +7110,8 @@ $("btnSkipEnding").addEventListener("click",function(e){
 function show(id){["titleScr","resultScr","pauseScr","howtoScr","galleryScr","optionScr","memoScr"]
   .forEach(function(s){$(s).classList.toggle("on",s===id)});
   if(id!=="memoScr"&&typeof BgmLab!=="undefined")BgmLab.stop();
+  if(id!=="memoScr"&&typeof SfxLab!=="undefined")SfxLab.stopOverlay();
+  if(id==="memoScr"&&typeof SfxLab!=="undefined")SfxLab.onOpen();
   if(id==="titleScr")hideBossCutin();}
 function startStage(stage,at,carry,opts){opts=opts||{};
   return ensureStageAssets(stage,opts.cancelLabel||"戻る")
@@ -6546,6 +7246,9 @@ window.__kc={startStage:startStage,getG:function(){return G},
         shown:$("loading").classList.contains("on"),
         title:$("loadTitle").textContent,pct:$("loadPct").textContent}:null};},
   bgmLab:function(){return BgmLab.info();},
+  sfxLab:function(){return SfxLab.info();},
+  sfxPrepare:function(){return SfxLab.prepareAll().then(function(){return SfxLab.info();});},
+  sfxPlay:function(cat,id){return SfxLab.playCandidate(cat,id);},
   audioInfo:function(){return AudioSys.info();},
   audioPrepare:function(stage){return AudioSys.prepare(stage);},
   seTest:function(kind,opt){AudioSys.init();AudioSys.se(kind,opt||{});return AudioSys.info();},
