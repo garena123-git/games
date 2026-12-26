@@ -89,7 +89,7 @@ button{font-family:inherit;color:inherit}
  width:46px;height:36px;border:8px solid transparent;border-image:var(--plate-navy) 6% fill / 8px stretch;
  color:var(--paper);font-size:11px;cursor:pointer;padding:0}
 #btnPause:active{transform:translateX(-50%) scale(.94)}
-/* 絆ゲージ：勾玉アイコン＋銘板フレーム＋熱の色 */
+/* 霊力の文字表示：ゲージ本体は自機周りの円形10分割輪（canvas）。ここは勾玉＋ヒント文のみ */
 #gaugeWrap{position:absolute;left:100px;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding)));
  background:var(--panel-soft);border:12px solid transparent;
  border-image:var(--plate-indigo) 6% / 12px stretch;padding:2px 12px 7px 44px}
@@ -98,14 +98,6 @@ button{font-family:inherit;color:inherit}
 #gaugeLabel .gname{color:var(--gold2);font-family:var(--mincho)}
 #gaugeHint{color:#cfeeff}
 #gaugeWrap.max #gaugeHint{color:var(--gold)}
-#gauge{position:relative;height:21px;border:6px solid transparent;
- border-image:var(--plate-navy) 6% / 6px stretch;background:rgba(5,2,20,.68);overflow:hidden}
-#gauge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(5,2,20,.55) calc(10% - 2px) 10%)}
-#gaugeFill{height:100%;width:0%;background:linear-gradient(90deg,#2fb9e8,#aee6ff 45%,#ffb7d1 78%,var(--gold));transition:width .08s linear}
-#gaugeWrap.max #gauge{box-shadow:0 0 18px rgba(217,169,78,.9),0 0 40px rgba(217,169,78,.45);animation:gaugePulse .45s infinite alternate}
-@keyframes gaugePulse{from{filter:brightness(1)}to{filter:brightness(1.4)}}
-#gaugeWrap.kagura #gaugeFill{background:linear-gradient(90deg,var(--shu),var(--gold),#fff)}
-#gaugeTick{position:absolute;top:0;bottom:0;left:10%;width:3px;background:#fff;box-shadow:0 0 6px #fff;z-index:2}
 /* 大祓ボタン：鈴の画像そのものがボタン */
 .btn{pointer-events:auto;position:absolute;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding)));
  width:86px;padding:0;background:none;border:none;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
@@ -116,7 +108,7 @@ button{font-family:inherit;color:inherit}
 .btn .blabel small{font-family:var(--gothic);font-size:8px;font-weight:700;letter-spacing:.2em;color:var(--gold2)}
 #btnBomb{left:6px}
 .btn:active{transform:scale(.94)}
-@media (prefers-reduced-motion:reduce){#gaugeWrap.max #gauge{animation:none}#talkNext{animation:none}#talkPlayer.on{animation:none}}
+@media (prefers-reduced-motion:reduce){#talkNext{animation:none}#talkPlayer.on{animation:none}}
 /* 澪の吹き出し：和紙の銘板 */
 #navi{position:absolute;left:4px;bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding)));
  display:flex;align-items:flex-end;gap:0;pointer-events:none;max-width:74%;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
@@ -673,15 +665,12 @@ h1 .aka{color:#ff6a4a}
 #gaugeWrap{left:96px;right:20px;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding)));
  background:none;border:none;padding:0 0 0 34px}
 #gaugeIcon{left:0;bottom:-1px;height:34px}
-#gaugeLabel{font-size:9.5px;font-weight:700;letter-spacing:.22em;margin-bottom:7px;text-shadow:0 1px 5px #000,0 0 12px rgba(0,0,0,.85)}
+#gaugeLabel{font-size:9.5px;font-weight:700;letter-spacing:.22em;margin-bottom:0;text-shadow:0 1px 5px #000,0 0 12px rgba(0,0,0,.85)}
 #gaugeLabel .gname{color:rgba(243,221,171,.9)}
 #gaugeHint{color:rgba(247,239,221,.64);font-weight:500}
 #gaugeWrap.max #gaugeHint{color:var(--gold)}
-#gauge{height:4px;border:none;background:rgba(247,239,221,.16);overflow:visible}
-#gauge::after{display:none}
-#gaugeFill{transition:width .08s linear}
-#gaugeTick{top:-3px;bottom:auto;height:10px;left:10%;width:1px;background:rgba(255,255,255,.9)}
-#gaugeWrap.max #gauge{box-shadow:0 0 12px rgba(217,169,78,.85),0 0 28px rgba(217,169,78,.35)}
+#gaugeWrap.kagura #gaugeHint{color:#fff0c8}
+#gaugeWrap.max #gaugeIcon{filter:drop-shadow(0 0 10px rgba(232,182,76,.95))}
 .btn{bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding)));width:72px}
 .btn img{height:48px}
 .btn .blabel{margin-top:1px;font-size:11px;letter-spacing:.28em;text-indent:.28em}
@@ -1253,7 +1242,6 @@ h1 .aka{color:#ff6a4a}
   <button id="btnPause" aria-label="一時停止">❚❚</button>
   <div id="gaugeWrap"><img id="gaugeIcon" data-defer="img/ui-magatama.webp" alt="" aria-hidden="true">
     <div id="gaugeLabel"><span class="gname">霊力 ― 絆の熱</span><span id="gaugeHint">禊で溜まる</span></div>
-    <div id="gauge"><div id="gaugeFill"></div><div id="gaugeTick"></div></div>
   </div>
   <button class="btn" id="btnBomb" aria-label="大祓（ボム）"><img data-defer="img/ui-bell.webp" alt="" aria-hidden="true"><span class="blabel">大祓<small>BOMB</small></span></button>
   <div id="navi">
@@ -1344,9 +1332,9 @@ h1 .aka{color:#ff6a4a}
   <h2 class="howtoHead">基本操作</h2>
   <ol class="howtoSteps">
     <li><span class="hsNum">1</span><p><span class="hsTitle">ドラッグで移動</span> ― 触れている間ショットが出る</p></li>
-    <li><span class="hsNum">2</span><p><span class="hsTitle">禊（かすり）</span> ― 敵弾にかすって霊力を溜める。自機周りの<b>輪</b>が禊の判定</p></li>
+    <li><span class="hsNum">2</span><p><span class="hsTitle">禊（かすり）</span> ― 敵弾にかすって霊力を溜める。自機周りの<b>10分割の輪</b>が禊の判定で、そのままゲージ。1分割＝レーザー1本分</p></li>
     <li><span class="hsNum">3</span><p><span class="hsTitle">指を離して解放</span> ― 溜めた分だけホーミングレーザーが飛ぶ</p></li>
-    <li><span class="hsNum">4</span><p><span class="hsTitle">MAXで御神楽</span> ― 一定時間無敵＋爆風。<b>朱金の輪</b>がMAXの合図</p></li>
+    <li><span class="hsNum">4</span><p><span class="hsTitle">MAXで御神楽</span> ― 輪が全部<b>朱金</b>に満ちたらMAX。一定時間無敵＋爆風。無敵中は外側の<b>白金の輪</b>が残り時間</p></li>
     <li><span class="hsNum">5</span><p><span class="hsTitle">困ったら大祓（ボム）</span> ― 画面の弾を御霊星に変える</p></li>
   </ol>
   <section class="howtoScore">
@@ -1507,8 +1495,12 @@ h1 .aka{color:#ff6a4a}
   <div class="pageHead"><div><div class="pageEyebrow">MEMO</div><div class="pageTitle">メモ</div></div><button class="backBtn" data-back>戻る</button></div>
   <div class="pageBody">
     <div class="memoBlock">
-      <div class="memoVer">v27 ― 遊び方を「30秒で芯が分かる」形に</div>
+      <div class="memoVer">v28 ― 禊の輪を円形10分割ゲージに</div>
       <ul class="memoList">
+        <li>自機周りの判定輪そのものが霊力ゲージ：円形10分割（1分割＝レーザー1本＝10、半分＝禊1回分、溜まり際は勾玉の点）。上から時計回りに青→桃→金で満ちる。MAXは全分割朱金＋巴の3弧で明確に差別化</li>
+        <li>御神楽中は外側の白金の輪が無敵残り時間（3秒・1秒刻み・先端は鈴）、内側10分割でチャージ状況が同時に見える二層表現。大祓・復活等の無敵は水色の細い外輪。点滅は自機絵だけに掛け、輪は常時読める</li>
+        <li>禊判定半径を1.25倍：Arcade/Expert 66→82.5、Novice 83→103.75。輪の細線が実際の境界。HUD下部の横ゲージは廃止し文字表示のみに整理（ゲージ経済の数値は不変）</li>
+        <li>v27：遊び方を「30秒で芯が分かる」形に</li>
         <li>遊び方：澪の一文＋「指を離すのが、攻撃。」を大きく、基本操作5手順（移動→禊→解放→御神楽→大祓）、得点稼ぎは小さく下部に。連鎖は「連続で敵を倒すと」と明記。細部（霊力勾玉・倍率表・難易度等）は下の仕様メモへ</li>
         <li>v26：ローディング文言と選択表示防止</li>
         <li>ローディングは雰囲気文（結び目を結んでいます等）と「読み込み中」を併記。ダブルタップ／長押しでの画像・テキスト選択表示と長押しメニューを全体で防止</li>
@@ -1535,7 +1527,7 @@ h1 .aka{color:#ff6a4a}
     <div class="memoBlock">
       <h2 class="memoH">仕様メモ</h2>
       <dl class="memoDl">
-        <div><dt>霊力</dt><dd>禊（グレイズ）+5／レーザー1本=10（禊2回分）／MAX=100で御神楽（無敵3秒＋爆風）。MAX以外のレーザー撃破で霊力勾玉+10</dd></div>
+        <div><dt>霊力</dt><dd>禊（グレイズ）+5／レーザー1本=10（禊2回分）／MAX=100で御神楽（無敵3秒＋爆風）。MAX以外のレーザー撃破で霊力勾玉+10。自機周りの円形10分割輪が判定兼ゲージ（半径 Arcade/Expert 82.5・Novice 103.75）、御神楽中は外側の白金の輪が無敵残り時間</dd></div>
         <div><dt>操作細部</dt><dd>レーザーは1〜10本、近い敵から必要本数だけロック。対象のいないレーザーはロック本数に数えない。御神楽・大祓カットイン中は進行一時停止。かすった弾と大祓で変わった弾は御霊星化し、少し漂って自動回収</dd></div>
         <div><dt>PC操作</dt><dd>矢印/WASD移動、Z射撃・離して放出、X=大祓。ボスの弱点は顔・上半身</dd></div>
         <div><dt>ロック倍率</dt><dd>1本×2、2本×2.5、3本×3、4本×3.5、5本×4、6本×4.5、7本×5、8本×5.5、9本×6、10本×8（最大ロック優遇）</dd></div>
@@ -2215,7 +2207,7 @@ var AudioSys={ctx:null,master:null,bgmGain:null,step:0,nextT:0,timer:null,voices
 };
 
 /* ===== ゲーム状態 ===== */
-var DIFF={novice:{spd:0.8,graze:83,auto:true},arcade:{spd:1,graze:66,auto:false},expert:{spd:1.15,graze:66,auto:false}}; /* グレイズ半径は従来51/64の約1.3倍 */
+var DIFF={novice:{spd:0.8,graze:103.75,auto:true},arcade:{spd:1,graze:82.5,auto:false},expert:{spd:1.15,graze:82.5,auto:false}}; /* 禊半径：v28で従来66/83の1.25倍。判定輪＝円形10分割ゲージの半径 */
 /* ロック倍率（v22）：ロックしたレーザー本数 1〜10 で
    2 / 2.5 / 3 / 3.5 / 4 / 4.5 / 5 / 5.5 / 6 / 8。
    最大ロック（10本）だけ跳ね上げて少し優遇する */
@@ -2233,7 +2225,7 @@ function newGame(stage,startAt,carry){
    score:0,gauge:0,lives:3,bombs:3,
    chain:0,chainTimer:0,mult:1,graze:0,releases:0,maxReleases:0,laserKills:0,stars:0,maxChain:0,hits:0,
    lastLockCount:0,lastLockMult:1,maxLockMult:1,
-   kagura:0,invuln:1.5,shake:0,checkpoint:startAt,checkpointSeg:seg,
+   kagura:0,invuln:1.5,invulnMax:1.5,shake:0,checkpoint:startAt,checkpointSeg:seg,
    lastGrazeT:-9,lastNaviT:-9,grazeStreak:0,grazePulse:0,cutinT:0,pendingRelease:false,pendingBomb:false,phase:"",boss:null,
    midbossDone:seg>=3,bossDone:false,talkPreDone:false,midPending:0,bossSpawned:false,
    pendingTalk:null,pendingT:0,clearing:false,noAttack:false,zakoStage:0,spawnDelay:0,gaugeItems:0,grazeConverted:0,
@@ -4197,7 +4189,9 @@ function update(dt){
     if(G.beatT>=beatDur){G.beatT-=beatDur;G.beat++;G.beatPulse=1;}}
   warns.forEach(function(w){w.t+=dt;});
   warns=warns.filter(function(w){return w.t<0.75;});
+  if(G.invuln>(G.invulnMax||0))G.invulnMax=G.invuln; /* 無敵外輪の分母 */
   G.invuln=Math.max(0,G.invuln-dt);
+  if(G.invuln<=0)G.invulnMax=0;
   if(G.kagura>0)G.kagura=Math.max(0,G.kagura-dt);
   G.shake=Math.max(0,G.shake-dt*36);
   G.chainTimer-=dt;
@@ -4393,10 +4387,10 @@ function updateHUD(){
   $("chain").textContent="清めの連鎖 "+Math.floor(G.chain);
   updateStockIcons();
   var gw=$("gaugeWrap");
-  $("gaugeFill").style.width=(G.kagura>0?G.kagura/3*100:G.gauge)+"%";
   gw.className=G.kagura>0?"kagura":(G.gauge>=100?"max":"");
   var laserN=Math.floor(G.gauge/10);
   $("gaugeHint").textContent=G.kagura>0?"御神楽 無敵 "+G.kagura.toFixed(1)+"秒"
+      +(G.gauge>=100?"・MAX！":laserN>0?"・霊力×"+laserN+"本":"")
     :G.gauge>=100?"MAX！離して御神楽 ×"+fmtMult(lockMultFor(10))
     :G.gauge>=10?"離してレーザー×"+laserN+"・倍率×"+fmtMult(lockMultFor(laserN))
     :"禊2回でレーザー1本";
@@ -4417,6 +4411,87 @@ function updateHUD(){
 /* ===== 描画 ===== */
 var bgScroll=0,petals=[];
 for(var pi=0;pi<36;pi++)petals.push({x:Math.random()*W,y:Math.random()*H,s:2+Math.random()*3,v:14+Math.random()*26,ph:Math.random()*6.28});
+/* 禊の結界輪＝霊力ゲージ（v28）：判定半径そのものが円形10分割ゲージ。
+   1分割＝レーザー1本分（10）、半分＝禊1回分（5）。上から時計回りに満ち、
+   溜まり際には勾玉の点。色は分割ごとに青→桃→金。
+   MAX＝全分割が朱金に満ち、外側を巴の3弧が回る。
+   御神楽（無敵）中＝外側の白金の輪が無敵残り時間（1秒刻み・先端は鈴）、
+   内側10分割でチャージ状況が同時に見える二層表現。
+   大祓・復活などの無敵は水色の細い外輪で示す。 */
+var SEG_COL=["86,200,255","102,205,255","124,208,252","150,205,248","178,200,242",
+ "205,196,236","232,190,226","255,183,209","255,203,128","232,182,76"];
+function drawGaugeRing(gr,isMax,isKag,nowMs){
+  var span=Math.PI*2/10,gap=0.085,base=-Math.PI/2;
+  ctx.lineCap="butt";
+  /* 内側の細い線（結界の二重輪）：通常は金、MAXは朱 */
+  ctx.strokeStyle=isMax?"rgba(232,68,46,0.55)":"rgba(232,182,76,0.28)";
+  ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(0,0,gr-8,0,6.283);ctx.stroke();
+  var pulse=isMax?0.72+0.28*Math.sin(nowMs/165):1; /* MAXの呼吸は暈の強さで */
+  for(var i=0;i<10;i++){
+    var a0=base+i*span+gap/2,a1=base+(i+1)*span-gap/2;
+    var f=isMax?1:Math.max(0,Math.min(1,(G.gauge-i*10)/10));
+    /* 空き分割：判定の輪郭が読める程度の薄さ */
+    ctx.strokeStyle="rgba(170,220,255,"+(isKag?0.26:0.22)+")";ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(0,0,gr,a0,a1);ctx.stroke();
+    if(f>0){
+      var col=isMax?(i%2?"255,205,80":"255,138,82"):SEG_COL[i];
+      var fa=a0+(a1-a0)*f;
+      ctx.strokeStyle="rgba("+col+","+(isMax?0.36*pulse:0.20)+")";
+      ctx.lineWidth=isMax?13:11; /* 柔らかい暈 */
+      ctx.beginPath();ctx.arc(0,0,gr,a0,fa);ctx.stroke();
+      ctx.strokeStyle="rgba("+col+","+(isMax?0.98:0.92)+")";
+      ctx.lineWidth=isMax?7:6;
+      ctx.beginPath();ctx.arc(0,0,gr,a0,fa);ctx.stroke();
+      if(f<1){ /* 溜まり際の勾玉の点＝端数（5単位）の目印 */
+        var hx=Math.cos(fa)*gr,hy=Math.sin(fa)*gr;
+        ctx.fillStyle="rgba(255,255,255,0.95)";
+        ctx.beginPath();ctx.arc(hx,hy,2.6,0,6.283);ctx.fill();
+        ctx.strokeStyle="rgba("+col+",0.95)";ctx.lineWidth=1.6;
+        ctx.beginPath();ctx.arc(hx,hy,4.4,0,6.283);ctx.stroke();}
+    }
+  }
+  /* 判定境界そのものの細線（分割の隙間でも境界が読める） */
+  ctx.strokeStyle=isMax?"rgba(255,233,176,0.85)":"rgba(230,248,255,0.34)";
+  ctx.lineWidth=1.1;
+  ctx.beginPath();ctx.arc(0,0,gr,0,6.283);ctx.stroke();
+  if(isMax&&!isKag){ /* 巴の3弧＋弧頭の勾玉（御神楽中は外輪に譲る） */
+    ctx.lineCap="round";
+    var arot=nowMs/720; /* 約4.5秒で1回転 */
+    for(var ai2=0;ai2<3;ai2++){var aa=arot+ai2*2.094;
+      ctx.strokeStyle="rgba(255,140,90,0.92)";ctx.lineWidth=3.6;
+      ctx.beginPath();ctx.arc(0,0,gr+12,aa,aa+1.45);ctx.stroke();
+      var mx=Math.cos(aa+1.45)*(gr+12),my=Math.sin(aa+1.45)*(gr+12);
+      ctx.fillStyle="rgba(255,217,122,1)";
+      ctx.beginPath();ctx.arc(mx,my,4.2,0,6.283);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,0.95)";
+      ctx.beginPath();ctx.arc(mx,my,1.7,0,6.283);ctx.fill();}
+    ctx.lineCap="butt";}
+  /* 無敵の外輪：御神楽＝白金（太・1秒刻み）、その他＝水色（細） */
+  var invFrac=0,invCol=null;
+  if(isKag){invFrac=Math.max(0,Math.min(1,G.kagura/3));invCol="255,240,200";}
+  else if(G.invuln>0&&G.invulnMax>0){
+    invFrac=Math.max(0,Math.min(1,G.invuln/G.invulnMax));invCol="170,220,255";}
+  if(invFrac>0){
+    var orad=gr+13,ea=base+Math.PI*2*invFrac;
+    ctx.strokeStyle="rgba("+invCol+",0.16)";ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(0,0,orad,0,6.283);ctx.stroke();
+    ctx.strokeStyle="rgba("+invCol+",0.28)";ctx.lineWidth=9; /* 暈 */
+    ctx.beginPath();ctx.arc(0,0,orad,base,ea);ctx.stroke();
+    ctx.strokeStyle="rgba("+invCol+",0.95)";ctx.lineWidth=isKag?4.5:3;
+    ctx.beginPath();ctx.arc(0,0,orad,base,ea);ctx.stroke();
+    if(isKag)for(var ti=1;ti<3;ti++){ /* 1秒刻みの目盛り */
+      var ta=base+Math.PI*2*ti/3;
+      ctx.strokeStyle="rgba(120,84,20,0.65)";ctx.lineWidth=1.6;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ta)*(orad-5),Math.sin(ta)*(orad-5));
+      ctx.lineTo(Math.cos(ta)*(orad+5),Math.sin(ta)*(orad+5));ctx.stroke();}
+    var sx=Math.cos(ea)*orad,sy=Math.sin(ea)*orad; /* 先端の鈴 */
+    ctx.fillStyle="rgba(255,255,255,0.98)";
+    ctx.beginPath();ctx.arc(sx,sy,3,0,6.283);ctx.fill();
+    ctx.strokeStyle="rgba("+invCol+",0.95)";ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.arc(sx,sy,5.2,0,6.283);ctx.stroke();}
+}
 function draw(dt){
   var r=$("wrap").getBoundingClientRect();
   ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
@@ -4522,60 +4597,14 @@ function draw(dt){
     ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();});
   ctx.globalAlpha=1;
   /* 自機・勾玉機 */
-  if(P.alive){var blink=G.invuln>0&&(Math.floor(performance.now()/90)%2===0);
-    ctx.save();ctx.translate(P.x,P.y);if(blink)ctx.globalAlpha=0.45;
-    /* 禊の結界輪（実際のグレイズ半径）。状態で色・太さ・形・動きを全て変え、
-       プレイ中の一瞬で分かるようにする（v19）：
-       通常＝静かな水色の細い二重輪＋小さな点がゆっくり回るだけ
-       MAX＝朱金の太い二重輪が呼吸し、外側を巴の3弧と勾玉8点が速く回る
-       御神楽（MAX放出後の無敵）＝白金の輪＋鈴の点（朱がない分MAXと区別） */
+  if(P.alive){var blink=G.invuln>0&&G.kagura<=0&&(Math.floor(performance.now()/90)%2===0);
+    ctx.save();ctx.translate(P.x,P.y);
+    /* 禊の結界輪＝円形10分割ゲージ（判定半径に一致）。点滅は自機絵だけに
+       掛け、輪は常時読めるようにする。御神楽中は点滅自体を止め、
+       外側の白金の輪で無敵残り時間を示す */
     var gr=DIFF[SET.diff].graze;
     var isMax=G.gauge>=100,isKag=G.kagura>0,nowMs=performance.now();
-    if(isMax){
-      var pr=gr+Math.sin(nowMs/165)*2.6; /* 呼吸：約1秒周期で膨らむ */
-      ctx.strokeStyle="rgba(255,205,80,0.18)";ctx.lineWidth=10; /* 柔らかい金暈 */
-      ctx.beginPath();ctx.arc(0,0,pr,0,6.283);ctx.stroke();
-      ctx.strokeStyle="rgba(255,205,80,0.95)";ctx.lineWidth=3;
-      ctx.beginPath();ctx.arc(0,0,pr,0,6.283);ctx.stroke();
-      ctx.strokeStyle="rgba(232,68,46,0.88)";ctx.lineWidth=2; /* 朱の内輪 */
-      ctx.beginPath();ctx.arc(0,0,pr-5.5,0,6.283);ctx.stroke();
-      ctx.lineCap="round";
-      var arot=nowMs/720; /* 巴の3弧：約4.5秒で1回転 */
-      for(var ai2=0;ai2<3;ai2++){var aa=arot+ai2*2.094;
-        ctx.strokeStyle="rgba(255,140,90,0.92)";ctx.lineWidth=3.6;
-        ctx.beginPath();ctx.arc(0,0,pr+9.5,aa,aa+1.45);ctx.stroke();
-        var hx=Math.cos(aa+1.45)*(pr+9.5),hy=Math.sin(aa+1.45)*(pr+9.5);
-        ctx.fillStyle="rgba(255,217,122,1)"; /* 弧の頭の勾玉 */
-        ctx.beginPath();ctx.arc(hx,hy,4.2,0,6.283);ctx.fill();
-        ctx.fillStyle="rgba(255,255,255,0.95)";
-        ctx.beginPath();ctx.arc(hx,hy,1.7,0,6.283);ctx.fill();}
-      var drot=-nowMs/1500; /* 勾玉8点は逆回転 */
-      for(var di=0;di<8;di++){var da=drot+di*Math.PI/4;
-        ctx.fillStyle="rgba(255,233,176,0.95)";
-        ctx.beginPath();ctx.arc(Math.cos(da)*pr,Math.sin(da)*pr,3.4,0,6.283);ctx.fill();}
-    }else if(isKag){
-      var kr=gr+Math.sin(nowMs/300)*1.6;
-      ctx.strokeStyle="rgba(255,240,200,0.9)";ctx.lineWidth=2.4;
-      ctx.beginPath();ctx.arc(0,0,kr,0,6.283);ctx.stroke();
-      ctx.strokeStyle="rgba(255,205,80,0.55)";ctx.lineWidth=1.4;
-      ctx.beginPath();ctx.arc(0,0,kr-5,0,6.283);ctx.stroke();
-      var krot=nowMs/1100;
-      for(var ki=0;ki<4;ki++){var ka=krot+ki*Math.PI/2;
-        var kx=Math.cos(ka)*kr,ky=Math.sin(ka)*kr;
-        ctx.fillStyle="rgba(255,233,176,1)"; /* 鈴の点 */
-        ctx.beginPath();ctx.arc(kx,ky,4,0,6.283);ctx.fill();
-        ctx.fillStyle="rgba(255,255,255,0.95)";
-        ctx.beginPath();ctx.arc(kx,ky,1.6,0,6.283);ctx.fill();}
-    }else{
-      ctx.strokeStyle="rgba(140,220,255,0.48)";ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.arc(0,0,gr,0,6.283);ctx.stroke();
-      ctx.strokeStyle="rgba(190,240,255,0.26)";ctx.lineWidth=1;
-      ctx.beginPath();ctx.arc(0,0,gr-5,0,6.283);ctx.stroke();
-      var grot=nowMs/2600; /* 約16秒で1回転 */
-      for(var gi=0;gi<4;gi++){var ga=grot+gi*Math.PI/2;
-        ctx.fillStyle="rgba(190,240,255,0.8)";
-        ctx.beginPath();ctx.arc(Math.cos(ga)*gr,Math.sin(ga)*gr,2.4,0,6.283);ctx.fill();}
-    }
+    drawGaugeRing(gr,isMax,isKag,nowMs);
     if(G.grazePulse>0){
       ctx.strokeStyle="rgba("+(isMax?"255,205,80":isKag?"255,240,200":"190,240,255")+","+(0.65*G.grazePulse)+")";
       ctx.lineWidth=2+4*G.grazePulse;
@@ -4592,12 +4621,14 @@ function draw(dt){
       ctx.rotate(Math.max(-0.14,Math.min(0.14,(P.tx-P.x)*0.004)));
       var psc=1+Math.sin(performance.now()/1000*6*3.14159)*0.016;
       ctx.scale(psc,psc);
+      ctx.globalAlpha=blink?0.45:1;
       ctx.drawImage(pimg,-pw*0.50,-ph*0.36,pw,ph);
       if(pab[2]>0&&pab[1]!==pab[0]&&SPR.player[pab[1]]){
         ctx.globalAlpha=(blink?0.45:1)*pab[2];
         ctx.drawImage(SPR.player[pab[1]],-pw*0.50,-ph*0.36,pw,ph);}
       ctx.restore();
     }else{
+      ctx.globalAlpha=blink?0.45:1;
       ctx.scale(1.5,1.5);
       var fl=Math.sin(performance.now()/70)*3;
       ctx.fillStyle="#fff7ea";
@@ -4609,6 +4640,7 @@ function draw(dt){
       ctx.fillStyle="#fff7ea";ctx.beginPath();ctx.arc(-2.5,-5,3.4,0,6.283);ctx.fill();
       ctx.scale(1/1.5,1/1.5);
     }
+    ctx.globalAlpha=1;
     /* コア（判定・常時発光）。MAX時は朱金、御神楽中は白金に染まる */
     ctx.shadowColor=isMax?"#ffb84d":isKag?"#ffe9b0":"#7fe7ff";
     ctx.shadowBlur=isMax?16:11;ctx.fillStyle=isMax?"#fff3d6":"#eaffff";
@@ -5452,6 +5484,11 @@ window.__kc={startStage:startStage,getG:function(){return G},
     pendingRelease:!!G.pendingRelease,pendingBomb:!!G.pendingBomb}:null;},
   cutinLineTotal:function(){var n=0,k;for(k in CUTIN_LINES)n+=CUTIN_LINES[k].length;return n;},
   setGauge:function(v){if(G){G.gauge=v;G.maxAnnounced=v>=100;}},
+  ringInfo:function(){return{diff:SET.diff,graze:DIFF[SET.diff].graze,
+    gauge:G?G.gauge:0,kagura:G?+G.kagura.toFixed(2):0,
+    invuln:G?+G.invuln.toFixed(2):0,invulnMax:G?+(G.invulnMax||0).toFixed(2):0,
+    gaugeHint:$("gaugeHint").textContent,
+    gaugeBar:!!$("gauge")};},
   release:function(){return releaseLaser();},
   damageBoss:function(n){if(G&&G.boss)damageEnemy(G.boss,n,false);},
   lockInfo:function(){return G?{count:G.lastLockCount,mult:G.lastLockMult,
