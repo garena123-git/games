@@ -312,16 +312,26 @@ h1 .aka{color:#ff7a52}
  color:var(--paper);min-height:42px;padding:0 14px;font-weight:900;font-size:11.5px;letter-spacing:.12em;cursor:pointer}
 .skipBtn:active{transform:scale(.96)}
 #talkStage{position:relative;z-index:2;flex:1;min-height:0}
-.talkChar{position:absolute;bottom:-2%;height:100%;max-width:74%;object-fit:contain;object-position:bottom center;
- transition:filter .28s,transform .28s,opacity .28s;pointer-events:none}
-#talkMio{left:-9%}
-#talkBoss{right:-9%}
-.talkChar.dim{filter:brightness(.42) saturate(.65);z-index:1}
-.talkChar.speaking{filter:brightness(1.06) drop-shadow(0 0 18px rgba(217,169,78,.35));transform:scale(1.015);z-index:2}
+/* 立ち絵の基準合わせ（v34）：外側の枠（.talkChar）に差分ごとの
+   位置・縮尺補正（transform、遷移なし）を掛け、内側の絵（.talkCharImg）に
+   話者／寄り演出を掛ける。枠は画像と同じ縦横比で、補正は画像座標
+   （480×768）基準。基本立ち絵（澪normal）の頭・腰・足に全差分を揃え、
+   ボスは澪と同縮尺・足元同ラインに拡大して並べる（補正表はJS側） */
+.talkChar{position:absolute;bottom:-1%;height:97%;aspect-ratio:480/768;
+ transform-origin:0 0;pointer-events:none}
+#talkMio{left:-13%}
+#talkBoss{right:-16%}
+.talkCharImg{width:100%;height:100%;object-fit:contain;object-position:bottom center;
+ transform-origin:50% 100%;
+ transition:filter .28s,transform .28s,opacity .28s}
+.talkChar.dim{z-index:1}
+.talkChar.dim .talkCharImg{filter:brightness(.42) saturate(.65)}
+.talkChar.speaking{z-index:2}
+.talkChar.speaking .talkCharImg{filter:brightness(1.06) drop-shadow(0 0 18px rgba(217,169,78,.35));transform:scale(1.015)}
 .talkChar.hidden{opacity:0}
 /* 挑発・照れ・独占の台詞では立ち絵が寄って距離の近さを出す */
-#talkMio.speaking.close{transform:scale(1.07) translateX(2.6%)}
-#talkBoss.speaking.close{transform:scale(1.07) translateX(-2.6%)}
+#talkMio.speaking.close .talkCharImg{transform:scale(1.07) translateX(2.6%)}
+#talkBoss.speaking.close .talkCharImg{transform:scale(1.07) translateX(-2.6%)}
 #talkPlayer{position:absolute;left:50%;bottom:3%;width:27%;max-width:150px;transform:translateX(-50%);
  opacity:0;transition:opacity .3s;pointer-events:none;filter:drop-shadow(0 0 16px rgba(127,231,255,.75))}
 #talkPlayer.on{opacity:1;animation:playerFloat 1.6s ease-in-out infinite alternate}
@@ -829,7 +839,8 @@ h1 .aka{color:#ff6a4a}
 }
 
 /* ===== v15：会話開始アニメーション／澪セリフは下端の字幕帯へ ===== */
-.talkChar{transition:filter .38s var(--ease),transform .38s var(--ease),opacity .38s var(--ease)}
+.talkCharImg{transition:filter .38s var(--ease),transform .38s var(--ease),opacity .38s var(--ease)}
+.talkChar{transition:opacity .38s var(--ease)}
 #talk.enter #talkBg{animation:talkBgIn .75s var(--ease) both}
 @keyframes talkBgIn{from{opacity:0;transform:scale(1.045)}to{opacity:1;transform:scale(1)}}
 #talk.enter #talkShade{animation:talkFadeIn .7s var(--ease) both}
@@ -854,7 +865,7 @@ h1 .aka{color:#ff6a4a}
 @keyframes talkKnotIn{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.7)}
  35%{opacity:.95;transform:translateX(-50%) translateY(0) scale(1)}
  100%{opacity:0;transform:translateX(-50%) translateY(-10px) scale(1.16)}}
-.talkChar.exprSwap{animation:talkExprIn .34s var(--ease)}
+.talkCharImg.exprSwap{animation:talkExprIn .34s var(--ease)}
 @keyframes talkExprIn{from{scale:.982;opacity:.5}to{scale:1;opacity:1}}
 #talkName.swap{animation:talkNameIn .3s var(--ease)}
 @keyframes talkNameIn{from{opacity:0;translate:-8px 0}to{opacity:1;translate:0 0}}
@@ -873,7 +884,7 @@ h1 .aka{color:#ff6a4a}
  #talk.enter #talkBg,#talk.enter #talkShade,#talk.enter #talkHead,
  #talk.enter #talkMio,#talk.enter #talkBoss,#talk.enter #talkBox,
  #talk.enter #talkBox::before,#talk.enter #talkStage::after,
- .talkChar.exprSwap,#talkName.swap{animation:none}}
+ .talkCharImg.exprSwap,#talkName.swap{animation:none}}
 
 /* ===== v17：結の専用立ち絵（澪・ボスと並ぶ大きさ） =====
    結は勾玉機の姿のまま中央に浮かぶ。ボス不在時は澪の右に寄せて大きく、
@@ -1279,8 +1290,8 @@ h1 .aka{color:#ff6a4a}
   <div id="talkHead"><span class="chapterPlate" id="talkChapter"></span>
     <button class="skipBtn" id="btnSkipTalk">スキップ ≫</button></div>
   <div id="talkStage">
-    <img class="talkChar" id="talkMio" data-lazy="1" alt="" aria-hidden="true">
-    <img class="talkChar hidden" id="talkBoss" data-lazy="1" alt="" aria-hidden="true">
+    <div class="talkChar" id="talkMio"><img class="talkCharImg" id="talkMioImg" data-lazy="1" alt="" aria-hidden="true"></div>
+    <div class="talkChar hidden" id="talkBoss"><img class="talkCharImg" id="talkBossImg" data-lazy="1" alt="" aria-hidden="true"></div>
     <img id="talkPlayer" data-lazy="1" alt="" aria-hidden="true">
   </div>
   <div class="msgBox" id="talkBox">
@@ -1506,8 +1517,11 @@ h1 .aka{color:#ff6a4a}
   <div class="pageHead"><div><div class="pageEyebrow">MEMO</div><div class="pageTitle">メモ</div></div><button class="backBtn" data-back>戻る</button></div>
   <div class="pageBody">
     <div class="memoBlock">
-      <div class="memoVer">v33 ― 御神楽中に敵弾が消えるバグの真因修正</div>
+      <div class="memoVer">v34 ― 会話シーンの立ち絵の位置・大きさ合わせ</div>
       <ul class="memoList">
+        <li>会話シーンの立ち絵は差分ごとに表示補正し、基本立ち絵（通常）の頭・腰・足の位置に揃えた。澪の表情差分10種とボス5名×6種（通常／挑発／驚き／照れ／真剣／やられ）すべてが対象で、切り替えてもずれた印象にならない（横ずれ最大約90px分、worriedの縮小・下寄り等を実測して補正表で吸収）。話者／非話者の明暗・前後、挑発・照れ・独占の行で寄る演出は基準が揃った上で従来どおり動く</li>
+        <li>敵側の立ち絵は澪と並んでも同程度の縮尺に見えるよう拡大し、足元ラインも澪に揃えた（身長設定は無いため全員同程度。緋乃1.18倍・梓1.12倍・白蛇1.08倍・灯里／汐里1.05倍）。顔と胸がUIに隠れない配置は維持</li>
+        <li>v33：御神楽中に敵弾が消えるバグの真因修正</li>
         <li>MAX放出の無敵（御神楽）中だけ敵弾の表示が消え、無敵が終わると戻るバグを修正。原因は描画順ではなく、シールド前面の照りを描く楕円（ellipse）の引数不足（回転を省略）で毎フレーム例外が発生し、描画が自機の位置で止まって後段のレーザー・自機弾・敵弾・画面端の金の枠まで描かれていなかったこと。判定や更新は止まらないため弾だけ見えなくなっていた。引数を正し、毎フレーム冒頭で描画状態も初期化して漏れを防ぐ。御神楽・大祓・復活の各無敵中とも敵弾が最前面に表示されることを再現確認</li>
         <li>v32：シールド中の敵弾視認と遷移のつなぎ</li>
         <li>御神楽のシールド表示中に敵弾等が消えて見える問題への対策：重なり順は敵弾＞レーザー＞自機弾＞自機（シールド含む）＞敵を維持し、シールドは通常合成に固定、敵弾は最前面で暗い縁取り付きで描く。シールドは無敵が切れる0.2秒前にフェードアウトを開始し、終了時点で消えている。自機の点滅も一緒に薄れて通常の濃さに戻り、画面端の金の枠も一緒に消える</li>
@@ -1755,6 +1769,33 @@ var MIO_EXPRS=["normal","instruct","surprise","smile","shy","jealous","serious",
 var BOSS_EXPRS=["normal","tease","surprise","shy","serious","damaged"];
 function mioTalkSrc(expr){return "img/mio-talk-"+(MIO_EXPRS.indexOf(expr)>=0?expr:"normal")+".webp";}
 function bossTalkSrc(stage,expr){return "img/talk-b"+stage+"-"+(BOSS_EXPRS.indexOf(expr)>=0?expr:"normal")+".webp";}
+/* 立ち絵の基準合わせ補正表（v34）：各差分を基本立ち絵（normal）の
+   頭・腰・足の位置へ揃える表示補正。値は [倍率, dx, dy]（dx/dyは
+   480×768の画像座標px、倍率は左上原点）。実測はアルファ形状の
+   重ね合わせ登録で求めた（澪smile/dereは約90px左、worriedは小さく
+   下寄り、灯里serious/damagedは左寄り等）。ボスの base は澪と同縮尺に
+   見える拡大率と足元ライン合わせ（身長設定は資料に無いため全員
+   同程度の縮尺。緋乃は元絵で特に小さく1.18倍、梓1.12、白蛇1.08、
+   灯里・汐里1.05。dyは足元を澪の足元y=761へ、dxは中心x=240を保つ） */
+var TALK_FIX_MIO={normal:[1,0,0],instruct:[1.01,42,0],surprise:[1,62,4],
+ smile:[1.04,90,0],shy:[1.01,4,4],jealous:[1.01,36,4],serious:[1,52,4],
+ dere:[1.03,90,0],worried:[1.03,-2,-20],pray:[1,10,14]};
+var TALK_FIX_BOSS={
+ 1:{base:[1.18,-43,-80],normal:[1,0,0],tease:[1.01,-4,-4],surprise:[1.01,-10,-4],
+    shy:[1.01,-10,-6],serious:[1,-2,0],damaged:[1.02,-4,-24]},
+ 2:{base:[1.12,-29,-21],normal:[1,0,0],tease:[1,2,0],surprise:[1,0,2],
+    shy:[1.04,-20,-30],serious:[0.99,0,6],damaged:[1.05,4,-18]},
+ 3:{base:[1.08,-19,-38],normal:[1,0,0],tease:[1.01,-4,-4],surprise:[1.01,2,-2],
+    shy:[1.02,20,-8],serious:[1.01,44,0],damaged:[1,54,-2]},
+ 4:{base:[1.05,-12,-4],normal:[1,0,0],tease:[1,-4,0],surprise:[1,10,0],
+    shy:[1,32,0],serious:[0.99,48,6],damaged:[1,62,-6]},
+ 5:{base:[1.05,-12,-28],normal:[1,0,0],tease:[1.01,6,-4],surprise:[1,0,2],
+    shy:[0.98,26,22],serious:[0.98,14,18],damaged:[1.09,-44,-8]}};
+function applyTalkFix(el,fix,base){
+  var s=fix[0],dx=fix[1],dy=fix[2];
+  if(base){dx=base[0]*dx+base[1];dy=base[0]*dy+base[2];s=base[0]*s;}
+  el.style.transform="translate("+(dx/480*100).toFixed(2)+"%,"
+    +(dy/768*100).toFixed(2)+"%) scale("+s.toFixed(3)+")";}
 function preloadTalk(stage){
   var srcs=["img/yui-talk.webp"];
   MIO_EXPRS.forEach(function(e){srcs.push(mioTalkSrc(e));});
@@ -5318,16 +5359,21 @@ function startTalk(id,lines,cb,opts){opts=opts||{};
 function showTalkLine(){var L=talkLines[talkIdx],who=L[0],st=STAGES[G.stage];
   if(who==="mio")talkMioExpr=L[2]||"normal";
   if(who==="boss")talkBossExpr=L[2]||"normal";
-  var mio=$("talkMio"),boss=$("talkBoss");
-  mio.src=mioTalkSrc(talkMioExpr);
+  var mio=$("talkMio"),boss=$("talkBoss"),
+      mioImg=$("talkMioImg"),bossImg=$("talkBossImg");
+  mioImg.src=mioTalkSrc(talkMioExpr);
+  /* 差分ごとの基準合わせ補正（v34）：切り替えで頭・腰・足がずれない */
+  applyTalkFix(mio,TALK_FIX_MIO[talkMioExpr]||TALK_FIX_MIO.normal,null);
   var closeExpr={tease:1,dere:1,shy:1,jealous:1};
   mio.className="talkChar"+(who==="mio"?" speaking"+(closeExpr[talkMioExpr]?" close":""):" dim");
-  boss.src=bossTalkSrc(G.stage,talkBossExpr);
+  bossImg.src=bossTalkSrc(G.stage,talkBossExpr);
+  var bf=TALK_FIX_BOSS[G.stage];
+  if(bf)applyTalkFix(boss,bf[talkBossExpr]||bf.normal,bf.base);
   boss.className="talkChar"+(!talkBoss?" hidden":who==="boss"?" speaking"+(closeExpr[talkBossExpr]?" close":""):" dim");
   /* 表情差分の切り替えを唐突にしない（開始アニメーション中は重ねない） */
   if(talkIdx>0&&!$("talk").classList.contains("enter")){
-    var sp=who==="boss"?boss:mio;
-    void sp.offsetWidth;sp.classList.add("exprSwap");}
+    var sp=who==="boss"?bossImg:mioImg;
+    sp.classList.remove("exprSwap");void sp.offsetWidth;sp.classList.add("exprSwap");}
   /* 結の立ち絵：ボス不在時は大きく右寄せ、無言の行では光って前へ、
      甘い・挑発の行では温かい光になる */
   var yuiWarm=who==="player"||
