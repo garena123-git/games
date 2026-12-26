@@ -1506,9 +1506,11 @@ h1 .aka{color:#ff6a4a}
   <div class="pageHead"><div><div class="pageEyebrow">MEMO</div><div class="pageTitle">メモ</div></div><button class="backBtn" data-back>戻る</button></div>
   <div class="pageBody">
     <div class="memoBlock">
-      <div class="memoVer">v32 ― シールド中の敵弾視認と遷移のつなぎ</div>
+      <div class="memoVer">v33 ― 御神楽中に敵弾が消えるバグの真因修正</div>
       <ul class="memoList">
-        <li>御神楽のシールド表示中に敵弾等が消えて見える問題を修正：重なり順は敵弾＞レーザー＞自機弾＞自機（シールド含む）＞敵を維持し、シールドは通常合成に固定、敵弾は最前面で暗い縁取り付きで描く。シールドは無敵が切れる0.2秒前にフェードアウトを開始し、終了時点で消えている。自機の点滅も一緒に薄れて通常の濃さに戻り、画面端の金の枠も一緒に消える</li>
+        <li>MAX放出の無敵（御神楽）中だけ敵弾の表示が消え、無敵が終わると戻るバグを修正。原因は描画順ではなく、シールド前面の照りを描く楕円（ellipse）の引数不足（回転を省略）で毎フレーム例外が発生し、描画が自機の位置で止まって後段のレーザー・自機弾・敵弾・画面端の金の枠まで描かれていなかったこと。判定や更新は止まらないため弾だけ見えなくなっていた。引数を正し、毎フレーム冒頭で描画状態も初期化して漏れを防ぐ。御神楽・大祓・復活の各無敵中とも敵弾が最前面に表示されることを再現確認</li>
+        <li>v32：シールド中の敵弾視認と遷移のつなぎ</li>
+        <li>御神楽のシールド表示中に敵弾等が消えて見える問題への対策：重なり順は敵弾＞レーザー＞自機弾＞自機（シールド含む）＞敵を維持し、シールドは通常合成に固定、敵弾は最前面で暗い縁取り付きで描く。シールドは無敵が切れる0.2秒前にフェードアウトを開始し、終了時点で消えている。自機の点滅も一緒に薄れて通常の濃さに戻り、画面端の金の枠も一緒に消える</li>
         <li>ローディングを挟むシーン遷移は前後にもトランジション：ローディングはフェードインで入り、終わったらフェードアウトして次の画面／全面トランジションへクロスフェードする（短い読み込みでも点滅しないよう最低表示時間あり）。失敗時の再試行・戻るも同じつなぎ。ローディングの見た目は従来どおり</li>
         <li>ステージ開始時の会話が終わる際は、会話画面がフェードアウトしてゲーム画面へつながる。会話終了後1秒置いて敵が出現する間は維持（フェードはその中で消え切る）。ボス前・浄化後の会話明けは従来どおり中央を覆わない縁の演出のみ</li>
         <li>v31：御神楽中は点滅＋結界膜シールド／敵がいなければ放出しない</li>
@@ -4517,9 +4519,12 @@ function drawKaguraShield(nowMs,front,alpha){
     ctx.beginPath();ctx.ellipse(0,0,rx-5,ry-5,0,0,6.283);ctx.stroke();
     /* 球面の照り：左上の白い弧と右下の桃の反射 */
     ctx.strokeStyle="rgba(255,255,255,0.78)";ctx.lineWidth=3.6;
-    ctx.beginPath();ctx.ellipse(0,0,rx-9,ry-10,-2.62,-1.78);ctx.stroke();
+    /* ellipseは(x,y,rx,ry,回転,開始角,終了角)の7引数必須。回転を
+       省くとTypeErrorで描画がその場で止まり、後段の敵弾等が全部消える
+       （v33で修正した御神楽中の敵弾消失バグの原因） */
+    ctx.beginPath();ctx.ellipse(0,0,rx-9,ry-10,0,-2.62,-1.78);ctx.stroke();
     ctx.strokeStyle="rgba(255,183,209,0.45)";ctx.lineWidth=2.6;
-    ctx.beginPath();ctx.ellipse(0,0,rx-8,ry-9,0.42,1.12);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,0,rx-8,ry-9,0,0.42,1.12);ctx.stroke();
     /* 膜の内側をゆっくり回る巴の3弧＋弧頭の勾玉の点（結界の意匠） */
     var srot=nowMs/1100;
     ctx.save();ctx.scale(1,ry/rx);
@@ -4615,6 +4620,10 @@ function drawGaugeRing(gr,isMax,isKag,nowMs){
 function draw(dt){
   var r=$("wrap").getBoundingClientRect();
   ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+  /* 前フレームの描画状態（不透明度・合成・影・破線等）が漏れても
+     次フレームへ持ち越さないよう、毎フレーム冒頭で初期化する */
+  ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+  ctx.shadowBlur=0;ctx.lineCap="butt";ctx.lineJoin="miter";ctx.setLineDash([]);
   if(G&&G.shake>0)ctx.translate((Math.random()-0.5)*G.shake,(Math.random()-0.5)*G.shake);
   /* 重なり順（手前→奥）：敵弾 ＞ レーザー ＞ 自機弾 ＞ 自機 ＞ 敵。
      御霊星・マーカー・爆風・グレイズ演出は敵より前・敵弾より後ろに置く */
