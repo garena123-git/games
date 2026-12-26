@@ -295,6 +295,10 @@ h1 .aka{color:#ff7a52}
 /* ===== 会話シーン（立ち絵） ===== */
 #talk{position:absolute;inset:0;z-index:7;display:none;flex-direction:column;cursor:pointer;overflow:hidden;background:#181040}
 #talk.on{display:flex}
+/* ステージ開始会話の終了（v32）：会話画面全体がフェードアウトして
+   ゲーム画面へつなぐ。敵出現までの1秒の間の中で消え切る */
+#talk.on.leaving{opacity:0;pointer-events:none;transition:opacity .55s var(--ease)}
+@media (prefers-reduced-motion:reduce){#talk.on.leaving{transition:none}}
 #talkBg{position:absolute;inset:0;background-size:cover;background-position:center 30%;filter:brightness(.82) saturate(1.05)}
 #talkShade{position:absolute;inset:0;background:
  radial-gradient(95% 60% at 50% 34%,transparent 40%,rgba(10,4,36,.5) 100%),
@@ -1151,7 +1155,13 @@ h1 .aka{color:#ff6a4a}
 #loading{position:absolute;inset:0;z-index:12;display:none;flex-direction:column;justify-content:flex-end;
  padding:calc(20px + env(safe-area-inset-top,0px)) 28px calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding)));
  background:linear-gradient(180deg,#0a0624,#040218 58%);color:var(--paper)}
-#loading.on{display:flex;animation:screenIn .22s var(--ease) both}
+#loading.on{display:flex;animation:screenIn .3s var(--ease) both}
+/* ローディング前後の遷移（v32）：入場はフェードイン、退場は次の画面／
+   全面トランジションへクロスフェードしてパッと切り替えない */
+#loading.on.solid{animation:none;opacity:1}
+#loading.on.leaving{opacity:0;pointer-events:none;animation:screenOut .32s var(--ease) both}
+@keyframes screenOut{from{opacity:1}to{opacity:0}}
+#loading.error #loadErr,#loading.error #loadBtns{animation:screenIn .3s var(--ease) both}
 #loadMotif{position:relative;width:196px;height:196px;margin:0 0 auto -18px;flex:0 0 auto}
 #loadRing{position:absolute;inset:0;background:url(img/ui-ring.webp) center/contain no-repeat;opacity:.55;
  animation:loadRingSpin 26s linear infinite}
@@ -1185,7 +1195,8 @@ h1 .aka{color:#ff6a4a}
 #loadBtns{display:none;flex-direction:column;align-items:flex-start;gap:6px;margin-top:10px}
 #loading.error #loadBtns{display:flex}
 #loadRetry{margin-top:14px}
-@media (prefers-reduced-motion:reduce){#loadRing,#loadKnot,.loadDots i{animation:none}#loadBar{transition:none}}
+@media (prefers-reduced-motion:reduce){#loadRing,#loadKnot,.loadDots i{animation:none}#loadBar{transition:none}
+ #loading.on,#loading.on.leaving,#loading.error #loadErr,#loading.error #loadBtns{animation:none}}
 /* ===== v27：遊び方は「30秒で芯が分かる」形に。澪の一文と
    「指を離すのが攻撃」を大きく、基本操作は順番に、得点稼ぎは小さく。
    細部（霊力勾玉・倍率表・難易度等）はメモ側へ移した ===== */
@@ -1495,8 +1506,12 @@ h1 .aka{color:#ff6a4a}
   <div class="pageHead"><div><div class="pageEyebrow">MEMO</div><div class="pageTitle">メモ</div></div><button class="backBtn" data-back>戻る</button></div>
   <div class="pageBody">
     <div class="memoBlock">
-      <div class="memoVer">v31 ― 御神楽中は点滅＋結界膜シールド／敵がいなければ放出しない</div>
+      <div class="memoVer">v32 ― シールド中の敵弾視認と遷移のつなぎ</div>
       <ul class="memoList">
+        <li>御神楽のシールド表示中に敵弾等が消えて見える問題を修正：重なり順は敵弾＞レーザー＞自機弾＞自機（シールド含む）＞敵を維持し、シールドは通常合成に固定、敵弾は最前面で暗い縁取り付きで描く。シールドは無敵が切れる0.2秒前にフェードアウトを開始し、終了時点で消えている。自機の点滅も一緒に薄れて通常の濃さに戻り、画面端の金の枠も一緒に消える</li>
+        <li>ローディングを挟むシーン遷移は前後にもトランジション：ローディングはフェードインで入り、終わったらフェードアウトして次の画面／全面トランジションへクロスフェードする（短い読み込みでも点滅しないよう最低表示時間あり）。失敗時の再試行・戻るも同じつなぎ。ローディングの見た目は従来どおり</li>
+        <li>ステージ開始時の会話が終わる際は、会話画面がフェードアウトしてゲーム画面へつながる。会話終了後1秒置いて敵が出現する間は維持（フェードはその中で消え切る）。ボス前・浄化後の会話明けは従来どおり中央を覆わない縁の演出のみ</li>
+        <li>v31：御神楽中は点滅＋結界膜シールド／敵がいなければ放出しない</li>
         <li>MAX放出で無敵中（御神楽中）は自機絵が点滅し、白金〜桃の照りを持つ結界の膜（光の殻）に覆われる。点滅は自機絵だけ（薄い側でも残る）で、シールド・コア・円形10分割ゲージ・白金の無敵残り外輪は点滅せず常時読める。シールドは判定輪の内側に収まり、敵弾は最前面のまま。大祓・復活等の無敵は従来どおり（点滅のみ・水色の細い外輪）</li>
         <li>画面内にロック可能な敵がいないときは、指を離しても放出しない。ゲージは消費せずMAXも保持され、かすった弾の御霊星化や星の自動回収も発生しない（「敵がいない ― 霊力保持／MAX保持」と表示）。敵がいる場合の放出は従来どおり</li>
         <li>v30：ステージ1の大きな2発セットと、ステージ3の蛇行する弾は、発射時点の自機狙いに変更（2発セットは間隔を保ったまま中心が自機を狙い、蛇行は中心の進行方向が自機へ向く）。弾速・発射間隔は従来どおり。他の敵の弾は不変</li>
@@ -1638,8 +1653,17 @@ function imgCached(src){var c=IMG_CACHE[src];return !!(c&&c.ok);}
 function loadImagesSilent(srcs){
   return Promise.all(srcs.map(function(s){return loadImage(s);})).then(function(){return true;});}
 function loadUi(id){return document.getElementById(id);}
+/* ローディング前後の遷移（v32）：表示はフェードイン、終了はフェードアウト
+   して次の画面／全面トランジションへクロスフェードする。短時間で終わる
+   読み込みでも一瞬だけ光って消えないよう、最低表示時間を置く */
+var loadHideTimer=null,loadShownAt=0;
 function loadShow(label,sub,total,done){
-  var el=loadUi("loading");el.classList.add("on");el.classList.remove("error");
+  var el=loadUi("loading");clearTimeout(loadHideTimer);
+  if(el.classList.contains("leaving")){ /* 退場中に再表示：薄れかけから戻す */
+    el.classList.remove("leaving");el.classList.add("solid");loadShownAt=Date.now();}
+  else if(!el.classList.contains("on")){
+    el.classList.remove("solid");loadShownAt=Date.now();}
+  el.classList.add("on");el.classList.remove("error");
   loadUi("loadTitle").textContent=label;
   loadUi("loadSub").textContent=sub||"";
   loadProgress(total,done);}
@@ -1648,8 +1672,13 @@ function loadProgress(total,done){
   loadUi("loadBar").style.width=pct+"%";
   loadUi("loadPct").textContent=pct+"%";
   loadUi("loadCount").textContent=done+" / "+total;}
-function loadHide(){var el=loadUi("loading");
-  el.classList.remove("on");el.classList.remove("error");LOAD_JOB=null;}
+function loadHide(){var el=loadUi("loading");LOAD_JOB=null;
+  if(!el.classList.contains("on")||el.classList.contains("leaving"))return;
+  el.classList.add("leaving"); /* フェードアウト後に外す（エラー表示も一緒に薄れる） */
+  clearTimeout(loadHideTimer);
+  loadHideTimer=setTimeout(function(){
+    el.classList.remove("on");el.classList.remove("leaving");
+    el.classList.remove("solid");el.classList.remove("error");},340);}
 /* 進捗付き読み込み。全部キャッシュ済みなら表示せず即解決。
    失敗時はエラー表示＋再試行／戻る。silent時は表示せず失敗をreject。 */
 function loadBundle(label,sub,srcs,opts){opts=opts||{};
@@ -1670,7 +1699,12 @@ function loadBundle(label,sub,srcs,opts){opts=opts||{};
           if(LOAD_JOB){LOAD_JOB.done=total-pending.length+(pending.length-left+1);}
           if(!opts.silent)loadProgress(total,total-pending.length+(pending.length-left+1));
           if(--left>0)return;
-          if(!failed.length){if(!opts.silent)loadHide();LOAD_JOB=null;resolve(true);return;}
+          if(!failed.length){
+            if(opts.silent){LOAD_JOB=null;resolve(true);return;}
+            /* 最低表示時間：フェードインが終わる前に消えて点滅しないように。
+               進捗100%を見せてからフェードアウト＋次の遷移へ進む */
+            var wait=Math.max(0,520-(Date.now()-loadShownAt));
+            setTimeout(function(){loadHide();resolve(true);},wait);return;}
           if(opts.silent){LOAD_JOB=null;reject(new Error(failed.join(",")));return;}
           /* 失敗：再試行か戻るか選べる状態で止める */
           if(LOAD_JOB)LOAD_JOB.error=true;
@@ -4441,17 +4475,25 @@ for(var pi=0;pi<36;pi++)petals.push({x:Math.random()*W,y:Math.random()*H,s:2+Mat
    大祓・復活などの無敵は水色の細い外輪で示す。 */
 var SEG_COL=["86,200,255","102,205,255","124,208,252","150,205,248","178,200,242",
  "205,196,236","232,190,226","255,183,209","255,203,128","232,182,76"];
-/* 御神楽（MAX放出・無敵中）の結界膜シールド（v31）：
+/* 御神楽（MAX放出・無敵中）の結界膜シールド（v31／v32で修正）：
    自機を覆う光の殻。背面の膜（front=false）はゲージ輪より先に描いて
    10分割ゲージと白金の外輪を常に読めるようにし、前面のリムと照り
    （front=true）だけを自機絵の上に重ねて「覆われている」感を出す。
-   楕円は判定輪（半径82.5）の内側に収め、敵弾はこの後（最前面）に
-   描かれるので弾の視認性は落とさない。点滅は自機絵だけに掛け、
-   シールドとコアは点滅させず自機位置の錨にする。 */
-function drawKaguraShield(nowMs,front){
+   重なり順は手前から「敵弾 ＞ レーザー ＞ 自機弾 ＞ 自機 ＞ 敵」を維持し、
+   シールドは自機の層（敵弾より後ろ）に置く。合成は通常（source-over）に
+   固定し、加算描画の状態が漏れて敵弾等が消えて見えないようにする。
+   楕円は判定輪（半径82.5）の内側に収める。点滅は自機絵だけに掛け、
+   シールドとコアは点滅させず自機位置の錨にする。
+   無敵が切れる0.2秒前からフェードアウトし、終了時点で消えている。 */
+function kaguraShieldAlpha(){ /* 無敵残り0.2秒で1→0。終了と同時に消える */
+  if(!G||G.kagura<=0)return 0;
+  return Math.max(0,Math.min(1,G.kagura/0.2));}
+function drawKaguraShield(nowMs,front,alpha){
+  if(alpha<=0)return;
   var br=1+0.018*Math.sin(nowMs/260); /* 膜の呼吸 */
   var rx=60*br,ry=71*br,cy=8;
   ctx.save();ctx.translate(0,cy);
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=alpha;
   if(!front){
     /* 膜の面：中央はほぼ透明、縁へ向けて白金→桃の照りが濃くなる */
     ctx.save();ctx.scale(1,ry/rx);
@@ -4681,11 +4723,15 @@ function draw(dt){
        ごとに濃淡が切り替わり、大祓・復活等の無敵は従来どおり約90ms。
        薄い側でも0.38残し、点滅しないシールド／コア／ゲージ輪が
        自機位置の錨になるので位置は見失わない */
-    var pAlpha=isKag?(Math.floor(nowMs/120)%2===0?1:0.38)
+    var shieldA=isKag?kaguraShieldAlpha():0;
+    var blinkA=isKag?(Math.floor(nowMs/120)%2===0?1:0.38)
       :(G.invuln>0&&Math.floor(nowMs/90)%2===0?0.45:1);
+    /* シールドのフェードアウトに合わせて点滅も薄れ、無敵終了時点で
+       自機絵は通常の濃さに戻っている（急に濃くならない） */
+    var pAlpha=isKag?1-(1-blinkA)*shieldA:blinkA;
     ctx.save();ctx.translate(P.x,P.y);
     /* 結界膜シールドの背面（御神楽中のみ）。ゲージ輪より先に描く */
-    if(isKag)drawKaguraShield(nowMs,false);
+    if(shieldA>0)drawKaguraShield(nowMs,false,shieldA);
     /* 禊の結界輪＝円形10分割ゲージ（判定半径に一致）。輪は常時読める。
        御神楽中は外側の白金の輪が無敵残り時間を示す */
     var gr=DIFF[SET.diff].graze;
@@ -4728,7 +4774,7 @@ function draw(dt){
     ctx.globalAlpha=1;
     /* 結界膜シールドの前面（リム・照り・巴の弧）を自機絵の上に重ね、
        膜に覆われているように見せる。コアはさらにその上・常時発光 */
-    if(isKag)drawKaguraShield(nowMs,true);
+    if(shieldA>0)drawKaguraShield(nowMs,true,shieldA);
     /* コア（判定・常時発光）。MAX時は朱金、御神楽中は白金に染まる */
     ctx.shadowColor=isMax?"#ffb84d":isKag?"#ffe9b0":"#7fe7ff";
     ctx.shadowBlur=isMax?16:11;ctx.fillStyle=isMax?"#fff3d6":"#eaffff";
@@ -4902,12 +4948,18 @@ function draw(dt){
     ctx.restore();});
   ctx.globalAlpha=1;
   /* 敵弾（円＋白芯）。運動の種類で形を変え、かすった弾は金色に変わる。
-     形が違っても色の言語（青・白・桃・赤）は共通で視認性を保つ */
+     形が違っても色の言語（青・白・桃・赤）は共通で視認性を保つ。
+     最前面（シールド・レーザー・自機より手前）に描き、描画状態はここで
+     通常合成・不透明に固定する。明るいシールドやレーザーの上でも
+     消えて見えないよう、本体の下に暗い縁取りを敷く */
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;ctx.shadowBlur=0;
   var colors={blue:"#4db8ff",white:"#f4f8ff",pink:"#ff5fa2",red:"#ff3b30"};
   for(var bi=0;bi<eBullets.length;bi++){var b=eBullets[bi];if(!b.on||b.delay>0)continue;
     var col=b.grazed?"#ffd94d":colors[b.type];
     ctx.globalAlpha=0.26;ctx.fillStyle=col;
     ctx.beginPath();ctx.arc(b.x,b.y,b.r*1.6,0,6.283);ctx.fill();
+    ctx.globalAlpha=0.38;ctx.fillStyle="#14082e";
+    ctx.beginPath();ctx.arc(b.x,b.y,b.r*1.18,0,6.283);ctx.fill();
     ctx.globalAlpha=1;ctx.fillStyle=col;
     if(b.kind==="wall"){ /* 御札：縦長の札 */
       ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.sin(b.t*1.7+b.phase)*0.16);
@@ -4966,7 +5018,9 @@ function draw(dt){
     ctx.fillStyle="rgba(255,252,240,"+(0.55*bossFx.flash)+")";
     ctx.fillRect(-30,-30,W+60,H+60);}
   ctx.globalAlpha=1;
-  if(G.kagura>0){ctx.strokeStyle="rgba(232,182,76,0.6)";ctx.lineWidth=7;ctx.strokeRect(3,3,W-6,H-6);}
+  if(G.kagura>0){ /* 画面端の金の枠もシールドと一緒に薄れて消える */
+    ctx.strokeStyle="rgba(232,182,76,"+(0.6*kaguraShieldAlpha())+")";
+    ctx.lineWidth=7;ctx.strokeRect(3,3,W-6,H-6);}
 }
 function drawEnemyVector(e){ctx.save();ctx.translate(e.x,e.y);ctx.scale(1.5,1.5); /* 見た目1.5倍 */
   var flash=e.flash>0.4;
@@ -5234,10 +5288,12 @@ window.addEventListener("keyup",function(e){var k=e.key.toLowerCase();
    相手がこちらの発言を言い換えることで内容を理解させる */
 var talkLines=null,talkIdx=0,talkCb=null,talkId=null,talkBoss=false,
  talkMioExpr="normal",talkBossExpr="normal",talkFull="",talkShown=0,talkTimer=null,
- talkEnterTimer=null,talkPrevWho=null;
+ talkEnterTimer=null,talkPrevWho=null,talkExitFade=false,talkLeaveTimer=null;
 function startTalk(id,lines,cb,opts){opts=opts||{};
   if(!G){if(cb)cb();return;}
   talkId=id;talkLines=lines;talkIdx=0;talkCb=cb;talkBoss=!!opts.boss;
+  talkExitFade=!!opts.exitFade; /* ステージ開始会話だけ終了時にフェードアウト */
+  clearTimeout(talkLeaveTimer);$("talk").classList.remove("leaving");
   talkMioExpr="normal";talkBossExpr="normal";G.state="talk";drag=null;
   $("navi").classList.remove("on");
   $("talkBg").style.backgroundImage="url(img/"+STAGES[G.stage].bgFile+".webp)";
@@ -5295,7 +5351,18 @@ function talkAdvance(){if(!talkLines)return;
   talkIdx++;if(talkIdx>=talkLines.length)endTalk();else showTalkLine();}
 function endTalk(){clearInterval(talkTimer);talkTimer=null;
   clearTimeout(talkEnterTimer);
-  $("talk").classList.remove("on");$("talk").classList.remove("enter");
+  var tk=$("talk"),fadeOut=talkExitFade;talkExitFade=false;
+  if(fadeOut){
+    /* ステージ開始会話の終了：会話画面をフェードアウトしてゲーム画面へ
+       つなぐ。進行はすぐ再開し、敵出現までの1秒の間はそのまま維持する
+       （フェードはその間の中で消え切る）。道中の会話明けは従来どおり
+       中央を覆わない縁の演出だけにする */
+    tk.classList.add("leaving");
+    clearTimeout(talkLeaveTimer);
+    talkLeaveTimer=setTimeout(function(){
+      tk.classList.remove("on");tk.classList.remove("leaving");
+      tk.classList.remove("enter");},600);}
+  else{tk.classList.remove("on");tk.classList.remove("enter");}
   transitionFx("bell","",""); /* 鈴の音と共に光が走って場面が切り替わる */
   if(talkId){READ_TALKS[talkId]=1;saveData();}
   talkLines=null;talkId=null;
@@ -5415,7 +5482,9 @@ function startStageNow(stage,at,carry,opts){opts=opts||{};
   $("ending").classList.remove("on");endingIdx=-1;
   impacts.forEach(function(im){im.on=false});
   $("cutin").classList.remove("on");hideBossCutin();if(G)G.cutinT=0;
-  $("talk").classList.remove("on");talkLines=null;
+  clearTimeout(talkLeaveTimer);
+  $("talk").classList.remove("on");$("talk").classList.remove("leaving");
+  talkLines=null;talkExitFade=false;
   eBullets.forEach(function(b){b.on=false});
   G=newGame(stage,at,carry);P.x=P.tx=W/2;P.y=P.ty=H-210;P.alive=true;drag=null;
   SET.stage=stage;refreshStageSeg();
@@ -5426,7 +5495,7 @@ function startStageNow(stage,at,carry,opts){opts=opts||{};
     startTalk("s"+stage+"-intro",TALKS[stage].intro,function(){
       G.spawnDelay=1.0; /* 会話終了後、1秒置いてから敵が出現する */
       banner("STAGE "+stage,st.name);naviSay("intro","smile",5200);},
-      {chapter:"STAGE "+stage+" ― "+st.name});}
+      {chapter:"STAGE "+stage+" ― "+st.name,exitFade:true});}
   else if(at===0){banner("STAGE "+stage,st.name);
     naviSay("intro","smile",5200);}
   else if(stage===1&&at===35){banner("チェックポイント","交差と螺旋");G.gauge=55;
@@ -5506,7 +5575,9 @@ $("btnRestart2").onclick=function(){
 $("btnQuit").onclick=function(){
   transitionTo("knot","結界カウンター","",function(){
     show("titleScr");$("hud").classList.remove("on");
-    $("talk").classList.remove("on");talkLines=null;G=null;
+    clearTimeout(talkLeaveTimer);
+    $("talk").classList.remove("on");$("talk").classList.remove("leaving");
+    talkLines=null;talkExitFade=false;G=null;
     AudioSys.stop();refreshStageSeg();});};
 /* 検証用フック */
 window.__kc={startStage:startStage,getG:function(){return G},
@@ -5576,6 +5647,7 @@ window.__kc={startStage:startStage,getG:function(){return G},
     gauge:G?G.gauge:0,kagura:G?+G.kagura.toFixed(2):0,
     invuln:G?+G.invuln.toFixed(2):0,invulnMax:G?+(G.invulnMax||0).toFixed(2):0,
     gaugeHint:$("gaugeHint").textContent,
+    shieldAlpha:+kaguraShieldAlpha().toFixed(3),
     gaugeBar:!!$("gauge")};},
   release:function(){return releaseLaser();},
   damageBoss:function(n){if(G&&G.boss)damageEnemy(G.boss,n,false);},
