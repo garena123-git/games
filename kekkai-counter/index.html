@@ -1333,8 +1333,8 @@ h1 .aka{color:#ff6a4a}
   <ol class="howtoSteps">
     <li><span class="hsNum">1</span><p><span class="hsTitle">ドラッグで移動</span> ― 触れている間ショットが出る</p></li>
     <li><span class="hsNum">2</span><p><span class="hsTitle">禊（かすり）</span> ― 敵弾にかすって霊力を溜める。自機周りの<b>10分割の輪</b>が禊の判定で、そのままゲージ。1分割＝レーザー1本分</p></li>
-    <li><span class="hsNum">3</span><p><span class="hsTitle">指を離して解放</span> ― 溜めた分だけホーミングレーザーが飛ぶ</p></li>
-    <li><span class="hsNum">4</span><p><span class="hsTitle">MAXで御神楽</span> ― 輪が全部<b>朱金</b>に満ちたらMAX。一定時間無敵＋爆風。無敵中は外側の<b>白金の輪</b>が残り時間</p></li>
+    <li><span class="hsNum">3</span><p><span class="hsTitle">指を離して解放</span> ― 溜めた分だけホーミングレーザーが飛ぶ。敵がいないときは放出されず、霊力は残る</p></li>
+    <li><span class="hsNum">4</span><p><span class="hsTitle">MAXで御神楽</span> ― 輪が全部<b>朱金</b>に満ちたらMAX。一定時間無敵＋爆風。無敵中は自機が点滅して結界の膜に覆われ、外側の<b>白金の輪</b>が残り時間</p></li>
     <li><span class="hsNum">5</span><p><span class="hsTitle">困ったら大祓（ボム）</span> ― 画面の弾を御霊星に変える</p></li>
   </ol>
   <section class="howtoScore">
@@ -1495,9 +1495,11 @@ h1 .aka{color:#ff6a4a}
   <div class="pageHead"><div><div class="pageEyebrow">MEMO</div><div class="pageTitle">メモ</div></div><button class="backBtn" data-back>戻る</button></div>
   <div class="pageBody">
     <div class="memoBlock">
-      <div class="memoVer">v30 ― 2発セットと蛇行弾も自機狙いに（1・3面）</div>
+      <div class="memoVer">v31 ― 御神楽中は点滅＋結界膜シールド／敵がいなければ放出しない</div>
       <ul class="memoList">
-        <li>ステージ1の大きな2発セットと、ステージ3の蛇行する弾は、発射時点の自機狙いに変更（2発セットは間隔を保ったまま中心が自機を狙い、蛇行は中心の進行方向が自機へ向く）。弾速・発射間隔は従来どおり。他の敵の弾は不変</li>
+        <li>MAX放出で無敵中（御神楽中）は自機絵が点滅し、白金〜桃の照りを持つ結界の膜（光の殻）に覆われる。点滅は自機絵だけ（薄い側でも残る）で、シールド・コア・円形10分割ゲージ・白金の無敵残り外輪は点滅せず常時読める。シールドは判定輪の内側に収まり、敵弾は最前面のまま。大祓・復活等の無敵は従来どおり（点滅のみ・水色の細い外輪）</li>
+        <li>画面内にロック可能な敵がいないときは、指を離しても放出しない。ゲージは消費せずMAXも保持され、かすった弾の御霊星化や星の自動回収も発生しない（「敵がいない ― 霊力保持／MAX保持」と表示）。敵がいる場合の放出は従来どおり</li>
+        <li>v30：ステージ1の大きな2発セットと、ステージ3の蛇行する弾は、発射時点の自機狙いに変更（2発セットは間隔を保ったまま中心が自機を狙い、蛇行は中心の進行方向が自機へ向く）。弾速・発射間隔は従来どおり。他の敵の弾は不変</li>
         <li>v29：ゆっくり降りてくる雑魚（小さい編隊）の単発弾は、ステージ1・2・4で発射時点の自機狙いに変更。弾速・発射間隔は従来どおり。ステージ3・5と他の敵の弾は不変</li>
         <li>v28：禊の輪を円形10分割ゲージに</li>
         <li>自機周りの判定輪そのものが霊力ゲージ：円形10分割（1分割＝レーザー1本＝10、半分＝禊1回分、溜まり際は勾玉の点）。上から時計回りに青→桃→金で満ちる。MAXは全分割朱金＋巴の3弧で明確に差別化</li>
@@ -3982,6 +3984,19 @@ function releaseLaser(){
     return false;}
   var count=Math.max(1,Math.min(10,Math.floor(G.gauge/10)));
   var isMax=G.gauge>=100;
+  /* ロック可能な敵を放出前に確定する（v31）：画面内に1体もいなければ
+     放出そのものを行わない。ゲージは消費せず（MAXも保持）、御霊星化・
+     星の自動回収など放出に付随する処理も発生させない */
+  var targets=enemies.filter(function(e){return !e.dead&&!e.noTarget&&e.wait<=0&&e.y>-20&&e.y<H-10&&e.x>-30&&e.x<W+30})
+    .sort(function(a,b){ /* 雑魚は優先度を下げ、本命へレーザーを残す */
+      var da=(a.x-P.x)*(a.x-P.x)+(a.y-P.y)*(a.y-P.y)+(a.zako?90000:0);
+      var db=(b.x-P.x)*(b.x-P.x)+(b.y-P.y)*(b.y-P.y)+(b.zako?90000:0);
+      return da-db;});
+  if(!targets.length){
+    if(!floats.some(function(f){return f.txt.indexOf("敵がいない")===0}))
+      floatText(P.x,P.y-54,isMax?"敵がいない ― MAX保持":"敵がいない ― 霊力保持",
+        isMax?"#ffe9b0":"#aee6ff");
+    return false;}
   G.gauge=0;G.maxAnnounced=false;G.releases++;
   /* 画面内の全御霊星を自動回収（漂い待ちのものも即回収に切り替える） */
   starsArr.forEach(function(s){s.collect=true;s.autoT=0});
@@ -3991,13 +4006,7 @@ function releaseLaser(){
      確定する。自機に近い敵から順に、残りHPのレーザー換算で破壊に
      足りる本数だけ割り当て、満たしたら次の敵へ（オーバーキルなし）。
      本数が足りなければ残り全部をその敵へ。画面内の必要本数合計より
-     多い余りは最も近い敵へ集中させる（中ボス・ボスも距離順に含む）。
-     対象が1体もいなければ対象なしで後方へ飛んで消える */
-  var targets=enemies.filter(function(e){return !e.dead&&!e.noTarget&&e.wait<=0&&e.y>-20&&e.y<H-10&&e.x>-30&&e.x<W+30})
-    .sort(function(a,b){ /* 雑魚は優先度を下げ、本命へレーザーを残す */
-      var da=(a.x-P.x)*(a.x-P.x)+(a.y-P.y)*(a.y-P.y)+(a.zako?90000:0);
-      var db=(b.x-P.x)*(b.x-P.x)+(b.y-P.y)*(b.y-P.y)+(b.zako?90000:0);
-      return da-db;});
+     多い余りは最も近い敵へ集中させる（中ボス・ボスも距離順に含む） */
   var assigned=[],remain=count;
   for(var ti=0;ti<targets.length&&remain>0;ti++){
     var need=Math.ceil(targets[ti].hp/LASER_DMG);
@@ -4432,6 +4441,63 @@ for(var pi=0;pi<36;pi++)petals.push({x:Math.random()*W,y:Math.random()*H,s:2+Mat
    大祓・復活などの無敵は水色の細い外輪で示す。 */
 var SEG_COL=["86,200,255","102,205,255","124,208,252","150,205,248","178,200,242",
  "205,196,236","232,190,226","255,183,209","255,203,128","232,182,76"];
+/* 御神楽（MAX放出・無敵中）の結界膜シールド（v31）：
+   自機を覆う光の殻。背面の膜（front=false）はゲージ輪より先に描いて
+   10分割ゲージと白金の外輪を常に読めるようにし、前面のリムと照り
+   （front=true）だけを自機絵の上に重ねて「覆われている」感を出す。
+   楕円は判定輪（半径82.5）の内側に収め、敵弾はこの後（最前面）に
+   描かれるので弾の視認性は落とさない。点滅は自機絵だけに掛け、
+   シールドとコアは点滅させず自機位置の錨にする。 */
+function drawKaguraShield(nowMs,front){
+  var br=1+0.018*Math.sin(nowMs/260); /* 膜の呼吸 */
+  var rx=60*br,ry=71*br,cy=8;
+  ctx.save();ctx.translate(0,cy);
+  if(!front){
+    /* 膜の面：中央はほぼ透明、縁へ向けて白金→桃の照りが濃くなる */
+    ctx.save();ctx.scale(1,ry/rx);
+    var sg=ctx.createRadialGradient(-rx*0.35,-rx*0.4,rx*0.1,0,0,rx);
+    sg.addColorStop(0,"rgba(255,246,220,0.04)");
+    sg.addColorStop(0.6,"rgba(255,216,150,0.07)");
+    sg.addColorStop(0.86,"rgba(255,183,209,0.14)");
+    sg.addColorStop(1,"rgba(255,233,176,0.32)");
+    ctx.fillStyle=sg;
+    ctx.beginPath();ctx.arc(0,0,rx,0,6.283);ctx.fill();
+    ctx.restore();
+    /* 外側の柔らかい暈 */
+    ctx.strokeStyle="rgba(255,217,140,0.16)";ctx.lineWidth=9;
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();
+  }else{
+    ctx.lineCap="round";
+    /* 膜のリム（二重：白金の主線＋水色の内線） */
+    ctx.strokeStyle="rgba(255,240,200,0.88)";ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();
+    ctx.strokeStyle="rgba(174,230,255,0.38)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.ellipse(0,0,rx-5,ry-5,0,0,6.283);ctx.stroke();
+    /* 球面の照り：左上の白い弧と右下の桃の反射 */
+    ctx.strokeStyle="rgba(255,255,255,0.78)";ctx.lineWidth=3.6;
+    ctx.beginPath();ctx.ellipse(0,0,rx-9,ry-10,-2.62,-1.78);ctx.stroke();
+    ctx.strokeStyle="rgba(255,183,209,0.45)";ctx.lineWidth=2.6;
+    ctx.beginPath();ctx.ellipse(0,0,rx-8,ry-9,0.42,1.12);ctx.stroke();
+    /* 膜の内側をゆっくり回る巴の3弧＋弧頭の勾玉の点（結界の意匠） */
+    var srot=nowMs/1100;
+    ctx.save();ctx.scale(1,ry/rx);
+    for(var sai=0;sai<3;sai++){var saa=srot+sai*2.094;
+      ctx.strokeStyle="rgba(255,205,110,0.55)";ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.arc(0,0,rx-13,saa,saa+1.25);ctx.stroke();
+      var smx=Math.cos(saa+1.25)*(rx-13),smy=Math.sin(saa+1.25)*(rx-13);
+      ctx.fillStyle="rgba(255,233,176,0.95)";
+      ctx.beginPath();ctx.arc(smx,smy,3.2,0,6.283);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,0.95)";
+      ctx.beginPath();ctx.arc(smx,smy,1.3,0,6.283);ctx.fill();}
+    ctx.restore();
+    /* 膜を伝う波紋：内側から縁へ広がって消える細い楕円 */
+    var rp=(nowMs%950)/950,rs=0.8+0.2*rp;
+    ctx.strokeStyle="rgba(255,246,220,"+(0.2*(1-rp))+")";ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.ellipse(0,0,rx*rs,ry*rs,0,0,6.283);ctx.stroke();
+    ctx.lineCap="butt";
+  }
+  ctx.restore();
+}
 function drawGaugeRing(gr,isMax,isKag,nowMs){
   var span=Math.PI*2/10,gap=0.085,base=-Math.PI/2;
   ctx.lineCap="butt";
@@ -4609,13 +4675,20 @@ function draw(dt){
     ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();});
   ctx.globalAlpha=1;
   /* 自機・勾玉機 */
-  if(P.alive){var blink=G.invuln>0&&G.kagura<=0&&(Math.floor(performance.now()/90)%2===0);
+  if(P.alive){
+    var nowMs=performance.now(),isMax=G.gauge>=100,isKag=G.kagura>0;
+    /* 点滅は自機絵だけに掛ける（v31）：御神楽（MAX無敵）中は約120ms
+       ごとに濃淡が切り替わり、大祓・復活等の無敵は従来どおり約90ms。
+       薄い側でも0.38残し、点滅しないシールド／コア／ゲージ輪が
+       自機位置の錨になるので位置は見失わない */
+    var pAlpha=isKag?(Math.floor(nowMs/120)%2===0?1:0.38)
+      :(G.invuln>0&&Math.floor(nowMs/90)%2===0?0.45:1);
     ctx.save();ctx.translate(P.x,P.y);
-    /* 禊の結界輪＝円形10分割ゲージ（判定半径に一致）。点滅は自機絵だけに
-       掛け、輪は常時読めるようにする。御神楽中は点滅自体を止め、
-       外側の白金の輪で無敵残り時間を示す */
+    /* 結界膜シールドの背面（御神楽中のみ）。ゲージ輪より先に描く */
+    if(isKag)drawKaguraShield(nowMs,false);
+    /* 禊の結界輪＝円形10分割ゲージ（判定半径に一致）。輪は常時読める。
+       御神楽中は外側の白金の輪が無敵残り時間を示す */
     var gr=DIFF[SET.diff].graze;
-    var isMax=G.gauge>=100,isKag=G.kagura>0,nowMs=performance.now();
     drawGaugeRing(gr,isMax,isKag,nowMs);
     if(G.grazePulse>0){
       ctx.strokeStyle="rgba("+(isMax?"255,205,80":isKag?"255,240,200":"190,240,255")+","+(0.65*G.grazePulse)+")";
@@ -4633,14 +4706,14 @@ function draw(dt){
       ctx.rotate(Math.max(-0.14,Math.min(0.14,(P.tx-P.x)*0.004)));
       var psc=1+Math.sin(performance.now()/1000*6*3.14159)*0.016;
       ctx.scale(psc,psc);
-      ctx.globalAlpha=blink?0.45:1;
+      ctx.globalAlpha=pAlpha;
       ctx.drawImage(pimg,-pw*0.50,-ph*0.36,pw,ph);
       if(pab[2]>0&&pab[1]!==pab[0]&&SPR.player[pab[1]]){
-        ctx.globalAlpha=(blink?0.45:1)*pab[2];
+        ctx.globalAlpha=pAlpha*pab[2];
         ctx.drawImage(SPR.player[pab[1]],-pw*0.50,-ph*0.36,pw,ph);}
       ctx.restore();
     }else{
-      ctx.globalAlpha=blink?0.45:1;
+      ctx.globalAlpha=pAlpha;
       ctx.scale(1.5,1.5);
       var fl=Math.sin(performance.now()/70)*3;
       ctx.fillStyle="#fff7ea";
@@ -4653,6 +4726,9 @@ function draw(dt){
       ctx.scale(1/1.5,1/1.5);
     }
     ctx.globalAlpha=1;
+    /* 結界膜シールドの前面（リム・照り・巴の弧）を自機絵の上に重ね、
+       膜に覆われているように見せる。コアはさらにその上・常時発光 */
+    if(isKag)drawKaguraShield(nowMs,true);
     /* コア（判定・常時発光）。MAX時は朱金、御神楽中は白金に染まる */
     ctx.shadowColor=isMax?"#ffb84d":isKag?"#ffe9b0":"#7fe7ff";
     ctx.shadowBlur=isMax?16:11;ctx.fillStyle=isMax?"#fff3d6":"#eaffff";
