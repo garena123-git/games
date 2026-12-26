@@ -44,6 +44,12 @@
  --plate-shu:url(img/ui-plate-shu.webp);
  --plate-washi:url(img/ui-plate-washi.webp)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* ダブルタップ／長押しでの選択表示・画像ドラッグ・保存メニュー防止（v26）。
+   スクロール画面の操作は残すため touch-action は manipulation まで */
+html,body{-webkit-touch-callout:none}
+#wrap{touch-action:manipulation}
+#wrap,#wrap *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#wrap img{-webkit-user-drag:none}
 html,body{margin:0;height:100%;background:#07051a;overflow:hidden;font-family:var(--gothic);color:var(--paper)}
 body{display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#241757 0%,#100a30 55%,#07051a 100%)}
 #wrap{position:relative;width:min(100vw,56.25dvh);height:min(100dvh,177.78vw);overflow:hidden;background:#181040;box-shadow:0 0 60px rgba(0,0,0,.7)}
@@ -1166,6 +1172,17 @@ h1 .aka{color:#ff6a4a}
 @keyframes loadKnotBreath{0%,100%{opacity:.82}50%{opacity:1}}
 #loadEyebrow{font-size:9px;font-weight:500;letter-spacing:.36em;color:rgba(217,169,78,.78)}
 #loadTitle{font-family:var(--mincho);font-size:21px;font-weight:600;letter-spacing:.24em;margin-top:12px}
+/* 雰囲気文の下に、読み込み中だと一目で分かる短い併記（金の細線＋点の呼吸） */
+#loadNow{display:flex;align-items:center;gap:10px;margin-top:12px;
+ font-size:12.5px;font-weight:700;letter-spacing:.34em;color:var(--gold2)}
+.loadNowLine{width:26px;height:1px;background:var(--gold);opacity:.85;flex:0 0 auto}
+.loadDots{display:inline-flex;gap:4px;margin-left:-5px}
+.loadDots i{width:3px;height:3px;border-radius:50%;background:var(--gold2);opacity:.25;
+ animation:loadDot 1.2s ease-in-out infinite}
+.loadDots i:nth-child(2){animation-delay:.2s}
+.loadDots i:nth-child(3){animation-delay:.4s}
+@keyframes loadDot{0%,60%,100%{opacity:.25}30%{opacity:1}}
+#loading.error #loadNow{display:none}
 #loadSub{font-size:11px;font-weight:500;letter-spacing:.18em;color:var(--muted);margin-top:8px;min-height:16px}
 #loadBarWrap{width:min(78%,330px);height:1px;background:var(--hair);margin-top:26px;position:relative}
 #loadBar{position:absolute;left:0;top:0;height:1px;width:0;background:var(--gold);
@@ -1179,7 +1196,7 @@ h1 .aka{color:#ff6a4a}
 #loadBtns{display:none;flex-direction:column;align-items:flex-start;gap:6px;margin-top:10px}
 #loading.error #loadBtns{display:flex}
 #loadRetry{margin-top:14px}
-@media (prefers-reduced-motion:reduce){#loadRing,#loadKnot{animation:none}#loadBar{transition:none}}
+@media (prefers-reduced-motion:reduce){#loadRing,#loadKnot,.loadDots i{animation:none}#loadBar{transition:none}}
 </style>
 </head>
 <body>
@@ -1445,8 +1462,10 @@ h1 .aka{color:#ff6a4a}
   <div class="pageHead"><div><div class="pageEyebrow">MEMO</div><div class="pageTitle">メモ</div></div><button class="backBtn" data-back>戻る</button></div>
   <div class="pageBody">
     <div class="memoBlock">
-      <div class="memoVer">v25 ― GitHub配布準備（WebP都度読み込み＋ローディング）</div>
+      <div class="memoVer">v26 ― ローディング文言と選択表示防止</div>
       <ul class="memoList">
+        <li>ローディングは雰囲気文（結び目を結んでいます等）と「読み込み中」を併記。ダブルタップ／長押しでの画像・テキスト選択表示と長押しメニューを全体で防止</li>
+        <li>v25：GitHub配布準備（WebP都度読み込み＋ローディング）</li>
         <li>画像はWebP個別ファイル。起動〜タイトルはタイトル分だけ、出撃時に共通＋そのステージ分、ギャラリー／エンディングは開くときに読み込む。次ステージはボス戦中に先読み</li>
         <li>読み込み中は結界の輪と結び目のローディング（進捗％・枚数）。失敗時は「もう一度結ぶ」で再試行、戻る導線あり</li>
         <li>配布用エクスポートは index.html＋img/*.webp（相対パス）。ゲーム内容・保存キー（kekkai-counter-v9）は不変</li>
@@ -1531,6 +1550,7 @@ h1 .aka{color:#ff6a4a}
     <img id="loadKnot" src="img/ui-knot.webp" alt=""></div>
   <div id="loadEyebrow">KEKKAI COUNTER</div>
   <div id="loadTitle">結び目を結んでいます</div>
+  <div id="loadNow"><span class="loadNowLine" aria-hidden="true"></span>読み込み中<span class="loadDots" aria-hidden="true"><i></i><i></i><i></i></span></div>
   <div id="loadSub"></div>
   <div id="loadBarWrap"><div id="loadBar"></div></div>
   <div id="loadMeta"><span id="loadPct">0%</span><span id="loadCount"></span></div>
@@ -1543,6 +1563,11 @@ h1 .aka{color:#ff6a4a}
 </div>
 <script>
 "use strict";
+/* ダブルタップ／長押しの選択表示・画像ドラッグ・長押しメニュー防止（v26）。
+   CSSの user-select 無効と合わせて、選択開始・ドラッグ開始・右クリック／長押し
+   メニューを止める。タップ・スクロール・スライダー操作には影響しない */
+["selectstart","dragstart","contextmenu"].forEach(function(t){
+  document.addEventListener(t,function(e){e.preventDefault();});});
 /* ===== スプライト画像（設定画を元にした全身絵・全キャラ3コマ） =====
    初期表示を軽くするため、ステージ単位で遅延読み込みする */
 function mioSrc(expr,f){return "img/mio-"+expr+"-"+f+".webp";}
