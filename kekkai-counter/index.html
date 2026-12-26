@@ -1495,9 +1495,10 @@ h1 .aka{color:#ff6a4a}
   <div class="pageHead"><div><div class="pageEyebrow">MEMO</div><div class="pageTitle">メモ</div></div><button class="backBtn" data-back>戻る</button></div>
   <div class="pageBody">
     <div class="memoBlock">
-      <div class="memoVer">v29 ― 雑魚の弾を自機狙いに（1・2・4面）</div>
+      <div class="memoVer">v30 ― 2発セットと蛇行弾も自機狙いに（1・3面）</div>
       <ul class="memoList">
-        <li>ゆっくり降りてくる雑魚（小さい編隊）の単発弾は、ステージ1・2・4で発射時点の自機狙いに変更。弾速・発射間隔は従来どおり。ステージ3・5と他の敵の弾は不変</li>
+        <li>ステージ1の大きな2発セットと、ステージ3の蛇行する弾は、発射時点の自機狙いに変更（2発セットは間隔を保ったまま中心が自機を狙い、蛇行は中心の進行方向が自機へ向く）。弾速・発射間隔は従来どおり。他の敵の弾は不変</li>
+        <li>v29：ゆっくり降りてくる雑魚（小さい編隊）の単発弾は、ステージ1・2・4で発射時点の自機狙いに変更。弾速・発射間隔は従来どおり。ステージ3・5と他の敵の弾は不変</li>
         <li>v28：禊の輪を円形10分割ゲージに</li>
         <li>自機周りの判定輪そのものが霊力ゲージ：円形10分割（1分割＝レーザー1本＝10、半分＝禊1回分、溜まり際は勾玉の点）。上から時計回りに青→桃→金で満ちる。MAXは全分割朱金＋巴の3弧で明確に差別化</li>
         <li>御神楽中は外側の白金の輪が無敵残り時間（3秒・1秒刻み・先端は鈴）、内側10分割でチャージ状況が同時に見える二層表現。大祓・復活等の無敵は水色の細い外輪。点滅は自機絵だけに掛け、輪は常時読める</li>
@@ -3301,8 +3302,9 @@ function enemyUpdate(e,dt){
       if(st===2) /* 羽根のように揺れて落ちる弾 */
         fireStream(e.x,e.y+22,Math.PI/2,156*pf,"white",3,0.24,
           {kind:"feather",amp:34,freq:2.6,phase:e.seed});
-      else if(st===3) /* 蛇行サインストリーム */
-        fireStream(e.x,e.y+22,Math.PI/2,168*pf,"blue",4,0.2,
+      else if(st===3) /* 蛇行サインストリーム（v30：中心の進行方向を
+           発射時点の自機へ。蛇行はその軸に直交して振れるので性質は不変） */
+        fireStream(e.x,e.y+22,aimed(e.x,e.y+22),168*pf,"blue",4,0.2,
           {kind:"sine",amp:30,freq:3.4,phase:e.seed});
       else if(st===4){ /* 格子列 */
         fireEB(e.x-18,e.y+22,Math.PI/2,170*pf,"blue",7);
@@ -3312,9 +3314,12 @@ function enemyUpdate(e,dt){
         fireEB(e.x,e.y+22,ma,176*pf,"pink",7);
         fireEB(e.x,e.y+22,Math.PI-ma,176*pf,"white",7);}
       else if(e.alt2){ /* 大きな対（v20：76→164。本体の降下68より
-           明らかに速く、発射0.5秒で中心から約70px下まで離れる） */
-        fireEB(e.x-20,e.y+22,Math.PI/2,164,"blue",10.5);
-        fireEB(e.x+20,e.y+22,Math.PI/2,164,"white",10.5);}
+           明らかに速く、発射0.5秒で中心から約70px下まで離れる。
+           v30：2発の間隔を保ったまま、中心が発射時点の自機を狙う
+           平行な対に変更。自機は対の真ん中を通る軌道上に来る） */
+        var pa=aimed(e.x,e.y+22);
+        fireEB(e.x-20,e.y+22,pa,164,"blue",10.5);
+        fireEB(e.x+20,e.y+22,pa,164,"white",10.5);}
       else fireStream(e.x,e.y+22,Math.PI/2,196,"blue",3);}}
   else if(e.type==="stream"){
     if(!approachY(e,178,118,dt)){}
