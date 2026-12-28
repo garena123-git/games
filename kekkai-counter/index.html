@@ -352,7 +352,9 @@ h1 .aka{color:#ff7a52}
 #talkNext{font-size:12px;color:var(--gold);animation:talkBounce .7s ease-in-out infinite alternate}
 @keyframes talkBounce{from{transform:translateY(0);opacity:.6}to{transform:translateY(4px);opacity:1}}
 /* ===== 全面トランジション（シーン境界のみ・画像パーツ） ===== */
-#trans{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden;display:none}
+/* ローディング(z12)より上：読み込み完了直後の遷移は、幕が閉じ切るまで
+   ローディングを不透明のまま残し、その上へ幕を重ねる（元の画面を挟まない） */
+#trans{position:absolute;inset:0;z-index:13;pointer-events:none;overflow:hidden;display:none}
 #trans.on{display:block}
 #trans.block{pointer-events:auto}
 .trVeil{position:absolute;inset:0;opacity:0;
@@ -1791,26 +1793,55 @@ function loadProgress(total,done){
   loadUi("loadBar").style.width=pct+"%";
   loadUi("loadPct").textContent=pct+"%";
   loadUi("loadCount").textContent=done+" / "+total;}
-function loadHide(){var el=loadUi("loading");LOAD_JOB=null;
+/* holdMs：フェードアウト開始までの保持時間。遷移演出（幕）が閉じ切るまで
+   不透明のまま残し、幕の下で薄れることで元の画面（タイトル等）を挟まない */
+function loadHide(holdMs){var el=loadUi("loading");LOAD_JOB=null;
   if(!el.classList.contains("on")||el.classList.contains("leaving"))return;
-  el.classList.add("leaving"); /* フェードアウト後に外す（エラー表示も一緒に薄れる） */
   clearTimeout(loadHideTimer);
-  loadHideTimer=setTimeout(function(){
-    el.classList.remove("on");el.classList.remove("leaving");
-    el.classList.remove("solid");el.classList.remove("error");},340);}
+  var fade=function(){
+    if(!el.classList.contains("on")||el.classList.contains("leaving"))return;
+    el.classList.add("leaving"); /* フェードアウト後に外す（エラー表示も一緒に薄れる） */
+    loadHideTimer=setTimeout(function(){
+      el.classList.remove("on");el.classList.remove("leaving");
+      el.classList.remove("solid");el.classList.remove("error");},340);};
+  if(holdMs>0)loadHideTimer=setTimeout(fade,holdMs);else fade();}
 /* 進捗付き読み込み。全部キャッシュ済みなら表示せず即解決。
-   失敗時はエラー表示＋再試行／戻る。silent時は表示せず失敗をreject。 */
+   失敗時はエラー表示＋再試行／戻る。silent時は表示せず失敗をreject。
+   opts.waitFor＋waitNeeded：画像以外の待ち（BGM生成等）も読み込みの一部として
+   扱い、終わるまでローディングを表示し続ける。画像だけ先に終わって消えると、
+   待ちの間だけ元の画面（タイトル等）が見えてしまうため。
+   opts.holdHideMs：完了後、遷移の幕が閉じるまで不透明で保持してから薄れる */
 function loadBundle(label,sub,srcs,opts){opts=opts||{};
   var seen={},list=[];
   srcs.forEach(function(s){if(s&&!seen[s]){seen[s]=1;list.push(s);}});
   var total=list.length;
   function attempt(){
     var pending=list.filter(function(s){return !imgCached(s);});
-    if(!pending.length){if(!opts.silent)loadHide();return Promise.resolve(true);}
+    var needWait=!!(opts.waitFor&&opts.waitNeeded);
+    if(!pending.length&&!needWait){
+      if(!opts.silent)loadHide();return Promise.resolve(true);}
     if(!opts.silent)loadShow(label,sub,total,total-pending.length);
     LOAD_JOB={label:label,sub:sub||"",total:total,done:total-pending.length,error:false};
     return new Promise(function(resolve,reject){
-      var left=pending.length,failed=[];
+      var left=pending.length,failed=[],waitDone=!needWait,finished=false;
+      function maybeFinish(){
+        if(finished||left>0||failed.length||!waitDone)return;
+        finished=true;
+        if(opts.silent){LOAD_JOB=null;resolve(true);return;}
+        loadProgress(total,total);
+        /* 最低表示時間：フェードインが終わる前に消えて点滅しないように。
+           進捗100%を見せてからフェードアウト＋次の遷移へ進む */
+        var wait=Math.max(0,520-(Date.now()-loadShownAt));
+        setTimeout(function(){loadHide(opts.holdHideMs||0);resolve(true);},wait);}
+      if(needWait){
+        if(!pending.length&&opts.waitSub&&!opts.silent)
+          loadUi("loadSub").textContent=opts.waitSub;
+        Promise.resolve(opts.waitFor).then(function(){waitDone=true;
+          opts.waitNeeded=false; /* 再試行時に済んだ待ちで再表示しない */
+          if(left>0&&!opts.silent)loadUi("loadSub").textContent=sub||"";
+          maybeFinish();},
+          function(){waitDone=true;opts.waitNeeded=false;maybeFinish();});}
+      if(!pending.length){maybeFinish();return;}
       pending.forEach(function(s){
         loadImage(s).then(function(){settle(null);},function(){settle(s);});
         function settle(bad){
@@ -1819,11 +1850,9 @@ function loadBundle(label,sub,srcs,opts){opts=opts||{};
           if(!opts.silent)loadProgress(total,total-pending.length+(pending.length-left+1));
           if(--left>0)return;
           if(!failed.length){
-            if(opts.silent){LOAD_JOB=null;resolve(true);return;}
-            /* 最低表示時間：フェードインが終わる前に消えて点滅しないように。
-               進捗100%を見せてからフェードアウト＋次の遷移へ進む */
-            var wait=Math.max(0,520-(Date.now()-loadShownAt));
-            setTimeout(function(){loadHide();resolve(true);},wait);return;}
+            if(!waitDone&&opts.waitSub&&!opts.silent)
+              loadUi("loadSub").textContent=opts.waitSub;
+            maybeFinish();return;}
           if(opts.silent){LOAD_JOB=null;reject(new Error(failed.join(",")));return;}
           /* 失敗：再試行か戻るか選べる状態で止める */
           if(LOAD_JOB)LOAD_JOB.error=true;
@@ -1944,16 +1973,25 @@ function loadStageAssets(stage){
 /* 出撃前の読み込み（進捗表示＋再試行）。完了後に遷移演出へ進む */
 function ensureStageAssets(stage,cancelLabel){
   registerStageSprites(stage);
-  /* BGMの事前レンダリングもローディング中に済ませる（並行生成） */
-  var bgmReady=(typeof AudioSys!=="undefined")?AudioSys.prepare(stage)
-    :Promise.resolve(null);
+  /* BGMの事前レンダリングもローディング中に済ませる（並行生成）。
+     画像よりBGM生成が長引く環境では、画像完了でローディングが消えると
+     生成が終わるまでタイトル等の元の画面が見えてしまう。BGMの待ちも
+     loadBundle側に渡し、両方終わるまで表示し続ける。
+     鳴らない設定・生成済みの面では待たない（即開始を邪魔しない） */
+  var bgmReady=Promise.resolve(null),bgmNeeded=false;
+  if(typeof AudioSys!=="undefined"){
+    bgmNeeded=!!(SET.sound&&window.OfflineAudioContext
+      &&!(AudioSys._buffers&&AudioSys._buffers[stage]));
+    bgmReady=AudioSys.prepare(stage);}
   /* 生成が長引く環境でもプレイ開始を止めないよう待ちに上限を付ける
      （間に合わなければ開始後にフェードインで入る） */
   bgmReady=Promise.race([bgmReady,
     new Promise(function(r){setTimeout(r,2500);})]);
-  return Promise.all([loadBundle("結び目を結んでいます",
+  return loadBundle("結び目を結んでいます",
     "STAGE "+stage+" ― "+STAGES[stage].name,
-    COMMON_SRCS.concat(stageSrcs(stage)),{cancelLabel:cancelLabel}),bgmReady])
+    COMMON_SRCS.concat(stageSrcs(stage)),
+    {cancelLabel:cancelLabel,waitFor:bgmReady,waitNeeded:bgmNeeded,
+     waitSub:"音を結んでいます",holdHideMs:360})
     .then(function(){activateDeferred();return true;});}
 var ENDING_SRCS=[1,2,3,4,6].map(function(i){return "img/ending-"+i+".webp";});
 
@@ -8031,7 +8069,7 @@ function startEnding(){
   ENDING_SEEN=1;saveData();refreshGallery(false);
   $("hud").classList.remove("on");$("navi").classList.remove("on");
   loadBundle("結界を結び直しています","エンディング",ENDING_SRCS,
-    {cancelLabel:"リザルトへ"})
+    {cancelLabel:"リザルトへ",holdHideMs:360})
     .then(function(){
       AudioSys.se("ending");
       transitionTo("knot","結界、再び","ENDING",function(){
