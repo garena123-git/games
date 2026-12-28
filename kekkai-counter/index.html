@@ -352,8 +352,9 @@ h1 .aka{color:#ff7a52}
 #talkNext{font-size:12px;color:var(--gold);animation:talkBounce .7s ease-in-out infinite alternate}
 @keyframes talkBounce{from{transform:translateY(0);opacity:.6}to{transform:translateY(4px);opacity:1}}
 /* ===== 全面トランジション（シーン境界のみ・画像パーツ） ===== */
-/* ローディング(z12)より上：読み込み完了直後の遷移は、幕が閉じ切るまで
-   ローディングを不透明のまま残し、その上へ幕を重ねる（元の画面を挟まない） */
+/* ローディング(z12)より上。ただしローディングを挟んだ遷移では幕を重ねず、
+   不透明なローディングの下で次の画面へ切り替えてからローディングだけを
+   薄れさせる（フェードアウト中に前の画面が見えない。v42） */
 #trans{position:absolute;inset:0;z-index:13;pointer-events:none;overflow:hidden;display:none}
 #trans.on{display:block}
 #trans.block{pointer-events:auto}
@@ -1208,8 +1209,9 @@ h1 .aka{color:#ff6a4a}
  padding:calc(20px + env(safe-area-inset-top,0px)) 28px calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding)));
  background:linear-gradient(180deg,#0a0624,#040218 58%);color:var(--paper)}
 #loading.on{display:flex;animation:screenIn .3s var(--ease) both}
-/* ローディング前後の遷移（v32）：入場はフェードイン、退場は次の画面／
-   全面トランジションへクロスフェードしてパッと切り替えない */
+/* ローディング前後の遷移（v32/v42）：入場はフェードイン。退場は、不透明な
+   ローディングの下で前の画面を隠して次の画面へ切り替えたあとに薄れるので、
+   フェードアウト中に見えるのは次の画面だけ（タイトル等のチラ見えなし） */
 #loading.on.solid{animation:none;opacity:1}
 #loading.on.leaving{opacity:0;pointer-events:none;animation:screenOut .32s var(--ease) both}
 @keyframes screenOut{from{opacity:1}to{opacity:0}}
@@ -1588,6 +1590,10 @@ h1 .aka{color:#ff6a4a}
       <p class="bgmLabNote">聴き比べの目安：単発の派手さだけでなく、BGMと重ねたときに最初の刺しが残るか、着弾を連打してもうるさくならないか、爆発の余韻が次の音を邪魔しないかを見てください。</p>
     </div>
     <div class="memoBlock">
+      <div class="memoVer">v42 ― ローディング終了時のチラ見え修正</div>
+      <ul class="memoList">
+        <li>ゲーム開始時、ローディング中にタイトル画面へ戻って見える問題（v41）と、その修正後にローディングのフェードアウト中だけタイトル画面が少しチラ見えする問題を修正した。読み込み（画像＋BGM生成）が終わるまでローディングを表示し続け、終了時は不透明なローディングの下で前の画面を隠して次の画面（会話／ゲーム／エンディング／ギャラリー等）へ切り替えてからローディングを薄れさせる。フェードアウト中に見えるのは次の画面だけになる。出撃・次ステージ・再試行・チェックポイント再開・エンディング・ギャラリーの全遷移に共通で効く</li>
+      </ul>
       <div class="memoVer">v40 ― パッド系SEのコード追従</div>
       <ul class="memoList">
         <li>BGMとカットイン放出あたりのパッド系効果音が噛み合わず不協和に感じた問題への対策。原因は、パッドが固定の音程（D基準）で長く伸びる一方、BGMのコードは小節ごとに動く（D→B♭→F→C…）ため、タイミングによってはSEの音がその瞬間のコードとぶつかっていたこと</li>
@@ -1793,46 +1799,55 @@ function loadProgress(total,done){
   loadUi("loadBar").style.width=pct+"%";
   loadUi("loadPct").textContent=pct+"%";
   loadUi("loadCount").textContent=done+" / "+total;}
-/* holdMs：フェードアウト開始までの保持時間。遷移演出（幕）が閉じ切るまで
-   不透明のまま残し、幕の下で薄れることで元の画面（タイトル等）を挟まない */
-function loadHide(holdMs){var el=loadUi("loading");LOAD_JOB=null;
+/* フェードアウト開始。呼び出し側は必ず先に、不透明なローディングの下で
+   前の画面を隠して次の画面へ切り替えておくこと（v42）。そうすれば薄れる
+   間に見えるのは次の画面だけで、タイトル等の前の画面はチラ見えしない。
+   幕（transitionTo）の下で薄れさせる旧方式は、幕が半透明な間と切替
+   タイミングのずれで前の画面が透けて見えたため廃止した */
+function loadHide(){var el=loadUi("loading");LOAD_JOB=null;
   if(!el.classList.contains("on")||el.classList.contains("leaving"))return;
   clearTimeout(loadHideTimer);
-  var fade=function(){
-    if(!el.classList.contains("on")||el.classList.contains("leaving"))return;
-    el.classList.add("leaving"); /* フェードアウト後に外す（エラー表示も一緒に薄れる） */
-    loadHideTimer=setTimeout(function(){
-      el.classList.remove("on");el.classList.remove("leaving");
-      el.classList.remove("solid");el.classList.remove("error");},340);};
-  if(holdMs>0)loadHideTimer=setTimeout(fade,holdMs);else fade();}
+  el.classList.add("leaving"); /* フェードアウト後に外す（エラー表示も一緒に薄れる） */
+  loadHideTimer=setTimeout(function(){
+    el.classList.remove("on");el.classList.remove("leaving");
+    el.classList.remove("solid");el.classList.remove("error");},340);}
 /* 進捗付き読み込み。全部キャッシュ済みなら表示せず即解決。
    失敗時はエラー表示＋再試行／戻る。silent時は表示せず失敗をreject。
    opts.waitFor＋waitNeeded：画像以外の待ち（BGM生成等）も読み込みの一部として
    扱い、終わるまでローディングを表示し続ける。画像だけ先に終わって消えると、
    待ちの間だけ元の画面（タイトル等）が見えてしまうため。
-   opts.holdHideMs：完了後、遷移の幕が閉じるまで不透明で保持してから薄れる */
+   解決値 shown：ローディングを表示したかどうか。表示した場合は解決時点で
+   まだ不透明なまま残してあるので、呼び出し側が次の画面へ切り替えてから
+   loadHide() を呼ぶこと（v42：フェードアウト中は次の画面だけが見える）。
+   表示しなかった場合（全キャッシュ）は従来の幕トランジションで切り替える */
 function loadBundle(label,sub,srcs,opts){opts=opts||{};
   var seen={},list=[];
   srcs.forEach(function(s){if(s&&!seen[s]){seen[s]=1;list.push(s);}});
-  var total=list.length;
+  var total=list.length,shown=false;
   function attempt(){
     var pending=list.filter(function(s){return !imgCached(s);});
     var needWait=!!(opts.waitFor&&opts.waitNeeded);
     if(!pending.length&&!needWait){
-      if(!opts.silent)loadHide();return Promise.resolve(true);}
-    if(!opts.silent)loadShow(label,sub,total,total-pending.length);
+      if(!opts.silent&&loadUi("loading").classList.contains("on")){
+        /* 前の遷移のフェードアウト中などにローディングが残っている場合は
+           不透明へ戻し、切替後に呼び出し側で薄れさせる（前の画面を挟まない） */
+        loadShow(label,sub,total,total);
+        loadUi("loading").classList.add("solid");shown=true;}
+      return Promise.resolve(shown);}
+    if(!opts.silent){loadShow(label,sub,total,total-pending.length);shown=true;}
     LOAD_JOB={label:label,sub:sub||"",total:total,done:total-pending.length,error:false};
     return new Promise(function(resolve,reject){
       var left=pending.length,failed=[],waitDone=!needWait,finished=false;
       function maybeFinish(){
         if(finished||left>0||failed.length||!waitDone)return;
         finished=true;
-        if(opts.silent){LOAD_JOB=null;resolve(true);return;}
+        if(opts.silent){LOAD_JOB=null;resolve(false);return;}
         loadProgress(total,total);
         /* 最低表示時間：フェードインが終わる前に消えて点滅しないように。
-           進捗100%を見せてからフェードアウト＋次の遷移へ進む */
+           進捗100%を見せてから解決する。ローディングは不透明なまま残し、
+           呼び出し側が次の画面へ切り替えたあと loadHide() で薄れさせる */
         var wait=Math.max(0,520-(Date.now()-loadShownAt));
-        setTimeout(function(){loadHide(opts.holdHideMs||0);resolve(true);},wait);}
+        setTimeout(function(){resolve(shown);},wait);}
       if(needWait){
         if(!pending.length&&opts.waitSub&&!opts.silent)
           loadUi("loadSub").textContent=opts.waitSub;
@@ -1991,8 +2006,8 @@ function ensureStageAssets(stage,cancelLabel){
     "STAGE "+stage+" ― "+STAGES[stage].name,
     COMMON_SRCS.concat(stageSrcs(stage)),
     {cancelLabel:cancelLabel,waitFor:bgmReady,waitNeeded:bgmNeeded,
-     waitSub:"音を結んでいます",holdHideMs:360})
-    .then(function(){activateDeferred();return true;});}
+     waitSub:"音を結んでいます"})
+    .then(function(shown){activateDeferred();return shown;});}
 var ENDING_SRCS=[1,2,3,4,6].map(function(i){return "img/ending-"+i+".webp";});
 
 /* ===== ステージ定義（設定資料 character-and-story.md が正） ===== */
@@ -2312,7 +2327,8 @@ $("btnGallery").onclick=function(){AudioSys.ui("uiDecide");
     .map(function(it){var im=it.querySelector("img");
       return im.getAttribute("src")||im.dataset.src;});
   loadBundle("画廊を開いています","ギャラリー",srcs,{cancelLabel:"タイトルへ戻る"})
-    .then(function(){refreshGallery(true);show("galleryScr");})
+    .then(function(shown){refreshGallery(true);show("galleryScr");
+      if(shown)loadHide();}) /* タイトルを隠してから薄れる（v42） */
     .catch(function(){});};
 Array.prototype.forEach.call(document.querySelectorAll("[data-back]"),function(b){
   b.onclick=function(){AudioSys.ui("uiBack");show("titleScr");refreshStageSeg();};});
@@ -8037,6 +8053,14 @@ function transitionTo(kind,title,sub,midCb){
   if(transBusy){if(midCb)midCb();return;}
   transBusy=true;$("trans").classList.add("block");
   runTrans(kind,title,sub,midCb,null);}
+/* ローディングを挟んだ入場（v42）：表示した場合は不透明なローディングの
+   下で先に次の画面へ切り替え（前の画面を完全に隠す）、そのあと
+   ローディングだけをフェードアウトさせる。見えるのは次の画面の
+   フェードインのみ。表示しなかった場合（全キャッシュで即開始）は
+   従来どおり幕トランジションの途中で切り替える */
+function enterAfterLoad(shown,kind,title,sub,enterCb){
+  if(shown){enterCb();loadHide();}
+  else transitionTo(kind,title,sub,enterCb);}
 /* 道中演出：全面を覆わず、上下の細い筆帯と縁の光だけを0.62秒。
    中央の弾・自機・入力を一切妨げない（中ボス／ボス出現・警告・会話明け） */
 var edgeTimer=null;
@@ -8069,12 +8093,14 @@ function startEnding(){
   ENDING_SEEN=1;saveData();refreshGallery(false);
   $("hud").classList.remove("on");$("navi").classList.remove("on");
   loadBundle("結界を結び直しています","エンディング",ENDING_SRCS,
-    {cancelLabel:"リザルトへ",holdHideMs:360})
-    .then(function(){
+    {cancelLabel:"リザルトへ"})
+    .then(function(shown){
       AudioSys.se("ending");
-      transitionTo("knot","結界、再び","ENDING",function(){
+      enterAfterLoad(shown,"knot","結界、再び","ENDING",function(){
         $("ending").classList.add("on");showEnding();});})
-    .catch(function(){endingIdx=-1;finish(true);});}
+    .catch(function(){endingIdx=-1;
+      /* 戻り先のリザルトをフェードアウト前に用意し、プレイ画面を挟まない */
+      finish(true,true);});}
 function showEnding(){
   if(endingIdx<0||endingIdx>=ENDING.length)return; /* 連打で終了後に遅延表示が残らない */
   var sc=ENDING[endingIdx];
@@ -8115,7 +8141,12 @@ function show(id){["titleScr","resultScr","pauseScr","howtoScr","galleryScr","op
   if(id==="titleScr")hideBossCutin();}
 function startStage(stage,at,carry,opts){opts=opts||{};
   return ensureStageAssets(stage,opts.cancelLabel||"戻る")
-    .then(function(){startStageNow(stage,at,carry,opts);return true;})
+    .then(function(shown){
+      /* チェックポイント再開等：不透明なローディングの下でゲーム画面へ
+         切り替えてから薄れさせる（前の画面を挟まない。v42） */
+      startStageNow(stage,at,carry,opts);
+      if(shown)loadHide();
+      return true;})
     .catch(function(){return false;});}
 function startStageNow(stage,at,carry,opts){opts=opts||{};
   enemies=[];pBullets=[];starsArr=[];parts=[];floats=[];rings=[];beams=[];blasts=[];grazeFx=[];maxFx=[];bossFx=null;keys={};warns=[];
@@ -8146,7 +8177,7 @@ function startStageNow(stage,at,carry,opts){opts=opts||{};
   else{banner("チェックポイント","中ボス");G.gauge=55;G.midPending=1.4;
     naviSay("checkpointMid","smile",3600);}
   updateHUD();}
-function finish(cleared){if(!G||(G.state!=="play"&&G.state!=="talk"&&G.state!=="ending"))return;
+function finish(cleared,immediate){if(!G||(G.state!=="play"&&G.state!=="talk"&&G.state!=="ending"))return;
   G.state="result";
   var stage=G.stage,ending=cleared&&stage===5;
   if(cleared){G.score+=G.lives*5000+G.bombs*2000;
@@ -8174,7 +8205,7 @@ function finish(cleared){if(!G||(G.state!=="play"&&G.state!=="talk"&&G.state!=="
     $("btnRetry").textContent=cleared?"このステージをもう一度":"もう一度";
   };
   /* クリアは御札が舞い、ゲームオーバーは朱の幕が閉じる */
-  if(G.endingDone){showResult();return;} /* 幕の下で即リザルトへ（露出なし） */
+  if(immediate||G.endingDone){showResult();return;} /* 幕／ローディングの下で即リザルトへ（露出なし） */
   setTimeout(function(){
     transitionTo(cleared?"ofuda":"curtain",
       ending?"結界、再び":cleared?"浄化完了":"結界崩壊",
@@ -8188,20 +8219,20 @@ function togglePause(){if(!G||G.state==="talk"||G.state==="result")return;
     $("bossCutin").classList.remove("paused");}}
 $("btnStart").onclick=function(){AudioSys.init();AudioSys.se("sortie");
   var st=SET.stage;
-  ensureStageAssets(st,"タイトルへ戻る").then(function(){
-    transitionTo("torii","STAGE "+st,STAGES[st].name,function(){
+  ensureStageAssets(st,"タイトルへ戻る").then(function(shown){
+    enterAfterLoad(shown,"torii","STAGE "+st,STAGES[st].name,function(){
       startStageNow(st,SET.startAt,null);});}).catch(function(){});};
 $("btnNext").onclick=function(){if(!G)return;AudioSys.init();AudioSys.se("sortie");
   var carry={};["score","lives","bombs","graze","releases","maxReleases",
     "laserKills","stars","maxChain","hits","maxLockMult"].forEach(function(k){carry[k]=G[k];});
   var nx=G.stage+1;
-  ensureStageAssets(nx,"リザルトへ戻る").then(function(){
-    transitionTo("knot","STAGE "+nx,STAGES[nx].name,function(){
+  ensureStageAssets(nx,"リザルトへ戻る").then(function(shown){
+    enterAfterLoad(shown,"knot","STAGE "+nx,STAGES[nx].name,function(){
       startStageNow(nx,0,carry);});}).catch(function(){});};
 $("btnRetry").onclick=function(){AudioSys.init();AudioSys.se("sortie");
   var st2=G?G.stage:SET.stage;
-  ensureStageAssets(st2,"戻る").then(function(){
-    transitionTo("knot","再び結ぶ","STAGE "+st2,function(){
+  ensureStageAssets(st2,"戻る").then(function(shown){
+    enterAfterLoad(shown,"knot","再び結ぶ","STAGE "+st2,function(){
       startStageNow(st2,SET.startAt,null,{skipIntro:true});});}).catch(function(){});};
 $("btnToTitle").onclick=function(){AudioSys.ui("uiBack");
   transitionTo("knot","結界カウンター","",function(){
